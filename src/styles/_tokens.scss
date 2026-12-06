@@ -1,0 +1,73 @@
+// Design tokens. Mirrors the Figma variables one-to-one (code syntax on each variable).
+// Components consume semantic tokens only, never primitives or raw hex values.
+
+:root {
+  // Primitives
+  --primitive-ivory-50: #faf8f3;
+  --primitive-ivory-100: #f3efe6;
+  --primitive-ivory-200: #e9e3d6;
+  --primitive-parchment-200: #d9d0c2;
+  --primitive-parchment-400: #b7a995; // decorative only, below 3:1 on ivory
+  --primitive-parchment-700: #8a7c68;
+  --primitive-charcoal-900: #292824;
+  --primitive-charcoal-600: #5c5a52;
+  --primitive-burgundy-50: #f1e6e7;
+  --primitive-burgundy-500: #754b50;
+  --primitive-burgundy-700: #5e3a3f;
+  --primitive-green-50: #e4ebdf;
+  --primitive-green-600: #4f6b4a;
+  --primitive-ochre-50: #f3e6cc;
+  --primitive-ochre-700: #8a5a12;
+  --primitive-red-50: #f2dcda;
+  --primitive-red-600: #a33b3b;
+
+  // Semantic color (Light). A second theme overrides only this block.
+  --color-bg-page: var(--primitive-ivory-100);
+  --color-bg-surface: var(--primitive-ivory-50);
+  --color-bg-sunken: var(--primitive-ivory-200);
+  --color-bg-accent-subtle: var(--primitive-burgundy-50);
+
+  --color-text-primary: var(--primitive-charcoal-900);
+  --color-text-secondary: var(--primitive-charcoal-600);
+  --color-text-on-accent: var(--primitive-ivory-100);
+  --color-text-accent: var(--primitive-burgundy-500);
+
+  --color-border-subtle: var(--primitive-parchment-200);
+  --color-border-strong: var(--primitive-parchment-700);
+
+  --color-accent-default: var(--primitive-burgundy-500);
+  --color-accent-hover: var(--primitive-burgundy-700);
+  --color-focus-ring: var(--primitive-charcoal-900);
+
+  --color-status-success: var(--primitive-green-600);
+  --color-status-success-bg: var(--primitive-green-50);
+  --color-status-warning: var(--primitive-ochre-700);
+  --color-status-warning-bg: var(--primitive-ochre-50);
+  --color-status-error: var(--primitive-red-600);
+  --color-status-error-bg: var(--primitive-red-50);
+
+  --color-uncertain-bg: var(--primitive-ochre-50);
+  --color-uncertain-underline: var(--primitive-ochre-700);
+
+  // Spacing
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --space-96: 96px;
+
+  // Radius
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 999px;
+
+  // Font families
+  --font-display: 'Fraunces Variable', Georgia, serif;
+  --font-poem: 'Newsreader Variable', Georgia, serif;
+  --font-ui: 'Inter Variable', system-ui, sans-serif;
+}

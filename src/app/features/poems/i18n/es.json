@@ -1,0 +1,109 @@
+{
+  "library": {
+    "title": "Tus poemas",
+    "notice": {
+      "archived": "Poema archivado. Puedes restaurarlo desde Archivados.",
+      "restored": "Poema restaurado.",
+      "deleted": "Poema borrado."
+    },
+    "actionError": {
+      "archive": "No pudimos archivar el poema. Inténtalo de nuevo.",
+      "restore": "No pudimos restaurar el poema. Inténtalo de nuevo.",
+      "delete": "No pudimos borrar el poema. Sigue en tu biblioteca."
+    },
+    "count": "{count, plural, =0 {Todavía no hay poemas} one {# poema} other {# poemas}}",
+    "inReview": "{count} en revisión",
+    "search": {
+      "label": "Buscar poemas",
+      "placeholder": "Buscar poemas"
+    },
+    "filters": {
+      "label": "Filtrar por estado",
+      "all": "Todos los poemas"
+    },
+    "loading": "Cargando tus poemas…",
+    "error": "No pudimos cargar tus poemas.",
+    "retry": "Reintentar",
+    "empty": "Añade una página escrita a mano para crear tu primer poema.",
+    "noResults": "Ningún poema coincide con tu búsqueda."
+  },
+  "card": {
+    "meta": "{pageCount, plural, one {# página} other {# páginas}} · Editado el {date}",
+    "archive": "Archivar",
+    "restore": "Restaurar",
+    "delete": "Borrar…",
+    "deleteQuestion": "¿Borrar este poema para siempre? Se eliminan su texto, sus versiones y sus fotos, y no se pueden recuperar.",
+    "deleteYes": "Borrar para siempre",
+    "deleteNo": "Cancelar",
+    "untitled": "Sin título"
+  },
+  "status": {
+    "draft": "Borrador",
+    "in_review": "En revisión",
+    "completed": "Completado",
+    "archived": "Archivado"
+  },
+  "create": {
+    "eyebrow": "Nuevo poema",
+    "heading": "¿Cómo se llama el poema?",
+    "lead": "Podrás cambiar el título más tarde. Después, añadirás una foto de la página escrita a mano.",
+    "title": {
+      "label": "Título",
+      "placeholder": "Sin título",
+      "helper": "Opcional. Lo dejaremos como \"Sin título\" hasta que decidas."
+    },
+    "submit": "Continuar al manuscrito",
+    "saving": "Creando…",
+    "cancel": "Cancelar",
+    "error": "No pudimos crear el poema. Inténtalo de nuevo."
+  },
+  "capture": {
+    "heading": "Añade tu manuscrito",
+    "lead": "Sube o fotografía cada página. La foto original siempre se conserva intacta.",
+    "leadNarrow": "Buena luz y una página plana ayudan a la lectura. La foto original siempre se conserva.",
+    "emptyHint": "Tu página aparecerá aquí.",
+    "pageAlt": "Página {number} del manuscrito",
+    "pages": "Páginas",
+    "page": "Página {number}",
+    "rotate": "Girar",
+    "retake": "Repetir foto",
+    "dropFirst": "Suelta una foto aquí o elige un archivo",
+    "dropAnother": "Suelta otra foto aquí o elige un archivo",
+    "dropOver": "Suelta para añadir",
+    "takePhoto": "Tomar una foto",
+    "gallery": "Elegir de la galería",
+    "transcribe": "Transcribir manuscrito",
+    "uploading": "Subiendo…",
+    "loading": "Cargando tu poema…",
+    "notFound": "No encontramos este poema.",
+    "failed": "No pudimos cargar este poema.",
+    "backToLibrary": "Volver a la biblioteca",
+    "errors": {
+      "unsupportedType": "Ese archivo no es una imagen compatible. Usa una foto JPEG, PNG o WebP.",
+      "tooLarge": "Esa foto pesa más de 10 MB. Prueba con una más pequeña.",
+      "uploadFailed": "No pudimos subir la foto. Inténtalo de nuevo.",
+      "rotateFailed": "No pudimos guardar el giro. Inténtalo de nuevo.",
+      "moveFailed": "No pudimos cambiar el orden. Lo dejamos como estaba.",
+      "deleteFailed": "No pudimos eliminar la página. Sigue aquí.",
+      "cropFailed": "No pudimos guardar el recorte. La página quedó como estaba."
+    },
+    "moveEarlier": "Mover antes",
+    "moveLater": "Mover después",
+    "delete": "Eliminar página",
+    "deleteQuestion": "¿Eliminar esta página? La foto se quita del poema y no se puede recuperar.",
+    "deleteYes": "Eliminar página",
+    "deleteNo": "Conservarla",
+    "crop": "Recortar"
+  },
+  "crop": {
+    "title": "Recortar la página",
+    "hint": "Quitá los bordes que no necesitás. La foto original nunca se modifica.",
+    "left": "Izquierda",
+    "top": "Arriba",
+    "right": "Derecha",
+    "bottom": "Abajo",
+    "apply": "Aplicar recorte",
+    "reset": "Restablecer",
+    "cancel": "Cancelar"
+  }
+}

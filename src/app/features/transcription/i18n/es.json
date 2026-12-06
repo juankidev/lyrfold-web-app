@@ -1,0 +1,152 @@
+{
+  "review": {
+    "back": "Volver a la biblioteca",
+    "save": "Guardar para después",
+    "markReviewed": "Marcar como revisado",
+    "reviewed": "Revisado",
+    "loading": "Cargando la revisión…",
+    "notFound": "No encontramos este poema.",
+    "failed": "No pudimos cargar este poema.",
+    "retry": "Reintentar",
+    "noTranscription": "Este poema todavía no tiene transcripción.",
+    "manuscriptTitle": "Manuscrito original",
+    "transcriptionTitle": "Transcripción",
+    "pending": "{count, plural, =0 {Todas las palabras revisadas} one {# palabra necesita tu atención} other {# palabras necesitan tu atención}}",
+    "note": "Tus cambios se guardan como una nueva versión. La página original nunca se modifica.",
+    "saved": "Guardado.",
+    "saveFailed": "No pudimos guardar tus cambios. Siguen aquí.",
+    "reviewedDone": "Marcado como revisado.",
+    "tabs": {
+      "label": "Vista",
+      "manuscript": "Manuscrito",
+      "transcription": "Transcripción"
+    },
+    "openEditor": "Continuar al editor"
+  },
+  "viewer": {
+    "page": "Página {number}",
+    "pageAlt": "Página {number} del manuscrito original",
+    "enlarge": "Ver más de cerca",
+    "closeUpTitle": "Página {number}, de cerca",
+    "zoomTools": "Zoom",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "fit": "Ajustar a la pantalla",
+    "close": "Cerrar",
+    "canvas": "Página del manuscrito, con desplazamiento",
+    "tip": "Doble clic para acercar. Con zoom, arrastra para moverte. Teclas: + − 0 y Esc.",
+    "pages": "Páginas del manuscrito",
+    "empty": "Todavía no hay páginas del manuscrito."
+  },
+  "text": {
+    "uncertain": "palabra dudosa"
+  },
+  "suggestion": {
+    "message": "No estoy seguro de esta palabra.",
+    "hint": "Elige la lectura que coincide con tu letra, escribe la tuya o déjala como está escrita.",
+    "own": "Otra lectura",
+    "ownPlaceholder": "Escribe lo que dice tu letra",
+    "readings": "Lecturas posibles",
+    "accept": "Aceptar",
+    "keep": "Mantener como está"
+  },
+  "status": {
+    "draft": "Borrador",
+    "in_review": "En revisión",
+    "completed": "Completado",
+    "archived": "Archivado"
+  },
+  "processing": {
+    "eyebrow": "Transcribiendo",
+    "heading": "Leyendo tu letra",
+    "lead": "Esto puede tardar un minuto. Tu manuscrito ya está a salvo, así que puedes salir de esta página.",
+    "leadNarrow": "Tu manuscrito ya está a salvo. Puedes salir de esta página.",
+    "progress": "Progreso de la transcripción",
+    "steps": {
+      "saved": "Foto guardada a salvo",
+      "reading": "Leyendo tu letra",
+      "preparing": "Preparando tu revisión"
+    },
+    "back": "Volver a la biblioteca",
+    "notFound": "No encontramos este poema.",
+    "noPages": {
+      "heading": "Este poema todavía no tiene páginas",
+      "lead": "Primero añade una foto de la página escrita a mano y después podremos leerla.",
+      "action": "Añadir un manuscrito"
+    },
+    "failed": {
+      "heading": "No pudimos leer tu letra",
+      "lead": "Tu manuscrito está a salvo. Inténtalo de nuevo o vuelve más tarde.",
+      "retry": "Reintentar",
+      "addPhoto": "Agregar otra foto",
+      "reasons": {
+        "generic": "Tu manuscrito está a salvo. Inténtalo de nuevo o vuelve más tarde.",
+        "TRANSCRIPTION_FAILED": "No pudimos leer esta página. Tu manuscrito está a salvo. Inténtalo de nuevo o agrega una foto más nítida.",
+        "PROVIDER_UNAVAILABLE": "El servicio de lectura está ocupado ahora. Tu manuscrito está a salvo. Inténtalo de nuevo en unos minutos.",
+        "PROVIDER_NOT_CONFIGURED": "La lectura todavía no está configurada en este servidor. Tu manuscrito está a salvo: vuelve cuando lo esté.",
+        "NO_TEXT_FOUND": "No encontramos letra manuscrita en la foto. Prueba con una foto más nítida y bien iluminada de la página.",
+        "IMAGE_UNAVAILABLE": "No pudimos abrir la foto de una página. Agrega la foto de nuevo.",
+        "QUEUE_UNAVAILABLE": "No pudimos iniciar la lectura ahora. Tu manuscrito está a salvo. Inténtalo de nuevo en un momento."
+      }
+    }
+  },
+  "editor": {
+    "eyebrow": "Texto final · versión {number}",
+    "textLabel": "Texto del poema",
+    "export": "Exportar",
+    "markFinal": "Marcar como final",
+    "final": "Final",
+    "manuscript": "Manuscrito",
+    "versions": "Versiones",
+    "version": "Versión {number} · {source}",
+    "sources": {
+      "ai": "Transcripción",
+      "mixed": "Mixta",
+      "manual": "Tus ediciones"
+    },
+    "saving": "Guardando…",
+    "pendingSave": "Cambios sin guardar",
+    "savedAt": "Todos los cambios guardados · {time}",
+    "saveFailed": "No pudimos guardar tus cambios. Siguen aquí.",
+    "finalizeFailed": "No pudimos marcar el poema como final. Tu texto está a salvo.",
+    "loading": "Cargando el editor…",
+    "failed": "No pudimos cargar este poema.",
+    "noText": "Este poema todavía no tiene texto para editar.",
+    "titleLabel": "Título del poema",
+    "status": "Estado",
+    "statusLabel": "Estado del poema",
+    "poemFailed": "No pudimos guardar ese cambio. No se perdió nada."
+  },
+  "export": {
+    "eyebrow": "Exportar",
+    "heading": "Llévate tu poema contigo",
+    "lead": "Exportar nunca cambia tu poema. Elige un formato para “{title}”.",
+    "formatLabel": "Formato",
+    "formats": {
+      "docx": {
+        "name": "Documento de Word (.docx)",
+        "description": "Editable, listo para compartir o para seguir trabajando."
+      },
+      "pdf": {
+        "name": "PDF (.pdf)",
+        "description": "Un diseño fijo para imprimir y archivar."
+      }
+    },
+    "includePages": "Incluir las páginas originales del manuscrito",
+    "download": "Descargar {format}",
+    "preparing": "Preparando tu archivo…",
+    "cancel": "Cancelar",
+    "failed": "No pudimos preparar tu archivo. Tu poema no cambió. Inténtalo de nuevo.",
+    "loading": "Cargando…",
+    "loadFailed": "No pudimos cargar este poema.",
+    "failedReasons": {
+      "generic": "No pudimos preparar tu archivo. Tu poema no cambió. Inténtalo de nuevo.",
+      "NOTHING_TO_EXPORT": "Este poema todavía no tiene texto para exportar. Primero lee el manuscrito.",
+      "QUEUE_UNAVAILABLE": "No pudimos empezar a preparar tu archivo ahora. Tu poema no cambió. Inténtalo de nuevo en un momento.",
+      "EXPORT_FAILED": "No pudimos preparar tu archivo. Tu poema no cambió. Inténtalo de nuevo."
+    }
+  },
+  "poem": {
+    "untitled": "Sin título"
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "review": {
+    "back": "Back to library",
+    "save": "Save for later",
+    "markReviewed": "Mark as reviewed",
+    "reviewed": "Reviewed",
+    "loading": "Loading the review…",
+    "notFound": "We couldn't find this poem.",
+    "failed": "We couldn't load this poem.",
+    "retry": "Try again",
+    "noTranscription": "This poem has no transcription yet.",
+    "manuscriptTitle": "Original manuscript",
+    "transcriptionTitle": "Transcription",
+    "pending": "{count, plural, =0 {All words reviewed} one {# word needs your eye} other {# words need your eye}}",
+    "note": "Your edits are saved as a new version. The original page is never changed.",
+    "saved": "Saved.",
+    "saveFailed": "We couldn't save your changes. They are still here.",
+    "reviewedDone": "Marked as reviewed.",
+    "tabs": {
+      "label": "View",
+      "manuscript": "Manuscript",
+      "transcription": "Transcription"
+    },
+    "openEditor": "Continue to the editor"
+  },
+  "viewer": {
+    "page": "Page {number}",
+    "pageAlt": "Page {number} of the original manuscript",
+    "enlarge": "View up close",
+    "closeUpTitle": "Page {number}, up close",
+    "zoomTools": "Zoom",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit to screen",
+    "close": "Close",
+    "canvas": "Manuscript page, scrollable",
+    "tip": "Double-click to zoom. When zoomed, drag to move. Keys: + − 0 and Esc.",
+    "pages": "Manuscript pages",
+    "empty": "No manuscript pages yet."
+  },
+  "text": {
+    "uncertain": "uncertain word"
+  },
+  "suggestion": {
+    "message": "I'm not sure about this word.",
+    "hint": "Pick the reading that matches your handwriting, write your own, or keep it as written.",
+    "own": "Another reading",
+    "ownPlaceholder": "Type what your handwriting says",
+    "readings": "Possible readings",
+    "accept": "Accept",
+    "keep": "Keep as written"
+  },
+  "status": {
+    "draft": "Draft",
+    "in_review": "In review",
+    "completed": "Completed",
+    "archived": "Archived"
+  },
+  "processing": {
+    "eyebrow": "Transcribing",
+    "heading": "Reading your handwriting",
+    "lead": "This can take a minute. Your manuscript is already safe, so you can leave this page.",
+    "leadNarrow": "Your manuscript is already safe. You can leave this page.",
+    "progress": "Transcription progress",
+    "steps": {
+      "saved": "Photo saved safely",
+      "reading": "Reading your handwriting",
+      "preparing": "Preparing your review"
+    },
+    "back": "Back to library",
+    "notFound": "We couldn't find this poem.",
+    "noPages": {
+      "heading": "This poem has no pages yet",
+      "lead": "Add a photo of the handwritten page first, then we can read it.",
+      "action": "Add a manuscript"
+    },
+    "failed": {
+      "heading": "We couldn't read your handwriting",
+      "lead": "Your manuscript is safe. Try again, or come back to it later.",
+      "retry": "Try again",
+      "addPhoto": "Add another photo",
+      "reasons": {
+        "generic": "Your manuscript is safe. Try again, or come back to it later.",
+        "TRANSCRIPTION_FAILED": "We couldn't read this page. Your manuscript is safe. Try again, or add a clearer photo.",
+        "PROVIDER_UNAVAILABLE": "The reading service is busy right now. Your manuscript is safe. Try again in a few minutes.",
+        "PROVIDER_NOT_CONFIGURED": "Reading isn't set up on this server yet. Your manuscript is safe: come back once it is.",
+        "NO_TEXT_FOUND": "We couldn't find any handwriting in the photo. Try a sharper, well-lit photo of the page.",
+        "IMAGE_UNAVAILABLE": "We couldn't open the photo of one page. Add the photo again.",
+        "QUEUE_UNAVAILABLE": "We couldn't start the reading right now. Your manuscript is safe. Try again in a moment."
+      }
+    }
+  },
+  "editor": {
+    "eyebrow": "Final text · version {number}",
+    "textLabel": "Poem text",
+    "export": "Export",
+    "markFinal": "Mark as final",
+    "final": "Final",
+    "manuscript": "Manuscript",
+    "versions": "Versions",
+    "version": "Version {number} · {source}",
+    "sources": {
+      "ai": "Transcription",
+      "mixed": "Mixed",
+      "manual": "Your edits"
+    },
+    "saving": "Saving…",
+    "pendingSave": "Changes not saved yet",
+    "savedAt": "All changes saved · {time}",
+    "saveFailed": "We couldn't save your changes. They are still here.",
+    "finalizeFailed": "We couldn't mark the poem as final. Your text is safe.",
+    "loading": "Loading the editor…",
+    "failed": "We couldn't load this poem.",
+    "noText": "This poem has no text to edit yet.",
+    "titleLabel": "Poem title",
+    "status": "Status",
+    "statusLabel": "Poem status",
+    "poemFailed": "We couldn't save that change. Nothing was lost."
+  },
+  "export": {
+    "eyebrow": "Export",
+    "heading": "Take your poem with you",
+    "lead": "Exporting never changes your poem. Choose a format for “{title}”.",
+    "formatLabel": "Format",
+    "formats": {
+      "docx": {
+        "name": "Word document (.docx)",
+        "description": "Editable, ready to share or keep working on."
+      },
+      "pdf": {
+        "name": "PDF (.pdf)",
+        "description": "A fixed layout for printing and archiving."
+      }
+    },
+    "includePages": "Include the original manuscript pages",
+    "download": "Download {format}",
+    "preparing": "Preparing your file…",
+    "cancel": "Cancel",
+    "failed": "We couldn't prepare your file. Your poem is unchanged. Try again.",
+    "loading": "Loading…",
+    "loadFailed": "We couldn't load this poem.",
+    "failedReasons": {
+      "generic": "We couldn't prepare your file. Your poem is unchanged. Try again.",
+      "NOTHING_TO_EXPORT": "This poem has no text to export yet. Read the manuscript first.",
+      "QUEUE_UNAVAILABLE": "We couldn't start preparing your file right now. Your poem is unchanged. Try again in a moment.",
+      "EXPORT_FAILED": "We couldn't prepare your file. Your poem is unchanged. Try again."
+    }
+  },
+  "poem": {
+    "untitled": "Untitled"
+  }
+}

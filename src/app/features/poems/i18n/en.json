@@ -1,0 +1,109 @@
+{
+  "library": {
+    "title": "Your poems",
+    "notice": {
+      "archived": "Poem archived. You can restore it from Archived.",
+      "restored": "Poem restored.",
+      "deleted": "Poem deleted."
+    },
+    "actionError": {
+      "archive": "We could not archive the poem. Try again.",
+      "restore": "We could not restore the poem. Try again.",
+      "delete": "We could not delete the poem. It is still in your library."
+    },
+    "count": "{count, plural, =0 {No poems yet} one {# poem} other {# poems}}",
+    "inReview": "{count} in review",
+    "search": {
+      "label": "Search poems",
+      "placeholder": "Search poems"
+    },
+    "filters": {
+      "label": "Filter by status",
+      "all": "All poems"
+    },
+    "loading": "Loading your poems…",
+    "error": "We couldn't load your poems.",
+    "retry": "Try again",
+    "empty": "Add a handwritten page to create your first poem.",
+    "noResults": "No poems match your search."
+  },
+  "card": {
+    "meta": "{pageCount, plural, one {# page} other {# pages}} · Edited {date}",
+    "archive": "Archive",
+    "restore": "Restore",
+    "delete": "Delete…",
+    "deleteQuestion": "Delete this poem for good? Its text, versions and photos are removed and can not be brought back.",
+    "deleteYes": "Delete for good",
+    "deleteNo": "Cancel",
+    "untitled": "Untitled"
+  },
+  "status": {
+    "draft": "Draft",
+    "in_review": "In review",
+    "completed": "Completed",
+    "archived": "Archived"
+  },
+  "create": {
+    "eyebrow": "New poem",
+    "heading": "What is the poem called?",
+    "lead": "You can change the title later. Next, you will add a photo of the handwritten page.",
+    "title": {
+      "label": "Title",
+      "placeholder": "Untitled",
+      "helper": "Optional. We will keep it as \"Untitled\" until you decide."
+    },
+    "submit": "Continue to manuscript",
+    "saving": "Creating…",
+    "cancel": "Cancel",
+    "error": "We couldn't create the poem. Please try again."
+  },
+  "capture": {
+    "heading": "Add your manuscript",
+    "lead": "Upload or photograph each page. The original photo is always kept untouched.",
+    "leadNarrow": "Good light and a flat page help the reading. The original photo is always kept.",
+    "emptyHint": "Your page will appear here.",
+    "pageAlt": "Page {number} of the manuscript",
+    "pages": "Pages",
+    "page": "Page {number}",
+    "rotate": "Rotate",
+    "retake": "Retake photo",
+    "dropFirst": "Drop a photo here, or choose a file",
+    "dropAnother": "Drop another photo here, or choose a file",
+    "dropOver": "Drop to add",
+    "takePhoto": "Take a photo",
+    "gallery": "Choose from gallery",
+    "transcribe": "Transcribe manuscript",
+    "uploading": "Uploading…",
+    "loading": "Loading your poem…",
+    "notFound": "We couldn't find this poem.",
+    "failed": "We couldn't load this poem.",
+    "backToLibrary": "Back to the library",
+    "errors": {
+      "unsupportedType": "That file is not a supported image. Use a JPEG, PNG or WebP photo.",
+      "tooLarge": "That photo is larger than 10 MB. Try a smaller one.",
+      "uploadFailed": "We couldn't upload the photo. Please try again.",
+      "rotateFailed": "We couldn't save the rotation. Please try again.",
+      "moveFailed": "We couldn't change the order. It was put back.",
+      "deleteFailed": "We couldn't delete the page. It is still here.",
+      "cropFailed": "We couldn't save the crop. The page is as it was."
+    },
+    "moveEarlier": "Move earlier",
+    "moveLater": "Move later",
+    "delete": "Delete page",
+    "deleteQuestion": "Delete this page? The photo is removed from the poem and can't be brought back.",
+    "deleteYes": "Delete page",
+    "deleteNo": "Keep it",
+    "crop": "Crop"
+  },
+  "crop": {
+    "title": "Crop the page",
+    "hint": "Trim the edges you don't need. The original photo is never changed.",
+    "left": "Left",
+    "top": "Top",
+    "right": "Right",
+    "bottom": "Bottom",
+    "apply": "Apply crop",
+    "reset": "Reset",
+    "cancel": "Cancel"
+  }
+}

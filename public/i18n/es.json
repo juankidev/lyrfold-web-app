@@ -1,0 +1,13 @@
+{
+  "app": {
+    "name": "Lyrfold",
+    "skipToContent": "Saltar al contenido"
+  },
+  "nav": {
+    "library": "Biblioteca",
+    "newPoem": "Nuevo poema"
+  },
+  "language": {
+    "label": "Idioma"
+  }
+}

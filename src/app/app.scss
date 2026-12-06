@@ -1,0 +1,71 @@
+.skip {
+  position: absolute;
+  left: var(--space-16);
+  top: -100px;
+  padding: var(--space-8) var(--space-16);
+  background: var(--color-bg-surface);
+  &:focus {
+    top: var(--space-8);
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-24);
+  padding: var(--space-16) var(--space-48);
+  border-bottom: 1px solid var(--color-border-subtle);
+  background: var(--color-bg-page);
+
+  nav {
+    flex: 1;
+  }
+}
+
+// The "+" only appears on small screens, where the label is hidden.
+.new-poem .plus {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .header {
+    gap: var(--space-12);
+    padding: var(--space-12) var(--space-16);
+
+    // The brand already links to the library; the room goes to the primary action.
+    nav {
+      display: none;
+    }
+    // On a phone the action is a "+" button; the text stays for screen readers.
+    .new-poem {
+      margin-inline-start: auto;
+      width: 40px;
+      height: 40px;
+      box-sizing: border-box;
+      padding: 0;
+    }
+    .new-poem .label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .new-poem .plus {
+      display: block;
+    }
+  }
+}
+
+.brand {
+  font: 500 24px/1.2 var(--font-display);
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.nav-link {
+  color: var(--color-text-accent);
+  font: 500 14px/1.5 var(--font-ui);
+  text-decoration: none;
+}
