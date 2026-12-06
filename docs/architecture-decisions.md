@@ -1,0 +1,158 @@
+# Architecture decisions
+
+A short log of decisions that are easy to question later. Each entry says what was chosen, why, and what would make us revisit it. The product-level decisions are in [`LYRFOLD_PROJECT_SPEC.md`](../LYRFOLD_PROJECT_SPEC.md).
+
+| # | Decision | Status |
+|---|----------|--------|
+| 1 | Zoneless, signals-first Angular | Accepted |
+| 2 | Domain-first structure with feature / ui / data layers | Accepted |
+| 3 | Sheriff enforces boundaries through lint | Accepted |
+| 4 | Transloco (runtime) instead of `@angular/localize` | Accepted |
+| 5 | Reactive Forms, not Signal Forms | Accepted, revisit |
+| 6 | No global store library in the MVP | Accepted, revisit |
+| 7 | Domain-oriented backend | Accepted |
+| 8 | In-memory API client until the backend exists | Temporary |
+| 9 | Background job runner for transcription | Open |
+| 10 | Review screen lives in `transcription`, with domain-local read models | Accepted |
+
+## 1. Zoneless, signals-first Angular
+
+**Chosen:** Angular 22, standalone, zoneless, `OnPush`, `input()`/`output()`, signals for state.
+**Why:** It is the default direction of the framework (zoneless is the default since v21), it removes a global change-detection mechanism, and the app has no legacy to carry.
+**Revisit if:** a required third-party library only works with zone.js.
+
+## 2. Domain-first structure with feature / ui / data layers
+
+**Chosen:** `features/<domain>/{feature,ui,data}` plus `core` and `shared`.
+**Why:** A new capability is a new folder, not edits across type-based folders. Smart and dumb components are separated, and data access has one place to live.
+**Cost:** More folders for small features.
+**Revisit if:** a domain stays under a handful of files and the layers add only ceremony.
+
+## 3. Sheriff enforces boundaries through lint
+
+**Chosen:** `@sheriff-arch/sheriff-core` and its ESLint plugin, with rules in `sheriff.config.ts`.
+**Why:** Rules that are only written down erode. A failing lint does not.
+**Notes:** The package was renamed from `@softarc/*` in 0.21, and the old names are deprecated. Passing lint is not proof the rules are active, so the setup was verified with a deliberate violation (`shared` importing `core`), which failed as expected.
+**Revisit if:** it blocks the Angular upgrade path or becomes unmaintained.
+
+## 4. Transloco (runtime) instead of `@angular/localize`
+
+**Chosen:** Transloco 8 with ICU MessageFormat, with per-feature translation scopes.
+**Why:** `@angular/localize` resolves translations at build time, which means one bundle per language and a reload to switch. The product needs an in-app language switcher and more languages later.
+**Cost:** Translation files load at runtime (one small request per language and scope).
+**Revisit if:** a language switch by reload becomes acceptable and bundle size matters more.
+
+## 5. Reactive Forms, not Signal Forms
+
+**Chosen:** Reactive Forms for the forms the MVP needs.
+**Why:** Signal Forms are not yet recommended for production use.
+**Revisit when:** Signal Forms are stable.
+
+## 6. No global store library in the MVP
+
+**Chosen:** Feature state services built on signals, provided by the route.
+**Why:** State is local to a feature, so a global store adds indirection without a need.
+**Revisit if:** two features need to share mutable state that cannot live in `core`.
+
+## 7. Domain-oriented backend
+
+**Chosen:** `lyrfold-api/src/{poems,manuscripts,transcription,exports}`, following the rules in `lyrfold-api/AGENTS.md`.
+**Why:** It matches the frontend domains, and those rules were already proven in other projects.
+
+## 8. In-memory API client until the backend exists
+
+**Chosen:** `InMemoryPoemClient`, selected by `API_CONFIG.useMock`.
+**Why:** The library screen can be built and checked against the design before the API exists.
+**Assumption to confirm:** the list endpoint returns `page_count` and `cover_image_url`. The spec's `Poem` has neither, but the library card shows both.
+**Remove when:** the API exists. Delete the mock file and set `useMock: false`.
+
+## 9. Background job runner for transcription (open)
+
+**Constraint:** FastAPI `BackgroundTasks` is not acceptable for transcription.
+**Candidates:** Arq, Celery, RQ. Decide in Phase 3, when transcription is built.
+
+## 10. Review screen lives in `transcription`, with domain-local read models
+
+**Chosen:** `features/transcription` owns the review screen. To show the poem title and the manuscript pages it has its own small clients and models (`ReviewPoemClient`, `ManuscriptPagesClient`) instead of importing from the `poems` or `manuscripts` features.
+**Why:** The screen needs data from three domains, and features may not import each other. Each domain keeping its own view of a shared concept (a bounded context) costs a few duplicated lines and avoids coupling.
+**Alternative considered:** a new `review` feature. It would be cleaner, but the project rules require approval for new top-level features.
+**Cost:** The same endpoint (`GET /poems/{id}`) can be consumed by two domains, each mapping only the fields it needs.
+**Revisit if:** a third screen needs the same combination, or the duplicated read models start drifting.
+
+Related: the library opens the review by navigating to `/poems/:id/review`. Only the URL is shared between the two features.
+
+## Assumptions waiting for the backend
+
+| Assumption | Where | Needed because |
+|------------|-------|----------------|
+| `GET /poems` items include `page_count` and `cover_image_url` | `features/poems/data/poem.dto.ts` | The library card shows both. |
+| Transcriptions include `uncertain_spans` with `alternatives` | `features/transcription/data/transcription.dto.ts` | The review screen offers readings to accept. |
+| `PATCH /transcriptions/{id}` accepts `content` and `status: "reviewed"` and returns the transcription | same file | Saving and marking as reviewed. |
+| `POST /poems` accepts `{ title }` where an empty title is valid, and returns the Poem. The empty title is stored as is; the UI shows a translated "Untitled" instead of storing a translated text | `features/poems/data/poem.dto.ts` | The create screen lets the user skip the title. |
+
+### Manuscript capture
+
+The capture screen (`/poems/:id/manuscript`) lives in `features/poems`, not in a new feature: the spec lists adding and deleting pages under *Poem management*. The review screen in `transcription` keeps its own read-only page client.
+
+| Assumption | Where | Needed because |
+|------------|-------|----------------|
+| Pages come as `{ id, page_number, image_url, rotation }`, where `rotation` (0, 90, 180, 270) is the spec's "capture metadata" | `features/poems/data/poem.dto.ts` | Rotating a page must survive a reload, and the original photo is never modified. |
+| `POST /poems/{id}/pages` takes multipart `image`; `PATCH /pages/{id}` takes `{ rotation }` as JSON or a multipart `image` to replace the photo | same file | Upload, rotate and "retake photo". |
+| `POST /poems/{id}/pages` accepts an optional `replaces` field (a page id): the new page takes that page's position and the old one is removed in the same call | same file | "Retake photo". The spec says originals are immutable, so a retake creates a new original instead of overwriting. |
+| Photos: JPEG, PNG or WebP, up to 10 MB | `features/poems/data/image-upload-rules.ts` | The spec requires validating type and size but gives no limits. The backend must enforce its own. |
+
+Delete, reorder and crop (assumptions, waiting for the backend):
+
+- `DELETE /pages/{id}` removes the page; later pages move up. The screen asks first and shows the change at once, putting the page back if the server refuses.
+- `PATCH /pages/{id}` accepts `{ page_number }` (move to that position; the backend shifts the others), `{ rotation }` and `{ crop }`.
+- Crop is non-destructive metadata, never a new file: `crop: { x, y, width, height }` as fractions (0 to 1) of the photo as taken, before turning, or `null` for the whole photo. It is edited with four sliders (a real, keyboard-friendly control) on the page as the user sees it; the shared `page-crop` geometry converts to and from the stored frame.
+- `shared/ui/page-image` turns and crops with CSS only. The capture screen and the review screen both use it, so the review now shows the page as the user left it. The transcription feature reads `rotation` and `crop` from the same page endpoint.
+
+The "Transcribe manuscript" button navigates to `/poems/:id/processing`, owned by the processing screen.
+
+### Processing
+
+The processing screen (`/poems/:id/processing`) lives in `features/transcription`, next to the review it leads to. On entry it starts one job per page and polls every 2 seconds until all are done, then moves to the review.
+
+| Assumption | Where | Needed because |
+|------------|-------|----------------|
+| A job has `status` queued, processing, completed or failed, and a nullable `error` | `features/transcription/data/transcription.dto.ts` | The spec names the endpoints and a job's fields, not the values. |
+| `POST /pages/{id}/transcription-jobs` returns the page's existing queued or processing job instead of creating another | same file | Reloading the screen, or leaving and coming back, must not duplicate work or cost. |
+| A job reports no percentage | same file | Progress is derived: queued counts 10%, processing 50%, completed 100% of its page. |
+
+Demo data: `core/mock/mock-db.ts` is a shared in-memory database for the demo clients (pages, poems created in the session, which poems were transcribed). It exists so create, capture, processing and review agree without importing each other. It is deleted together with the in-memory clients.
+
+### Poem editor
+
+The editor (`/poems/:id/editor`) lives in `features/transcription`, next to the review: both edit the transcription versions of a poem. It reuses the review's read-only clients and the shared `lyr-poem-bar`.
+
+| Assumption | Where | Needed because |
+|------------|-------|----------------|
+| `PATCH /transcriptions/{id}` with a changed `content` on an AI version returns a new `mixed` version; later edits update that version in place | `features/transcription/data/in-memory-review.clients.ts` | The editor autosaves, so it must not create a version per save. The screen follows whatever id the server answers with. |
+| `POST /transcriptions/{id}/finalize` returns the version with `status: "final"`, and the poem becomes `completed` | `features/transcription/feature/editor.store.ts` | "Mark as final". The poem status is set locally; reload it if the backend decides otherwise. |
+| Editing stays allowed on a final version | same file | The spec does not say whether final locks the text. |
+
+Behavior: the text is saved 1.2 seconds after the user stops typing, one request at a time. Leaving the screen sends pending text. "Mark as final" saves pending text first and does nothing if that fails.
+
+The title is an input in the editor, saved when the user leaves it or presses Enter; an empty title is allowed and shown as a translated "Untitled". The status is a select in the side panel. Both use `PATCH /poems/{id}` with only what changed (assumed body `{ title?, status? }`); the screen keeps showing the saved value if the request fails.
+
+Not built yet: opening or restoring an older version (version history is listed under future features in the spec).
+
+### Export
+
+The export screen (`/poems/:id/export`) also lives in `features/transcription`: a new top-level `exports` feature would need approval, and the screen only reads the poem and asks for a document. If export grows (history of exports, more formats, sharing), it should become its own feature.
+
+| Assumption | Where | Needed because |
+|------------|-------|----------------|
+| `POST /poems/{id}/exports` takes `{ format: "docx" \| "pdf", include_original_pages, language }` and returns an export with `status: "pending"` | `features/transcription/data/transcription.dto.ts` | The spec names the endpoints and the formats, and says the document language is chosen at export time (default: the interface language). |
+| `GET /exports/{id}` returns `pending`, `ready` or `failed`; a ready export has `download_url` and `filename` | same file | Preparing a DOCX or PDF can take a while, so the screen polls once a second (the frontend never waits synchronously). |
+
+Demo data: the in-memory client does not build a real DOCX or PDF. It serves the poem as a plain `.txt` file so it never looks like a broken Word or PDF document. Replace it with the backend's files; the DOCX/PDF libraries are still an open decision below.
+
+## Still open
+
+| Topic | Notes |
+|-------|-------|
+| SQLAlchemy 2.0 vs 2.1 | Review the 2.1 migration notes before adopting it. |
+| Object storage client | Decide when manuscript upload is built. |
+| DOCX / PDF libraries | Decide when export is built. |

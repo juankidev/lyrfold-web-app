@@ -1,0 +1,114 @@
+# Frontend architecture
+
+The frontend is organized **by domain, then by layer**, and the layer rules are enforced by lint (Sheriff), not by convention. If you add a feature that follows the structure below, the build tells you when you cross a boundary.
+
+Scope and product decisions live in [`LYRFOLD_PROJECT_SPEC.md`](../LYRFOLD_PROJECT_SPEC.md). If this document conflicts with the spec, the spec wins and the conflict must be reported.
+
+## Quick path: add a feature
+
+1. Create `src/app/features/<domain>/{feature,ui,data,i18n}/`. Sheriff tags them automatically as `domain:<domain>` and `type:<layer>`.
+2. Put the DTO, mapper, model and `Client` in `data/`. Write the mapper and client tests first.
+3. Put the page, route file and state service in `feature/`. Provide the state service and the translation scope in the route's `providers`.
+4. Put presentation-only components in `ui/`.
+5. Add `i18n/en.json` and `i18n/es.json`, then register them with `provideTranslocoScope` in the route file.
+6. Lazy-load the route from `src/app/app.routes.ts`.
+7. Run `npx ng lint && npx ng test --watch=false && npx ng build`.
+
+## Layers
+
+```text
+src/app/
+├── core/       app-wide singletons (i18n, API config). Never imports features or shared UI.
+├── shared/     generic, domain-agnostic UI and utilities. Imports nothing from the app.
+└── features/<domain>/
+    ├── feature/   smart: pages, routes, state services
+    ├── ui/        dumb: input()/output() only
+    └── data/      Clients, DTOs, mappers, models. Stateless.
+```
+
+| From | May import | Never |
+|------|-----------|-------|
+| `feature` | `ui`, `data` (same domain), `core`, `shared` | another domain |
+| `ui` | `data` (same domain), `shared` | `feature`, `core`, another domain |
+| `data` | `core`, `shared` | `feature`, `ui`, another domain |
+| `core` | `shared` | `features` |
+| `shared` | nothing in the app | `core`, `features` |
+| app shell (`app.ts`, `app.config.ts`, `app.routes.ts`) | `feature`, `core`, `shared` | `ui`, `data` directly |
+
+The rules live in `sheriff.config.ts`. A violation fails `ng lint` with a message such as `module shared cannot access core`. Do not change that file to make an error go away; change the code, or ask.
+
+> When two features seem to need each other, the shared piece belongs in `core` or `shared`, or the code moves down a layer. It does not become a feature-to-feature import.
+
+## Data flow
+
+```text
+Page ──▶ State service (signals) ──▶ Client ──▶ HttpClient ──▶ API
+  │              │                        │
+  ▼              ▼                        ▼
+ui components   computed view state     DTO ──mapper──▶ frontend model
+```
+
+- Components never call a `Client`. They read signals from the feature state service.
+- State services are provided by the route, so their state lives and dies with it.
+- DTOs (snake_case, API shape) are mapped to frontend models inside `data/`. Nothing past `data/` sees a DTO.
+
+### Mock API until the backend exists
+
+`API_CONFIG.useMock` (in `app.config.ts`) selects the in-memory clients (`InMemoryPoemClient`, `InMemoryTranscriptionClient`, ...), which subclass the real ones, instead of the HTTP clients. Each route chooses them in one factory, so removing the mocks later is one line per client plus deleting the mock files. Set `useMock: false` once the API exists.
+
+### Screens that combine several domains
+
+A screen needs data from more than one domain (the review screen shows the poem, its pages and its transcription). It lives in the domain that owns the workflow and uses its own small read-only clients and models for the rest. See decision 10 in [`architecture-decisions.md`](architecture-decisions.md).
+
+## Styling and design tokens
+
+| Rule | Detail |
+|------|--------|
+| Tokens | `src/styles/_tokens.scss` mirrors the Figma variables one to one (`--color-*`, `--space-*`, `--radius-*`, `--font-*`). |
+| Use semantic tokens only | Components never use primitives (`--primitive-*`) or raw hex values. |
+| Theming | A second theme overrides only the semantic block. Dark mode is not designed yet. |
+| Focus | 2px outside ring in `--color-focus-ring`. Components with a stretched hit area show it on the card via `:focus-within`. |
+| Responsive | One breakpoint so far: `max-width: 640px` (mobile). Content is capped at 1440px. |
+| Motion | Respect `prefers-reduced-motion` (handled globally in `_base.scss`). |
+
+## Internationalization
+
+| Topic | Decision |
+|-------|----------|
+| Library | Transloco (runtime), with ICU MessageFormat for plurals. |
+| Languages | `en`, `es`. List in `core/i18n/i18n.config.ts` (`SUPPORTED_LANGS`). |
+| Global strings | `public/i18n/<lang>.json`, loaded over HTTP. |
+| Feature strings | `features/<domain>/i18n/<lang>.json`, registered as a scope in the route and lazy-loaded with it. |
+| Choice order | Saved choice, then browser language, then English. |
+| API errors | The API returns error `code`s, never display text. The UI maps codes to translations. |
+| Enumerations | Language-neutral codes (`in_review`). Labels live in translation files. |
+| Language names | Always shown in their own language (`English`, `Español`) and never translated. |
+| Text expansion | Plan for 20–30% longer text than English. Allow wrapping in action rows. |
+
+To add a language: add it to `SUPPORTED_LANGS`, add `<lang>.json` in `public/i18n/` and in each feature's `i18n/`, and add an option (with a short code) to the switcher in `app.ts`.
+
+## Accessibility baseline
+
+- Real `button` and `a` elements for interactive things.
+- Status is never conveyed by color alone: every badge has a text label.
+- Groups of toggles use `role="group"` with an accessible name and `aria-pressed`.
+- A skip link is the first focusable element.
+- Narrow screens that swap a label for a short code keep the full name for assistive technology.
+
+## Testing
+
+| What | How |
+|------|-----|
+| Logic with branches (stores, mappers, clients, utilities) | Write the failing test first. |
+| Components | Test behavior (what the user sees and triggers), not implementation. |
+| Mocking | At boundaries only: `Client`, `TranslocoService`, `HttpTestingController`. |
+| Runner | Vitest, via `npx ng test --watch=false`. |
+
+## Checklist before merging
+
+- [ ] `npx ng lint` passes (this includes the Sheriff rules).
+- [ ] `npx ng test --watch=false` passes.
+- [ ] `npx ng build` completes (the `@messageformat/core is not ESM` warning is known and harmless).
+- [ ] New strings exist in every supported language.
+- [ ] No raw hex values or primitive tokens in component styles.
+- [ ] Any assumption about the API is written next to the DTO and reported.
