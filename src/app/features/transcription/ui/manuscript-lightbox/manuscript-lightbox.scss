@@ -1,0 +1,62 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-16);
+  background: color-mix(in srgb, var(--color-text-primary) 72%, transparent);
+}
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  width: min(100%, 1100px);
+  max-height: 100%;
+  padding: var(--space-16);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+.spacer {
+  flex: 1;
+}
+.level {
+  min-width: 4ch;
+  text-align: center;
+  font: 500 14px/1.5 var(--font-ui);
+  color: var(--color-text-secondary);
+}
+.canvas {
+  height: min(72dvh, 900px);
+  overflow: auto;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-sunken);
+  touch-action: pan-x pan-y;
+  cursor: zoom-in;
+}
+.canvas.zoomed {
+  cursor: grab;
+}
+.canvas.zoomed:active {
+  cursor: grabbing;
+}
+.canvas:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+.zoom {
+  min-width: 100%;
+  min-height: 100%;
+}
+.tip {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: 400 14px/1.5 var(--font-ui);
+}

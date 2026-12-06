@@ -1,0 +1,28 @@
+<ng-container *transloco="let t">
+  <a class="skip" href="#main">{{ t('app.skipToContent') }}</a>
+  <header class="header">
+    <a class="brand" routerLink="/">{{ t('app.name') }}</a>
+    <nav>
+      <a class="nav-link" routerLink="/">{{ t('nav.library') }}</a>
+    </nav>
+    <lyr-language-switcher
+      [options]="languages"
+      [active]="language.active()"
+      [label]="t('language.label')"
+      (changed)="onLanguageChange($event)"
+    />
+    <a lyrButton class="new-poem" routerLink="/poems/new">
+      <svg class="plus" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+        <path
+          d="M12 5v14M5 12h14"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
+      <span class="label">{{ t('nav.newPoem') }}</span>
+    </a>
+  </header>
+  <main id="main"><router-outlet /></main>
+</ng-container>

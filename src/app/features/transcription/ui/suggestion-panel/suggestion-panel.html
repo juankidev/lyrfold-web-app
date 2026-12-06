@@ -1,0 +1,34 @@
+<section class="panel" aria-live="polite" *transloco="let t; prefix: 'transcription'">
+  <h2 class="message">{{ t('suggestion.message') }}</h2>
+  <p class="hint">{{ t('suggestion.hint') }}</p>
+
+  <div class="readings" role="group" [attr.aria-label]="t('suggestion.readings')">
+    @for (reading of alternatives(); track reading) {
+      <button
+        type="button"
+        class="reading"
+        [attr.aria-pressed]="reading === choice()"
+        (click)="pick(reading)"
+      >
+        {{ reading }}
+      </button>
+    }
+  </div>
+
+  <lyr-text-field
+    class="own"
+    [formControl]="own"
+    [label]="t('suggestion.own')"
+    [placeholder]="t('suggestion.ownPlaceholder')"
+    (keydown.enter)="accept()"
+  />
+
+  <div class="actions">
+    <button lyrButton variant="primary" type="button" [disabled]="!reading()" (click)="accept()">
+      {{ t('suggestion.accept') }}
+    </button>
+    <button lyrButton variant="ghost" type="button" (click)="kept.emit()">
+      {{ t('suggestion.keep') }}
+    </button>
+  </div>
+</section>

@@ -7,54 +7,8 @@ import { FilePicker } from '../file-picker/file-picker';
   selector: 'lyr-file-drop-zone',
   imports: [FilePicker],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <button
-      type="button"
-      class="zone"
-      [class.over]="over()"
-      [lyrFilePicker]="accept()"
-      [multiple]="multiple()"
-      (filesPicked)="filesPicked.emit($event)"
-      (dragover)="onDragOver($event)"
-      (dragleave)="over.set(false)"
-      (drop)="onDrop($event)"
-    >
-      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-        <path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
-      <span>{{ over() ? overLabel() : label() }}</span>
-    </button>
-  `,
-  styles: `
-    :host {
-      display: block;
-    }
-    .zone {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: var(--space-8);
-      width: 100%;
-      padding: var(--space-24);
-      border: 1px dashed var(--color-border-strong);
-      border-radius: var(--radius-lg);
-      background: transparent;
-      color: var(--color-text-secondary);
-      font: 400 14px/1.5 var(--font-ui);
-      text-align: center;
-      cursor: pointer;
-    }
-    .zone:hover,
-    .zone.over {
-      border-color: var(--color-accent-default);
-      background: var(--color-bg-surface);
-      color: var(--color-text-accent);
-    }
-    .zone:focus-visible {
-      outline: 2px solid var(--color-focus-ring);
-      outline-offset: 2px;
-    }
-  `,
+  templateUrl: './file-drop-zone.html',
+  styleUrl: './file-drop-zone.scss',
 })
 export class FileDropZone {
   readonly label = input.required<string>();

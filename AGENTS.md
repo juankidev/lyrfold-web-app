@@ -36,6 +36,7 @@ src/app/
 ## Conventions
 
 - Components: `OnPush`, `input()`/`output()`, `inject()`, new control flow (`@if`, `@for` with `track`). Selector prefix `lyr`.
+- Every component lives in its own folder and keeps its template and styles in separate files: `ui/poem-card/poem-card.{ts,html,scss,spec.ts}` (use `templateUrl` and `styleUrl`, never inline `template`/`styles`). A page and its state service share a folder: `feature/review/review.{page,store}.*`. If Prettier would add whitespace that changes the rendered text, put `<!-- prettier-ignore -->` before that element.
 - Dumb components never call a `Client` or a state service. Components never call a `Client` directly; they use a feature state service.
 - Data access services are suffixed `Client` and are stateless. Map API DTOs to frontend models inside `data/`.
 - Forms: Reactive Forms (Signal Forms are not yet recommended for production).

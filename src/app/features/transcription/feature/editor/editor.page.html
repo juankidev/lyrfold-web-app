@@ -1,0 +1,127 @@
+<div class="editor" *transloco="let t; prefix: 'transcription'">
+  @switch (store.status()) {
+    @case ('loading') {
+      <p class="state" role="status">{{ t('editor.loading') }}</p>
+    }
+    @case ('notFound') {
+      <div class="state" role="alert">
+        <p>{{ t('review.notFound') }}</p>
+        <a routerLink="/">{{ t('review.back') }}</a>
+      </div>
+    }
+    @case ('failed') {
+      <div class="state" role="alert">
+        <p>{{ t('editor.failed') }}</p>
+        <button lyrButton variant="secondary" type="button" (click)="reload()">
+          {{ t('review.retry') }}
+        </button>
+      </div>
+    }
+    @case ('empty') {
+      <div class="state">
+        <p>{{ t('editor.noText') }}</p>
+        <a routerLink="/">{{ t('review.back') }}</a>
+      </div>
+    }
+    @case ('ready') {
+      @let poem = store.poem()!;
+      <lyr-poem-bar
+        [title]="poem.title || t('poem.untitled')"
+        [statusLabel]="t('status.' + poem.status)"
+        [statusTone]="tones[poem.status]"
+        [backLabel]="t('review.back')"
+      >
+        <div class="actions">
+          <a lyrButton variant="secondary" [routerLink]="['/poems', id(), 'export']">{{
+            t('editor.export')
+          }}</a>
+          <button
+            lyrButton
+            type="button"
+            [disabled]="store.isFinal() || store.busy()"
+            (click)="store.finalize()"
+          >
+            {{ store.isFinal() ? t('editor.final') : t('editor.markFinal') }}
+          </button>
+        </div>
+      </lyr-poem-bar>
+
+      <div class="layout">
+        <section class="writing">
+          <p class="eyebrow">
+            {{ t('editor.eyebrow', { number: store.current()?.versionNumber }) }}
+          </p>
+          <input
+            class="poem-title"
+            type="text"
+            [formControl]="title"
+            [attr.aria-label]="t('editor.titleLabel')"
+            [placeholder]="t('poem.untitled')"
+            (blur)="commitTitle()"
+            (keydown.enter)="commitTitle()"
+          />
+          <textarea
+            class="text"
+            lyrAutoGrow
+            rows="8"
+            spellcheck="true"
+            [formControl]="text"
+            [attr.aria-label]="t('editor.textLabel')"
+          ></textarea>
+
+          <div class="feedback">
+            <p class="note" role="status">
+              @if (store.finalizeFailed()) {
+                {{ t('editor.finalizeFailed') }}
+              } @else if (store.saveState() === 'error') {
+                {{ t('editor.saveFailed') }}
+              } @else if (store.saveState() === 'saving') {
+                {{ t('editor.saving') }}
+              } @else if (store.dirty()) {
+                {{ t('editor.pendingSave') }}
+              } @else if (store.savedAt()) {
+                {{ t('editor.savedAt', { time: savedTime() }) }}
+              }
+            </p>
+            @if (store.poemProblem()) {
+              <p class="note" role="alert">{{ t('editor.poemFailed') }}</p>
+            }
+            @if (store.saveState() === 'error' && store.dirty()) {
+              <button lyrButton variant="ghost" type="button" (click)="store.saveNow()">
+                {{ t('review.retry') }}
+              </button>
+            }
+          </div>
+        </section>
+
+        <aside class="side">
+          <section>
+            <h2>{{ t('editor.status') }}</h2>
+            <select
+              class="select"
+              [attr.aria-label]="t('editor.statusLabel')"
+              (change)="onStatus($event)"
+            >
+              @for (status of statuses; track status) {
+                <option [value]="status" [selected]="status === poem.status">
+                  {{ t('status.' + status) }}
+                </option>
+              }
+            </select>
+          </section>
+          <section>
+            <h2>{{ t('editor.manuscript') }}</h2>
+            <lyr-page-thumbnails [pages]="store.pages()" />
+          </section>
+          <section>
+            <h2>{{ t('editor.versions') }}</h2>
+            <lyr-version-list
+              [versions]="store.versions()"
+              [currentId]="store.current()?.id ?? null"
+            />
+          </section>
+        </aside>
+      </div>
+    }
+  }
+</div>

@@ -1,0 +1,67 @@
+<article class="card" *transloco="let t; prefix: 'poems'">
+  <div class="thumb" aria-hidden="true">
+    @if (poem().thumbnailUrl; as url) {
+      <img [src]="url" alt="" loading="lazy" />
+    }
+  </div>
+  <div class="body">
+    <h3 class="title">
+      <button type="button" class="open" (click)="opened.emit(poem().id)">
+        {{ poem().title || t('card.untitled') }}
+      </button>
+    </h3>
+    <p class="meta">{{ t('card.meta', { pageCount: poem().pageCount, date: updated() }) }}</p>
+    <lyr-poem-status-badge [status]="poem().status" />
+
+    <div class="actions">
+      @if (poem().status !== 'archived') {
+        <button
+          lyrButton
+          variant="ghost"
+          type="button"
+          [disabled]="busy()"
+          (click)="archived.emit(poem().id)"
+        >
+          {{ t('card.archive') }}
+        </button>
+      } @else if (confirming()) {
+        <div class="confirm" role="alertdialog" [attr.aria-labelledby]="'delete-' + poem().id">
+          <p [id]="'delete-' + poem().id">{{ t('card.deleteQuestion') }}</p>
+          <div class="confirm-actions">
+            <button
+              lyrButton
+              variant="secondary"
+              type="button"
+              [disabled]="busy()"
+              (click)="confirmDelete()"
+            >
+              {{ t('card.deleteYes') }}
+            </button>
+            <button lyrButton variant="ghost" type="button" (click)="confirming.set(false)">
+              {{ t('card.deleteNo') }}
+            </button>
+          </div>
+        </div>
+      } @else {
+        <button
+          lyrButton
+          variant="ghost"
+          type="button"
+          [disabled]="busy()"
+          (click)="restored.emit(poem().id)"
+        >
+          {{ t('card.restore') }}
+        </button>
+        <button
+          lyrButton
+          variant="ghost"
+          type="button"
+          [disabled]="busy()"
+          (click)="confirming.set(true)"
+        >
+          {{ t('card.delete') }}
+        </button>
+      }
+    </div>
+  </div>
+</article>

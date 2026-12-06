@@ -1,0 +1,23 @@
+<button
+  type="button"
+  class="zone"
+  [class.over]="over()"
+  [lyrFilePicker]="accept()"
+  [multiple]="multiple()"
+  (filesPicked)="filesPicked.emit($event)"
+  (dragover)="onDragOver($event)"
+  (dragleave)="over.set(false)"
+  (drop)="onDrop($event)"
+>
+  <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+    <path
+      d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </svg>
+  <span>{{ over() ? overLabel() : label() }}</span>
+</button>

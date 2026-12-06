@@ -1,0 +1,17 @@
+<div class="view" [style.--ar]="ratio()">
+  @if (src(); as url) {
+    <img
+      class="photo"
+      [src]="url"
+      [alt]="alt()"
+      [style.width.%]="width()"
+      [style.height.%]="height()"
+      [style.left.%]="left()"
+      [style.top.%]="top()"
+      [style.transform]="'translate(-50%, -50%) rotate(' + rotation() + 'deg)'"
+      (load)="loaded($event)"
+    />
+  } @else {
+    <div class="ruled" [class.sideways]="sideways()" role="img" [attr.aria-label]="alt()"></div>
+  }
+</div>

@@ -1,0 +1,34 @@
+<div
+  class="panel"
+  role="group"
+  *transloco="let t; prefix: 'poems'"
+  [attr.aria-labelledby]="'crop-title'"
+>
+  <h3 id="crop-title" class="title">{{ t('crop.title') }}</h3>
+  <p class="hint">{{ t('crop.hint') }}</p>
+  @for (side of sides; track side) {
+    <label class="row">
+      <span>{{ t('crop.' + side) }}</span>
+      <input
+        type="range"
+        min="0"
+        [max]="maxPercent"
+        step="1"
+        [value]="percent(side)"
+        (input)="trim(side, $event)"
+      />
+      <output>{{ percent(side) }}%</output>
+    </label>
+  }
+  <div class="actions">
+    <button lyrButton variant="primary" type="button" (click)="applied.emit(draft())">
+      {{ t('crop.apply') }}
+    </button>
+    <button lyrButton variant="ghost" type="button" [disabled]="!hasCrop()" (click)="reset()">
+      {{ t('crop.reset') }}
+    </button>
+    <button lyrButton variant="ghost" type="button" (click)="cancelled.emit()">
+      {{ t('crop.cancel') }}
+    </button>
+  </div>
+</div>

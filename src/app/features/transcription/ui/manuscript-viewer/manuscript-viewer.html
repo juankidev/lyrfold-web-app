@@ -1,0 +1,62 @@
+<div class="viewer" *transloco="let t; prefix: 'transcription'">
+  @if (active(); as page) {
+    <div class="stage">
+      <button
+        #opener
+        type="button"
+        class="paper"
+        [attr.aria-label]="t('viewer.enlarge')"
+        (click)="zoomed.set(true)"
+      >
+        <lyr-page-image
+          [src]="page.imageUrl"
+          [alt]="t('viewer.pageAlt', { number: page.pageNumber })"
+          [rotation]="page.rotation"
+          [crop]="page.crop"
+        />
+      </button>
+    </div>
+    @if (page.imageUrl) {
+      <button
+        lyrButton
+        variant="secondary"
+        type="button"
+        class="enlarge"
+        (click)="zoomed.set(true)"
+      >
+        {{ t('viewer.enlarge') }}
+      </button>
+    }
+    @if (zoomed()) {
+      <lyr-manuscript-lightbox [page]="page" (closed)="closeUp()" />
+    }
+    @if (pages().length > 1) {
+      <ul class="thumbs" [attr.aria-label]="t('viewer.pages')">
+        @for (p of pages(); track p.id) {
+          <li>
+            <button
+              type="button"
+              class="thumb"
+              [attr.aria-pressed]="p.id === page.id"
+              (click)="selected.emit(p.id)"
+            >
+              <span class="thumb-paper">
+                @if (p.imageUrl) {
+                  <lyr-page-image
+                    fit="cover"
+                    [src]="p.imageUrl"
+                    [rotation]="p.rotation"
+                    [crop]="p.crop"
+                  />
+                }
+              </span>
+              <span class="caption">{{ t('viewer.page', { number: p.pageNumber }) }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  } @else {
+    <p class="empty">{{ t('viewer.empty') }}</p>
+  }
+</div>

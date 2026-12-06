@@ -1,0 +1,33 @@
+<ol class="steps">
+  @for (step of steps(); track $index) {
+    <li
+      class="step"
+      [attr.data-state]="step.state"
+      [attr.aria-current]="step.state === 'active' ? 'step' : null"
+    >
+      <span class="mark" aria-hidden="true">
+        @switch (step.state) {
+          @case ('done') {
+            <svg viewBox="0 0 24 24" width="24" height="24">
+              <path
+                d="m5 12.5 4.5 4.5L19 7.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          }
+          @case ('active') {
+            <span class="dot"></span>
+          }
+          @default {
+            <span class="ring"></span>
+          }
+        }
+      </span>
+      <span class="label">{{ step.label }}</span>
+    </li>
+  }
+</ol>

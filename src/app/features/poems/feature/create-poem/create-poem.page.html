@@ -1,0 +1,25 @@
+<section class="create" *transloco="let t; prefix: 'poems'">
+  <p class="eyebrow">{{ t('create.eyebrow') }}</p>
+  <h1>{{ t('create.heading') }}</h1>
+  <p class="lead">{{ t('create.lead') }}</p>
+
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()">
+    <lyr-text-field
+      formControlName="title"
+      [label]="t('create.title.label')"
+      [placeholder]="t('create.title.placeholder')"
+      [helper]="t('create.title.helper')"
+    />
+
+    @if (store.failed()) {
+      <p class="error" role="alert">{{ t('create.error') }}</p>
+    }
+
+    <div class="actions">
+      <button lyrButton type="submit" [disabled]="store.saving()">
+        {{ store.saving() ? t('create.saving') : t('create.submit') }}
+      </button>
+      <a lyrButton variant="ghost" routerLink="/">{{ t('create.cancel') }}</a>
+    </div>
+  </form>
+</section>

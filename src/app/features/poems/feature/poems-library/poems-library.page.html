@@ -1,0 +1,76 @@
+<section class="library" *transloco="let t; prefix: 'poems'">
+  <div class="title-row">
+    <div class="heading">
+      <h1>{{ t('library.title') }}</h1>
+      @if (!store.loading() && !store.error()) {
+        <p class="summary">
+          {{ t('library.count', { count: store.total() }) }}
+          @if (store.inReviewCount() > 0) {
+            · {{ t('library.inReview', { count: store.inReviewCount() }) }}
+          }
+        </p>
+      }
+    </div>
+    <lyr-search-field
+      class="search"
+      [label]="t('library.search.label')"
+      [placeholder]="t('library.search.placeholder')"
+      [value]="store.query()"
+      (valueChange)="store.setQuery($event)"
+    />
+  </div>
+
+  @let filters =
+    [
+      { value: 'all', label: t('library.filters.all') },
+      { value: 'draft', label: t('status.draft') },
+      { value: 'in_review', label: t('status.in_review') },
+      { value: 'completed', label: t('status.completed') },
+      { value: 'archived', label: t('status.archived') },
+    ];
+  <lyr-filter-chips
+    [options]="filters"
+    [active]="store.status()"
+    [label]="t('library.filters.label')"
+    (changed)="onStatusChange($event)"
+  />
+
+  <p class="notice" role="status">
+    @if (store.notice(); as notice) {
+      {{ t('library.notice.' + notice) }}
+    }
+  </p>
+  @if (store.actionError(); as action) {
+    <p class="state" role="alert">{{ t('library.actionError.' + action) }}</p>
+  }
+
+  @if (store.loading()) {
+    <p class="state" role="status">{{ t('library.loading') }}</p>
+  } @else if (store.error()) {
+    <div class="state" role="alert">
+      <p>{{ t('library.error') }}</p>
+      <button lyrButton variant="secondary" type="button" (click)="store.load()">
+        {{ t('library.retry') }}
+      </button>
+    </div>
+  } @else if (store.visible().length === 0) {
+    <p class="state">
+      {{ store.isFiltering() ? t('library.noResults') : t('library.empty') }}
+    </p>
+  } @else {
+    <ul class="grid">
+      @for (poem of store.visible(); track poem.id) {
+        <li>
+          <lyr-poem-card
+            [poem]="poem"
+            [busy]="store.busyId() === poem.id"
+            (opened)="open($event)"
+            (archived)="store.archive($event)"
+            (restored)="store.restore($event)"
+            (removed)="store.remove($event)"
+          />
+        </li>
+      }
+    </ul>
+  }
+</section>

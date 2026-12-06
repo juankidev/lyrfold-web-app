@@ -13,14 +13,14 @@ import {
 } from '../data/in-memory-review.clients';
 import { ManuscriptPagesClient, ReviewPoemClient, TranscriptionClient } from '../data/review.clients';
 import { TranscriptionJobClient } from '../data/transcription-job.client';
-import { EditorPage } from './editor.page';
-import { EditorStore } from './editor.store';
-import { ExportPage } from './export.page';
-import { ExportStore } from './export.store';
-import { ProcessingPage } from './processing.page';
-import { ProcessingStore } from './processing.store';
-import { ReviewPage } from './review.page';
-import { ReviewStore } from './review.store';
+import { EditorPage } from './editor/editor.page';
+import { EditorStore } from './editor/editor.store';
+import { ExportPage } from './export/export.page';
+import { ExportStore } from './export/export.store';
+import { ProcessingPage } from './processing/processing.page';
+import { ProcessingStore } from './processing/processing.store';
+import { ReviewPage } from './review/review.page';
+import { ReviewStore } from './review/review.store';
 
 const useMock = () => inject(API_CONFIG).useMock;
 

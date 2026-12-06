@@ -1,0 +1,17 @@
+<ol class="versions" *transloco="let t; prefix: 'transcription'">
+  @for (version of versions(); track version.id) {
+    <li class="version" [attr.aria-current]="version.id === currentId() ? 'true' : null">
+      <span class="label">
+        {{
+          t('editor.version', {
+            number: version.versionNumber,
+            source: t('editor.sources.' + version.source),
+          })
+        }}
+      </span>
+      <time class="date" [attr.datetime]="version.createdAt">{{
+        dayAndTime(version.createdAt)
+      }}</time>
+    </li>
+  }
+</ol>

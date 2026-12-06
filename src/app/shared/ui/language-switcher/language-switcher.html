@@ -1,0 +1,14 @@
+<div class="switcher" role="group" [attr.aria-label]="label()">
+  @for (option of options(); track option.code) {
+    <button
+      type="button"
+      class="option"
+      [lang]="option.code"
+      [attr.aria-pressed]="option.code === active()"
+      (click)="changed.emit(option.code)"
+    >
+      <span class="full">{{ option.label }}</span>
+      <span class="short" aria-hidden="true">{{ option.short }}</span>
+    </button>
+  }
+</div>

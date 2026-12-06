@@ -1,0 +1,18 @@
+<div class="field">
+  <label class="label" [for]="id">{{ label() }}</label>
+  <input
+    #native
+    class="input"
+    type="text"
+    [id]="id"
+    [value]="value()"
+    [placeholder]="placeholder()"
+    [disabled]="disabled()"
+    [attr.aria-describedby]="helper() ? helperId : null"
+    (input)="onInput($event)"
+    (blur)="onTouched()"
+  />
+  @if (helper()) {
+    <p class="helper" [id]="helperId">{{ helper() }}</p>
+  }
+</div>

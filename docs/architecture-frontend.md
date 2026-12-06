@@ -8,8 +8,8 @@ Scope and product decisions live in [`LYRFOLD_PROJECT_SPEC.md`](../LYRFOLD_PROJE
 
 1. Create `src/app/features/<domain>/{feature,ui,data,i18n}/`. Sheriff tags them automatically as `domain:<domain>` and `type:<layer>`.
 2. Put the DTO, mapper, model and `Client` in `data/`. Write the mapper and client tests first.
-3. Put the page, route file and state service in `feature/`. Provide the state service and the translation scope in the route's `providers`.
-4. Put presentation-only components in `ui/`.
+3. Put the page, route file and state service in `feature/`. Provide the state service and the translation scope in the route's `providers`. A page and its state service share one folder (`feature/<name>/<name>.page.*`, `<name>.store.*`); the route file stays in `feature/`.
+4. Put presentation-only components in `ui/`, one folder each (`ui/<name>/<name>.{ts,html,scss,spec.ts}`).
 5. Add `i18n/en.json` and `i18n/es.json`, then register them with `provideTranslocoScope` in the route file.
 6. Lazy-load the route from `src/app/app.routes.ts`.
 7. Run `npx ng lint && npx ng test --watch=false && npx ng build`.

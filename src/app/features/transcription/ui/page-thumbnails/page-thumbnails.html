@@ -1,0 +1,22 @@
+<ul
+  class="thumbs"
+  *transloco="let t; prefix: 'transcription'"
+  [attr.aria-label]="t('viewer.pages')"
+>
+  @for (page of pages(); track page.id) {
+    <li class="thumb">
+      <span class="paper">
+        @if (page.imageUrl) {
+          <lyr-page-image
+            fit="cover"
+            [src]="page.imageUrl"
+            [alt]="t('viewer.pageAlt', { number: page.pageNumber })"
+            [rotation]="page.rotation"
+            [crop]="page.crop"
+          />
+        }
+      </span>
+      <span class="caption">{{ t('viewer.page', { number: page.pageNumber }) }}</span>
+    </li>
+  }
+</ul>

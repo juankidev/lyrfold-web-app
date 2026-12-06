@@ -1,0 +1,85 @@
+<section class="export" *transloco="let t; prefix: 'transcription'">
+  @switch (store.phase()) {
+    @case ('loading') {
+      <p class="state" role="status">{{ t('export.loading') }}</p>
+    }
+    @case ('notFound') {
+      <div class="state" role="alert">
+        <p>{{ t('review.notFound') }}</p>
+        <a routerLink="/">{{ t('review.back') }}</a>
+      </div>
+    }
+    @case ('failed') {
+      <div class="state" role="alert">
+        <p>{{ t('export.loadFailed') }}</p>
+        <button lyrButton variant="secondary" type="button" (click)="store.load(id())">
+          {{ t('review.retry') }}
+        </button>
+      </div>
+    }
+    @default {
+      <form class="form" [formGroup]="form" (ngSubmit)="submit()">
+        <p class="eyebrow">{{ t('export.eyebrow') }}</p>
+        <h1>{{ t('export.heading') }}</h1>
+        <p class="lead">{{ t('export.lead', { title: store.poem()?.title }) }}</p>
+
+        <fieldset class="formats">
+          <legend class="visually-hidden">{{ t('export.formatLabel') }}</legend>
+          @for (format of formats; track format) {
+            <label class="format">
+              <input class="native" type="radio" formControlName="format" [value]="format" />
+              <span class="radio" aria-hidden="true"></span>
+              <span class="text">
+                <span class="name">{{ t('export.formats.' + format + '.name') }}</span>
+                <span class="description">{{
+                  t('export.formats.' + format + '.description')
+                }}</span>
+              </span>
+            </label>
+          }
+        </fieldset>
+
+        <label class="check">
+          <input class="native" type="checkbox" formControlName="includePages" />
+          <span class="box" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24">
+              <path
+                d="m5 12.5 4.5 4.5L19 7.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+          <span>{{ t('export.includePages') }}</span>
+        </label>
+
+        @if (store.phase() === 'exportFailed') {
+          <p class="problem" role="alert">
+            {{ t('export.failedReasons.' + store.failureReason()) }}
+          </p>
+        }
+
+        <div class="actions">
+          <button lyrButton type="submit" [disabled]="store.phase() === 'exporting'">
+            @if (store.phase() === 'exporting') {
+              {{ t('export.preparing') }}
+            } @else {
+              {{ t('export.download', { format: '.' + form.controls.format.value }) }}
+            }
+          </button>
+          <a lyrButton variant="ghost" [routerLink]="['/poems', id(), 'editor']">{{
+            t('export.cancel')
+          }}</a>
+        </div>
+        <p class="visually-hidden" role="status">
+          @if (store.phase() === 'exporting') {
+            {{ t('export.preparing') }}
+          }
+        </p>
+      </form>
+    }
+  }
+</section>

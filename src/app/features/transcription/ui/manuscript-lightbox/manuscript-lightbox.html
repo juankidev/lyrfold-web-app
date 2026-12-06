@@ -1,0 +1,71 @@
+<!-- The backdrop click is a mouse shortcut: keyboard users close with Esc or the button. -->
+<div
+  class="backdrop"
+  role="presentation"
+  (click)="closed.emit()"
+  *transloco="let t; prefix: 'transcription'"
+>
+  <div
+    class="dialog"
+    role="dialog"
+    aria-modal="true"
+    tabindex="-1"
+    [attr.aria-label]="t('viewer.closeUpTitle', { number: page().pageNumber })"
+    (click)="$event.stopPropagation()"
+    (keydown)="onKey($event)"
+  >
+    <div class="toolbar" role="toolbar" [attr.aria-label]="t('viewer.zoomTools')">
+      <button
+        lyrButton
+        variant="secondary"
+        type="button"
+        [disabled]="!canZoomOut()"
+        [attr.aria-label]="t('viewer.zoomOut')"
+        (click)="zoomBy(-1)"
+      >
+        −
+      </button>
+      <span class="level" role="status">{{ percent() }}%</span>
+      <button
+        lyrButton
+        variant="secondary"
+        type="button"
+        [disabled]="!canZoomIn()"
+        [attr.aria-label]="t('viewer.zoomIn')"
+        (click)="zoomBy(1)"
+      >
+        +
+      </button>
+      <button lyrButton variant="ghost" type="button" [disabled]="zoom() === 1" (click)="reset()">
+        {{ t('viewer.fit') }}
+      </button>
+      <span class="spacer"></span>
+      <button #close lyrButton variant="primary" type="button" (click)="closed.emit()">
+        {{ t('viewer.close') }}
+      </button>
+    </div>
+
+    <div
+      #canvas
+      class="canvas"
+      tabindex="0"
+      [class.zoomed]="zoom() > 1"
+      [attr.aria-label]="t('viewer.canvas')"
+      (dblclick)="toggle()"
+      (pointerdown)="dragStart($event)"
+      (pointermove)="dragMove($event)"
+      (pointerup)="dragEnd()"
+      (pointercancel)="dragEnd()"
+    >
+      <div class="zoom" [style.width.%]="zoom() * 100" [style.height.%]="zoom() * 100">
+        <lyr-page-image
+          [src]="page().imageUrl"
+          [alt]="t('viewer.pageAlt', { number: page().pageNumber })"
+          [rotation]="page().rotation"
+          [crop]="page().crop"
+        />
+      </div>
+    </div>
+    <p class="tip">{{ t('viewer.tip') }}</p>
+  </div>
+</div>

@@ -1,0 +1,128 @@
+<div class="review" *transloco="let t; prefix: 'transcription'">
+  @switch (store.status()) {
+    @case ('loading') {
+      <p class="state" role="status">{{ t('review.loading') }}</p>
+    }
+    @case ('notFound') {
+      <div class="state" role="alert">
+        <p>{{ t('review.notFound') }}</p>
+        <a routerLink="/">{{ t('review.back') }}</a>
+      </div>
+    }
+    @case ('failed') {
+      <div class="state" role="alert">
+        <p>{{ t('review.failed') }}</p>
+        <button lyrButton variant="secondary" type="button" (click)="store.retry()">
+          {{ t('review.retry') }}
+        </button>
+      </div>
+    }
+    @case ('empty') {
+      <div class="state">
+        <p>{{ t('review.noTranscription') }}</p>
+        <a routerLink="/">{{ t('review.back') }}</a>
+      </div>
+    }
+    @case ('ready') {
+      @let poem = store.poem()!;
+      <lyr-poem-bar
+        [title]="poem.title || t('poem.untitled')"
+        [statusLabel]="t('status.' + poem.status)"
+        [statusTone]="tones[poem.status]"
+        [backLabel]="t('review.back')"
+      >
+        <div class="actions">
+          <button
+            lyrButton
+            variant="ghost"
+            type="button"
+            [disabled]="!store.dirty() || store.saveState() === 'saving'"
+            (click)="store.save()"
+          >
+            {{ t('review.save') }}
+          </button>
+          @if (store.isReviewed()) {
+            <a lyrButton variant="primary" [routerLink]="['/poems', id(), 'editor']">{{
+              t('review.openEditor')
+            }}</a>
+          } @else {
+            <button
+              lyrButton
+              variant="primary"
+              type="button"
+              [disabled]="store.saveState() === 'saving'"
+              (click)="store.markReviewed()"
+            >
+              {{ t('review.markReviewed') }}
+            </button>
+          }
+        </div>
+      </lyr-poem-bar>
+
+      @let views =
+        [
+          { value: 'manuscript', label: t('review.tabs.manuscript') },
+          { value: 'transcription', label: t('review.tabs.transcription') },
+        ];
+      <lyr-filter-chips
+        class="tabs"
+        [options]="views"
+        [active]="view()"
+        [label]="t('review.tabs.label')"
+        (changed)="onViewChange($event)"
+      />
+
+      <div class="main">
+        <section class="pane" [class.inactive]="view() !== 'manuscript'">
+          <h2 class="overline">{{ t('review.manuscriptTitle') }}</h2>
+          <lyr-manuscript-viewer
+            [pages]="store.pages()"
+            [activeId]="store.activePageId()"
+            (selected)="store.selectPage($event)"
+          />
+        </section>
+
+        <section class="pane" [class.inactive]="view() !== 'transcription'">
+          <div class="pane-head">
+            <h2 class="overline">{{ t('review.transcriptionTitle') }}</h2>
+            <p class="legend">
+              @if (store.pendingCount() > 0) {
+                <span class="dot" aria-hidden="true"></span>
+              }
+              {{ t('review.pending', { count: store.pendingCount() }) }}
+            </p>
+          </div>
+
+          <div class="card">
+            <lyr-transcribed-text
+              class="text"
+              [stanzas]="store.stanzas()"
+              [selected]="store.selected()"
+              (picked)="store.select($event)"
+            />
+            @if (store.selectedSpan(); as span) {
+              <lyr-suggestion-panel
+                class="side"
+                [word]="store.selectedWord()!"
+                [alternatives]="span.alternatives"
+                (accepted)="store.accept($event)"
+                (kept)="store.keep()"
+              />
+            }
+          </div>
+
+          <p class="note">{{ t('review.note') }}</p>
+          <p class="note feedback" role="status">
+            @if (store.saveState() === 'error') {
+              {{ t('review.saveFailed') }}
+            } @else if (store.isReviewed()) {
+              {{ t('review.reviewedDone') }}
+            } @else if (store.saveState() === 'saved' && !store.dirty()) {
+              {{ t('review.saved') }}
+            }
+          </p>
+        </section>
+      </div>
+    }
+  }
+</div>

@@ -7,12 +7,12 @@ import { InMemoryManuscriptPageClient } from '../data/in-memory-manuscript-page.
 import { InMemoryPoemClient } from '../data/in-memory-poem.client';
 import { ManuscriptPageClient } from '../data/manuscript-page.client';
 import { PoemClient } from '../data/poem.client';
-import { CreatePoemPage } from './create-poem.page';
-import { CreatePoemStore } from './create-poem.store';
-import { ManuscriptCapturePage } from './manuscript-capture.page';
-import { ManuscriptCaptureStore } from './manuscript-capture.store';
-import { PoemsLibraryPage } from './poems-library.page';
-import { PoemsLibraryStore } from './poems-library.store';
+import { CreatePoemPage } from './create-poem/create-poem.page';
+import { CreatePoemStore } from './create-poem/create-poem.store';
+import { ManuscriptCapturePage } from './manuscript-capture/manuscript-capture.page';
+import { ManuscriptCaptureStore } from './manuscript-capture/manuscript-capture.store';
+import { PoemsLibraryPage } from './poems-library/poems-library.page';
+import { PoemsLibraryStore } from './poems-library/poems-library.store';
 
 /**
  * Translations and the client for this feature are provided once, by the parent route,

@@ -1,0 +1,14 @@
+<div class="stage" *transloco="let t; prefix: 'poems'">
+  @if (page(); as p) {
+    <div class="frame">
+      <lyr-page-image
+        [src]="p.imageUrl"
+        [alt]="t('capture.pageAlt', { number: p.pageNumber })"
+        [rotation]="p.rotation"
+        [crop]="crop() ?? p.crop"
+      />
+    </div>
+  } @else {
+    <div class="empty"><ng-content /></div>
+  }
+</div>

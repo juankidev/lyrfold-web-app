@@ -1,0 +1,24 @@
+<ul class="strip" *transloco="let t; prefix: 'poems'" [attr.aria-label]="t('capture.pages')">
+  @for (page of pages(); track page.id) {
+    <li>
+      <button
+        type="button"
+        class="thumb"
+        [attr.aria-pressed]="page.id === activeId()"
+        (click)="selected.emit(page.id)"
+      >
+        <span class="paper">
+          @if (page.imageUrl) {
+            <lyr-page-image
+              fit="cover"
+              [src]="page.imageUrl"
+              [rotation]="page.rotation"
+              [crop]="page.crop"
+            />
+          }
+        </span>
+        <span class="caption">{{ t('capture.page', { number: page.pageNumber }) }}</span>
+      </button>
+    </li>
+  }
+</ul>

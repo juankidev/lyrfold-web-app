@@ -1,0 +1,70 @@
+.viewer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  min-height: 0;
+}
+.stage {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-16);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-sunken);
+}
+.paper {
+  display: block;
+  width: min(100%, 360px);
+  aspect-ratio: 5 / 7;
+  padding: 0;
+  cursor: zoom-in;
+  overflow: hidden;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-surface);
+}
+.paper:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+.enlarge {
+  align-self: center;
+}
+.thumbs {
+  display: flex;
+  gap: var(--space-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.thumb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.thumb-paper {
+  display: block;
+  width: 96px;
+  height: 128px;
+  overflow: hidden;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 11px, var(--color-border-subtle) 11px 12px),
+    var(--color-bg-surface);
+}
+.thumb[aria-pressed='true'] .thumb-paper {
+  border: 2px solid var(--color-accent-default);
+}
+.caption {
+  font: 400 12px/1.5 var(--font-ui);
+}
+.empty {
+  margin: 0;
+  color: var(--color-text-secondary);
+}

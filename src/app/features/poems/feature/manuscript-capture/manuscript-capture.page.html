@@ -1,0 +1,179 @@
+<div class="capture" *transloco="let t; prefix: 'poems'">
+  @switch (store.status()) {
+    @case ('loading') {
+      <p class="state" role="status">{{ t('capture.loading') }}</p>
+    }
+    @case ('notFound') {
+      <div class="state" role="alert">
+        <p>{{ t('capture.notFound') }}</p>
+        <a routerLink="/">{{ t('capture.backToLibrary') }}</a>
+      </div>
+    }
+    @case ('failed') {
+      <div class="state" role="alert">
+        <p>{{ t('capture.failed') }}</p>
+        <button lyrButton variant="secondary" type="button" (click)="store.load(id())">
+          {{ t('library.retry') }}
+        </button>
+      </div>
+    }
+    @case ('ready') {
+      @let hasPages = store.pages().length > 0;
+      <div class="layout">
+        <div class="main">
+          <a class="back" routerLink="/">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+              <path
+                d="M19 12H5m6-6-6 6 6 6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span>{{ store.poem()?.title || t('card.untitled') }}</span>
+          </a>
+
+          <div class="heading">
+            <h1>{{ t('capture.heading') }}</h1>
+            <p class="lead lead-wide">{{ t('capture.lead') }}</p>
+            <p class="lead lead-narrow">{{ t('capture.leadNarrow') }}</p>
+          </div>
+
+          <lyr-page-preview
+            [page]="store.active()"
+            [crop]="cropping() === store.activeId() ? trial() : undefined"
+          >
+            <p>{{ t('capture.emptyHint') }}</p>
+          </lyr-page-preview>
+
+          @if (store.active()) {
+            <div class="tools">
+              <button lyrButton variant="secondary" type="button" (click)="store.rotate()">
+                {{ t('capture.rotate') }}
+              </button>
+              <button
+                lyrButton
+                variant="ghost"
+                type="button"
+                [lyrFilePicker]="accept"
+                (filesPicked)="store.retake($event[0])"
+              >
+                {{ t('capture.retake') }}
+              </button>
+              @if (store.pages().length > 1) {
+                <button
+                  lyrButton
+                  variant="ghost"
+                  type="button"
+                  [disabled]="!store.canMoveEarlier()"
+                  (click)="store.move(-1)"
+                >
+                  {{ t('capture.moveEarlier') }}
+                </button>
+                <button
+                  lyrButton
+                  variant="ghost"
+                  type="button"
+                  [disabled]="!store.canMoveLater()"
+                  (click)="store.move(1)"
+                >
+                  {{ t('capture.moveLater') }}
+                </button>
+              }
+              <button lyrButton variant="ghost" type="button" (click)="startCropping()">
+                {{ t('capture.crop') }}
+              </button>
+              <button lyrButton variant="ghost" type="button" (click)="askToDelete()">
+                {{ t('capture.delete') }}
+              </button>
+            </div>
+            @if (cropping() === store.activeId()) {
+              <lyr-crop-panel
+                [crop]="store.active()?.crop ?? null"
+                [rotation]="store.active()?.rotation ?? 0"
+                (changed)="trial.set($event ?? FULL_CROP)"
+                (applied)="applyCrop($event)"
+                (cancelled)="stopCropping()"
+              />
+            }
+            @if (confirmingFor() === store.activeId()) {
+              <div class="confirm" role="alertdialog" aria-labelledby="delete-question">
+                <p id="delete-question">{{ t('capture.deleteQuestion') }}</p>
+                <div class="confirm-actions">
+                  <button lyrButton variant="secondary" type="button" (click)="confirmDelete()">
+                    {{ t('capture.deleteYes') }}
+                  </button>
+                  <button lyrButton variant="ghost" type="button" (click)="confirmingFor.set(null)">
+                    {{ t('capture.deleteNo') }}
+                  </button>
+                </div>
+              </div>
+            }
+          }
+        </div>
+
+        <div class="side">
+          <h2>{{ t('capture.pages') }}</h2>
+          <lyr-page-strip
+            [pages]="store.pages()"
+            [activeId]="store.activeId()"
+            (selected)="store.select($event)"
+          />
+
+          <lyr-file-drop-zone
+            class="drop"
+            [accept]="accept"
+            [multiple]="true"
+            [label]="hasPages ? t('capture.dropAnother') : t('capture.dropFirst')"
+            [overLabel]="t('capture.dropOver')"
+            (filesPicked)="store.addFiles($event)"
+          />
+
+          @if (store.uploading() > 0) {
+            <p class="note" role="status">{{ t('capture.uploading') }}</p>
+          }
+          @if (store.error(); as problem) {
+            <p class="note error" role="alert">{{ t('capture.errors.' + problem) }}</p>
+          }
+
+          <div class="actions">
+            <button
+              lyrButton
+              class="transcribe"
+              [class.first]="hasPages"
+              type="button"
+              [disabled]="!store.canTranscribe()"
+              (click)="transcribe()"
+            >
+              {{ t('capture.transcribe') }}
+            </button>
+            <button
+              lyrButton
+              class="phone"
+              [variant]="hasPages ? 'secondary' : 'primary'"
+              type="button"
+              [lyrFilePicker]="accept"
+              capture="environment"
+              (filesPicked)="store.addFiles($event)"
+            >
+              {{ t('capture.takePhoto') }}
+            </button>
+            <button
+              lyrButton
+              class="phone"
+              variant="secondary"
+              type="button"
+              [lyrFilePicker]="accept"
+              [multiple]="true"
+              (filesPicked)="store.addFiles($event)"
+            >
+              {{ t('capture.gallery') }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  }
+</div>

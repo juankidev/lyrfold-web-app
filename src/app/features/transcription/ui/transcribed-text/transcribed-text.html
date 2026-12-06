@@ -1,0 +1,19 @@
+<div class="poem" *transloco="let t; prefix: 'transcription'">
+  @for (stanza of stanzas(); track $index) {
+    <p class="stanza">
+      @for (line of stanza; track $index) {
+        <span class="line">
+          <!-- No whitespace around tokens: the poem's spacing must come only from the text itself. -->
+          @for (token of line; track $index) {
+            @if (token.spanIndex === null) {
+              <span>{{ token.text }}</span>
+            } @else {
+              <!-- prettier-ignore -->
+              <button type="button" class="word" [class.selected]="token.spanIndex === selected()" [attr.aria-pressed]="token.spanIndex === selected()" (click)="picked.emit(token.spanIndex)">{{ token.text }}<span class="visually-hidden"> ({{ t('text.uncertain') }})</span></button>
+            }
+          }
+        </span>
+      }
+    </p>
+  }
+</div>

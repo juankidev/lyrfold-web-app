@@ -1,0 +1,66 @@
+<section class="processing" *transloco="let t; prefix: 'transcription'">
+  @switch (store.phase()) {
+    @case ('noPages') {
+      <div class="message" role="alert">
+        <h1>{{ t('processing.noPages.heading') }}</h1>
+        <p class="lead">{{ t('processing.noPages.lead') }}</p>
+        <div class="actions">
+          <!-- The capture screen owns this URL; only the URL is shared between screens. -->
+          <a lyrButton [routerLink]="['/poems', id(), 'manuscript']">{{
+            t('processing.noPages.action')
+          }}</a>
+          <a lyrButton variant="ghost" routerLink="/">{{ t('processing.back') }}</a>
+        </div>
+      </div>
+    }
+    @case ('notFound') {
+      <div class="message" role="alert">
+        <h1>{{ t('processing.notFound') }}</h1>
+        <div class="actions">
+          <a lyrButton variant="ghost" routerLink="/">{{ t('processing.back') }}</a>
+        </div>
+      </div>
+    }
+    @case ('failed') {
+      <div class="message" role="alert">
+        <h1>{{ t('processing.failed.heading') }}</h1>
+        <p class="lead">{{ t('processing.failed.reasons.' + store.failureReason()) }}</p>
+        <div class="actions">
+          <button lyrButton type="button" (click)="store.retry()">
+            {{ t('processing.failed.retry') }}
+          </button>
+          @if (needsNewPhoto()) {
+            <a lyrButton variant="ghost" [routerLink]="['/poems', id(), 'manuscript']">{{
+              t('processing.failed.addPhoto')
+            }}</a>
+          }
+          <a lyrButton variant="ghost" routerLink="/">{{ t('processing.back') }}</a>
+        </div>
+      </div>
+    }
+    @default {
+      @let preparing = store.phase() === 'preparing';
+      <lyr-reading-illustration />
+      <div class="heading">
+        <p class="eyebrow">{{ t('processing.eyebrow') }}</p>
+        <h1>{{ t('processing.heading') }}</h1>
+        <p class="lead lead-wide">{{ t('processing.lead') }}</p>
+        <p class="lead lead-narrow">{{ t('processing.leadNarrow') }}</p>
+      </div>
+      <lyr-progress-bar class="bar" [value]="store.progress()" [label]="t('processing.progress')" />
+      <div class="steps">
+        <lyr-processing-steps
+          [steps]="[
+            { label: t('processing.steps.saved'), state: 'done' },
+            { label: t('processing.steps.reading'), state: preparing ? 'done' : 'active' },
+            { label: t('processing.steps.preparing'), state: preparing ? 'active' : 'pending' },
+          ]"
+        />
+      </div>
+      <p class="visually-hidden" role="status">
+        {{ preparing ? t('processing.steps.preparing') : t('processing.steps.reading') }}
+      </p>
+      <a lyrButton variant="ghost" routerLink="/">{{ t('processing.back') }}</a>
+    }
+  }
+</section>

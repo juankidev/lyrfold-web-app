@@ -11,27 +11,8 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
     '[attr.aria-valuenow]': 'percent()',
     '[attr.aria-label]': 'label()',
   },
-  template: `<div class="fill" [style.width.%]="percent()"></div>`,
-  styles: `
-    :host {
-      display: block;
-      height: 6px;
-      overflow: hidden;
-      border-radius: 999px;
-      background: var(--color-bg-sunken);
-    }
-    .fill {
-      height: 100%;
-      border-radius: 999px;
-      background: var(--color-accent-default);
-      transition: width 400ms ease;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .fill {
-        transition: none;
-      }
-    }
-  `,
+  templateUrl: './progress-bar.html',
+  styleUrl: './progress-bar.scss',
 })
 export class ProgressBar {
   readonly value = input.required<number>();

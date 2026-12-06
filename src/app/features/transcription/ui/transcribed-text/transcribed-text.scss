@@ -1,0 +1,33 @@
+.poem {
+  font: 400 20px/32px var(--font-poem);
+  color: var(--color-text-primary);
+}
+.stanza {
+  margin: 0 0 var(--space-24);
+}
+.line {
+  display: block;
+  white-space: pre-wrap;
+}
+.word {
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 2px solid var(--color-uncertain-underline);
+  border-radius: var(--radius-sm);
+  background: var(--color-uncertain-bg);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.word.selected {
+  outline: 2px solid var(--color-accent-default);
+  outline-offset: 1px;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

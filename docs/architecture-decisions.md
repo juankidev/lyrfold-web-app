@@ -129,7 +129,7 @@ The editor (`/poems/:id/editor`) lives in `features/transcription`, next to the 
 | Assumption | Where | Needed because |
 |------------|-------|----------------|
 | `PATCH /transcriptions/{id}` with a changed `content` on an AI version returns a new `mixed` version; later edits update that version in place | `features/transcription/data/in-memory-review.clients.ts` | The editor autosaves, so it must not create a version per save. The screen follows whatever id the server answers with. |
-| `POST /transcriptions/{id}/finalize` returns the version with `status: "final"`, and the poem becomes `completed` | `features/transcription/feature/editor.store.ts` | "Mark as final". The poem status is set locally; reload it if the backend decides otherwise. |
+| `POST /transcriptions/{id}/finalize` returns the version with `status: "final"`, and the poem becomes `completed` | `features/transcription/feature/editor/editor.store.ts` | "Mark as final". The poem status is set locally; reload it if the backend decides otherwise. |
 | Editing stays allowed on a final version | same file | The spec does not say whether final locks the text. |
 
 Behavior: the text is saved 1.2 seconds after the user stops typing, one request at a time. Leaving the screen sends pending text. "Mark as final" saves pending text first and does nothing if that fails.
