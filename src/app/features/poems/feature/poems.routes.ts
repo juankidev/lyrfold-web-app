@@ -3,10 +3,10 @@ import { Routes } from '@angular/router';
 import { provideTranslocoScope } from '@jsverse/transloco';
 
 import { API_CONFIG } from '../../../core/api/api-config';
-import { InMemoryManuscriptPageClient } from '../data/in-memory-manuscript-page.client';
-import { InMemoryPoemClient } from '../data/in-memory-poem.client';
-import { ManuscriptPageClient } from '../data/manuscript-page.client';
-import { PoemClient } from '../data/poem.client';
+import { InMemoryManuscriptPageClient } from '../data/manuscript-page/in-memory-manuscript-page.client';
+import { InMemoryPoemClient } from '../data/poem/in-memory-poem.client';
+import { ManuscriptPageClient } from '../data/manuscript-page/manuscript-page.client';
+import { PoemClient } from '../data/poem/poem.client';
 import { CreatePoemPage } from './create-poem/create-poem.page';
 import { CreatePoemStore } from './create-poem/create-poem.store';
 import { ManuscriptCapturePage } from './manuscript-capture/manuscript-capture.page';

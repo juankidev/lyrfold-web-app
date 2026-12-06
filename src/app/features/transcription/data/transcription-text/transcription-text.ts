@@ -1,4 +1,4 @@
-import { Line, Stanza, TextToken, UncertainSpan } from './transcription.model';
+import { Line, Stanza, TextToken, UncertainSpan } from '../transcription.model';
 
 /**
  * Turns the transcription text into stanzas of lines of tokens, flagging uncertain words.

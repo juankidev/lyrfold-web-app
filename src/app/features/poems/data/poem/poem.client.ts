@@ -2,10 +2,10 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 
-import { API_CONFIG } from '../../../core/api/api-config';
-import { toPoemDetail } from './manuscript-page.mapper';
-import { CreatePoemRequestDto, PoemDetailDto, PoemDto, PoemSummaryDto } from './poem.dto';
-import { CreatedPoem, PoemDetail, PoemStatus, PoemSummary } from './poem.model';
+import { API_CONFIG } from '../../../../core/api/api-config';
+import { toPoemDetail } from '../manuscript-page/manuscript-page.mapper';
+import { CreatePoemRequestDto, PoemDetailDto, PoemDto, PoemSummaryDto } from '../poem.dto';
+import { CreatedPoem, PoemDetail, PoemStatus, PoemSummary } from '../poem.model';
 import { toPoemSummary } from './poem.mapper';
 
 /** Stateless data access for poems. Components never call it directly; the feature store does. */

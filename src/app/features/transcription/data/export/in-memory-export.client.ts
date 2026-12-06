@@ -2,8 +2,8 @@ import { inject } from '@angular/core';
 import { delay, Observable, of, switchMap, throwError } from 'rxjs';
 
 import { ExportClient } from './export.client';
-import { TranscriptionClient } from './review.clients';
-import { PoemExport } from './transcription.model';
+import { TranscriptionClient } from '../review/review.clients';
+import { PoemExport } from '../transcription.model';
 
 /** Demo timeline: how long an export stays pending. */
 const PREPARING_MS = 1800;

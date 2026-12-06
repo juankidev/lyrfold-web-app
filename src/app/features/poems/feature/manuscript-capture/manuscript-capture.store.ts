@@ -3,10 +3,10 @@ import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { concatMap, forkJoin, from } from 'rxjs';
 
-import { ManuscriptPageClient } from '../../data/manuscript-page.client';
+import { ManuscriptPageClient } from '../../data/manuscript-page/manuscript-page.client';
 import { PageCrop } from '../../../../shared/ui/page-image/page-crop';
-import { ImageProblem, checkImage } from '../../data/image-upload-rules';
-import { PoemClient } from '../../data/poem.client';
+import { ImageProblem, checkImage } from '../../data/image-upload-rules/image-upload-rules';
+import { PoemClient } from '../../data/poem/poem.client';
 import { ManuscriptPage, PageRotation, PoemDetail } from '../../data/poem.model';
 
 export type CaptureStatus = 'loading' | 'ready' | 'notFound' | 'failed';

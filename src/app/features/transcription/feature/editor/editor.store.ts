@@ -15,7 +15,7 @@ import {
   tap,
 } from 'rxjs';
 
-import { ManuscriptPagesClient, ReviewPoemClient, TranscriptionClient } from '../../data/review.clients';
+import { ManuscriptPagesClient, ReviewPoemClient, TranscriptionClient } from '../../data/review/review.clients';
 import { PoemPatchDto } from '../../data/transcription.dto';
 import { ManuscriptPage, PoemStatus, ReviewPoem, Transcription } from '../../data/transcription.model';
 

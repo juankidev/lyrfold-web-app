@@ -2,10 +2,10 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { delay, map, Observable, of, throwError } from 'rxjs';
 
-import { MockDb } from '../../../core/mock/mock-db';
+import { MockDb } from '../../../../core/mock/mock-db';
 
-import { PoemSummaryDto } from './poem.dto';
-import { CreatedPoem, PoemDetail, PoemStatus, PoemSummary } from './poem.model';
+import { PoemSummaryDto } from '../poem.dto';
+import { CreatedPoem, PoemDetail, PoemStatus, PoemSummary } from '../poem.model';
 import { PoemClient } from './poem.client';
 import { toPoemSummary } from './poem.mapper';
 

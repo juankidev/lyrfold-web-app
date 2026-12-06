@@ -3,9 +3,9 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 
-import { API_CONFIG } from '../../../core/api/api-config';
+import { API_CONFIG } from '../../../../core/api/api-config';
 import { ManuscriptPagesClient, ReviewPoemClient, TranscriptionClient } from './review.clients';
-import { TranscriptionDto } from './transcription.dto';
+import { TranscriptionDto } from '../transcription.dto';
 
 function version(n: number, content: string): TranscriptionDto {
   return {

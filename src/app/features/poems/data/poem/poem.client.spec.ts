@@ -3,8 +3,8 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 
-import { API_CONFIG } from '../../../core/api/api-config';
-import { PoemSummaryDto } from './poem.dto';
+import { API_CONFIG } from '../../../../core/api/api-config';
+import { PoemSummaryDto } from '../poem.dto';
 import { PoemClient } from './poem.client';
 
 describe('PoemClient', () => {

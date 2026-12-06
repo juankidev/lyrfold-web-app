@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { buildStanzas } from '../../data/transcription-text';
+import { buildStanzas } from '../../data/transcription-text/transcription-text';
 import { TranscribedText } from './transcribed-text';
 
 const CONTENT = 'y el silencio me nombró.\ny yo, apenas, un cántaro.\n\nSi vuelves, que sea de noche';

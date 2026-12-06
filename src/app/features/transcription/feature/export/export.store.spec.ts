@@ -3,8 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { Observable, of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ExportClient } from '../../data/export.client';
-import { ReviewPoemClient } from '../../data/review.clients';
+import { ExportClient } from '../../data/export/export.client';
+import { ReviewPoemClient } from '../../data/review/review.clients';
 import { ExportRequest, PoemExport, ReviewPoem } from '../../data/transcription.model';
 import { ExportStore, POLL_MS } from './export.store';
 

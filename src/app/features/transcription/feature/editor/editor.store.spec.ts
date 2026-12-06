@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Observable, of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ManuscriptPagesClient, ReviewPoemClient, TranscriptionClient } from '../../data/review.clients';
+import { ManuscriptPagesClient, ReviewPoemClient, TranscriptionClient } from '../../data/review/review.clients';
 import { ManuscriptPage, ReviewPoem, Transcription } from '../../data/transcription.model';
 import { AUTOSAVE_MS, EditorStore } from './editor.store';
 

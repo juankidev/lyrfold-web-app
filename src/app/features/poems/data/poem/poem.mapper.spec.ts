@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { PoemSummaryDto } from './poem.dto';
+import { PoemSummaryDto } from '../poem.dto';
 import { toPoemSummary } from './poem.mapper';
 
 describe('toPoemSummary', () => {

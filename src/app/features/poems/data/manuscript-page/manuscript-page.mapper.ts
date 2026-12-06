@@ -1,6 +1,6 @@
-import { clampCrop, isFullCrop, PageCrop } from '../../../shared/ui/page-image/page-crop';
-import { CropDto, ManuscriptPageDto, PoemDetailDto } from './poem.dto';
-import { ManuscriptPage, PageRotation, PoemDetail } from './poem.model';
+import { clampCrop, isFullCrop, PageCrop } from '../../../../shared/ui/page-image/page-crop';
+import { CropDto, ManuscriptPageDto, PoemDetailDto } from '../poem.dto';
+import { ManuscriptPage, PageRotation, PoemDetail } from '../poem.model';
 
 /** Snaps any angle to the nearest quarter turn, so a bad value never reaches a CSS transform. */
 export function normalizeRotation(degrees: number): PageRotation {

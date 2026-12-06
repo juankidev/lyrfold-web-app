@@ -1,7 +1,7 @@
 import { DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import { PoemClient } from '../../data/poem.client';
+import { PoemClient } from '../../data/poem/poem.client';
 
 /** Feature state for the "create poem" page. Provided by the route. */
 @Injectable()

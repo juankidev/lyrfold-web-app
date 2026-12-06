@@ -2,11 +2,11 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { delay, Observable, of, throwError } from 'rxjs';
 
-import { MockDb } from '../../../core/mock/mock-db';
+import { MockDb } from '../../../../core/mock/mock-db';
 
 import { ManuscriptPagesClient, ReviewPoemClient, TranscriptionClient } from './review.clients';
-import { ManuscriptPage, PoemStatus, ReviewPoem, Transcription, UncertainSpan } from './transcription.model';
-import { PoemPatchDto, TranscriptionPatchDto } from './transcription.dto';
+import { ManuscriptPage, PoemStatus, ReviewPoem, Transcription, UncertainSpan } from '../transcription.model';
+import { PoemPatchDto, TranscriptionPatchDto } from '../transcription.dto';
 
 /**
  * Development stand-ins for the review clients until the backend exists.

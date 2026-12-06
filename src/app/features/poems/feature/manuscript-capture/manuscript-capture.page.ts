@@ -5,7 +5,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { Button } from '../../../../shared/ui/button/button';
 import { FileDropZone } from '../../../../shared/ui/file-drop-zone/file-drop-zone';
 import { FilePicker } from '../../../../shared/ui/file-picker/file-picker';
-import { ACCEPTED_IMAGE_TYPES } from '../../data/image-upload-rules';
+import { ACCEPTED_IMAGE_TYPES } from '../../data/image-upload-rules/image-upload-rules';
 import { FULL_CROP, PageCrop } from '../../../../shared/ui/page-image/page-crop';
 import { CropPanel } from '../../ui/crop-panel/crop-panel';
 import { PagePreview } from '../../ui/page-preview/page-preview';

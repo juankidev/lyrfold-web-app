@@ -1,6 +1,6 @@
-import { clampCrop, isFullCrop, PageCrop } from '../../../shared/ui/page-image/page-crop';
-import { ManuscriptPageDto, ReviewPoemDto, TranscriptionDto } from './transcription.dto';
-import { ManuscriptPage, ReviewPoem, Transcription } from './transcription.model';
+import { clampCrop, isFullCrop, PageCrop } from '../../../../shared/ui/page-image/page-crop';
+import { ManuscriptPageDto, ReviewPoemDto, TranscriptionDto } from '../transcription.dto';
+import { ManuscriptPage, ReviewPoem, Transcription } from '../transcription.model';
 
 export function toTranscription(dto: TranscriptionDto): Transcription {
   return {

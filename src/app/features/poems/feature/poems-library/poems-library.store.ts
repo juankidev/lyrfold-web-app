@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { Observable } from 'rxjs';
 
-import { PoemClient } from '../../data/poem.client';
+import { PoemClient } from '../../data/poem/poem.client';
 import { PoemStatus, PoemSummary } from '../../data/poem.model';
 
 export type StatusFilter = 'all' | PoemStatus;

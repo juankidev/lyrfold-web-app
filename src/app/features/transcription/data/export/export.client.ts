@@ -2,9 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 
-import { API_CONFIG } from '../../../core/api/api-config';
-import { ExportDto, ExportRequestDto } from './transcription.dto';
-import { ExportRequest, PoemExport } from './transcription.model';
+import { API_CONFIG } from '../../../../core/api/api-config';
+import { ExportDto, ExportRequestDto } from '../transcription.dto';
+import { ExportRequest, PoemExport } from '../transcription.model';
 
 function toExport(dto: ExportDto): PoemExport {
   return { id: dto.id, status: dto.status, downloadUrl: dto.download_url, filename: dto.filename, error: dto.error };

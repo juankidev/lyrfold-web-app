@@ -4,8 +4,8 @@ import { Observable, of, Subject, throwError } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 
 import { API_CONFIG } from '../../../../core/api/api-config';
-import { ManuscriptPageClient } from '../../data/manuscript-page.client';
-import { PoemClient } from '../../data/poem.client';
+import { ManuscriptPageClient } from '../../data/manuscript-page/manuscript-page.client';
+import { PoemClient } from '../../data/poem/poem.client';
 import { ManuscriptPage, PageRotation, PoemDetail } from '../../data/poem.model';
 import { PageCrop } from '../../../../shared/ui/page-image/page-crop';
 import { ManuscriptCaptureStore } from './manuscript-capture.store';

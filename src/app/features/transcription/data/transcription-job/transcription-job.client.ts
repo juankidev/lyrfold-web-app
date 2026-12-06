@@ -2,9 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 
-import { API_CONFIG } from '../../../core/api/api-config';
-import { TranscriptionJobDto } from './transcription.dto';
-import { TranscriptionJob } from './transcription.model';
+import { API_CONFIG } from '../../../../core/api/api-config';
+import { TranscriptionJobDto } from '../transcription.dto';
+import { TranscriptionJob } from '../transcription.model';
 
 function toJob(dto: TranscriptionJobDto): TranscriptionJob {
   return { id: dto.id, pageId: dto.page_id, status: dto.status, error: dto.error };

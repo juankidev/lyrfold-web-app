@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 
-import { API_CONFIG } from '../../../core/api/api-config';
+import { API_CONFIG } from '../../../../core/api/api-config';
 import { ExportClient } from './export.client';
 
 function setup() {

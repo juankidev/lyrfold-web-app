@@ -2,11 +2,11 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 
-import { API_CONFIG } from '../../../core/api/api-config';
+import { API_CONFIG } from '../../../../core/api/api-config';
 import { toManuscriptPage } from './manuscript-page.mapper';
-import { ManuscriptPageDto, ManuscriptPagePatchDto } from './poem.dto';
-import { PageCrop } from '../../../shared/ui/page-image/page-crop';
-import { ManuscriptPage, PageRotation } from './poem.model';
+import { ManuscriptPageDto, ManuscriptPagePatchDto } from '../poem.dto';
+import { PageCrop } from '../../../../shared/ui/page-image/page-crop';
+import { ManuscriptPage, PageRotation } from '../poem.model';
 
 /** Stateless data access for a poem's manuscript pages. */
 @Injectable()

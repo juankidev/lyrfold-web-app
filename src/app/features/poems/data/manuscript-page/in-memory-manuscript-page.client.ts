@@ -1,11 +1,11 @@
 import { inject } from '@angular/core';
 import { delay, map, Observable, of } from 'rxjs';
 
-import { MockPageRecord, MockDb } from '../../../core/mock/mock-db';
+import { MockPageRecord, MockDb } from '../../../../core/mock/mock-db';
 import { normalizeRotation, toCrop } from './manuscript-page.mapper';
 import { ManuscriptPageClient } from './manuscript-page.client';
-import { PageCrop } from '../../../shared/ui/page-image/page-crop';
-import { ManuscriptPage, PageRotation } from './poem.model';
+import { PageCrop } from '../../../../shared/ui/page-image/page-crop';
+import { ManuscriptPage, PageRotation } from '../poem.model';
 
 function toPage(record: MockPageRecord): ManuscriptPage {
   return {

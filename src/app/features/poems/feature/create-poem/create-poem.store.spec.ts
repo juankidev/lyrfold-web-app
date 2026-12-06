@@ -4,7 +4,7 @@ import { Observable, of, Subject, throwError } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 
 import { API_CONFIG } from '../../../../core/api/api-config';
-import { PoemClient } from '../../data/poem.client';
+import { PoemClient } from '../../data/poem/poem.client';
 import { CreatedPoem } from '../../data/poem.model';
 import { CreatePoemStore } from './create-poem.store';
 

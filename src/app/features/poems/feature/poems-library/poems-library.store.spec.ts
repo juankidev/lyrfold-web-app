@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Observable, of, Subject, throwError } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 
-import { PoemClient } from '../../data/poem.client';
+import { PoemClient } from '../../data/poem/poem.client';
 import { PoemStatus, PoemSummary } from '../../data/poem.model';
 import { PoemsLibraryStore } from './poems-library.store';
 

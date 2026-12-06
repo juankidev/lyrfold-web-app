@@ -99,7 +99,7 @@ The capture screen (`/poems/:id/manuscript`) lives in `features/poems`, not in a
 | Pages come as `{ id, page_number, image_url, rotation }`, where `rotation` (0, 90, 180, 270) is the spec's "capture metadata" | `features/poems/data/poem.dto.ts` | Rotating a page must survive a reload, and the original photo is never modified. |
 | `POST /poems/{id}/pages` takes multipart `image`; `PATCH /pages/{id}` takes `{ rotation }` as JSON or a multipart `image` to replace the photo | same file | Upload, rotate and "retake photo". |
 | `POST /poems/{id}/pages` accepts an optional `replaces` field (a page id): the new page takes that page's position and the old one is removed in the same call | same file | "Retake photo". The spec says originals are immutable, so a retake creates a new original instead of overwriting. |
-| Photos: JPEG, PNG or WebP, up to 10 MB | `features/poems/data/image-upload-rules.ts` | The spec requires validating type and size but gives no limits. The backend must enforce its own. |
+| Photos: JPEG, PNG or WebP, up to 10 MB | `features/poems/data/image-upload-rules/image-upload-rules.ts` | The spec requires validating type and size but gives no limits. The backend must enforce its own. |
 
 Delete, reorder and crop (assumptions, waiting for the backend):
 
@@ -128,7 +128,7 @@ The editor (`/poems/:id/editor`) lives in `features/transcription`, next to the 
 
 | Assumption | Where | Needed because |
 |------------|-------|----------------|
-| `PATCH /transcriptions/{id}` with a changed `content` on an AI version returns a new `mixed` version; later edits update that version in place | `features/transcription/data/in-memory-review.clients.ts` | The editor autosaves, so it must not create a version per save. The screen follows whatever id the server answers with. |
+| `PATCH /transcriptions/{id}` with a changed `content` on an AI version returns a new `mixed` version; later edits update that version in place | `features/transcription/data/review/in-memory-review.clients.ts` | The editor autosaves, so it must not create a version per save. The screen follows whatever id the server answers with. |
 | `POST /transcriptions/{id}/finalize` returns the version with `status: "final"`, and the poem becomes `completed` | `features/transcription/feature/editor/editor.store.ts` | "Mark as final". The poem status is set locally; reload it if the backend decides otherwise. |
 | Editing stays allowed on a final version | same file | The spec does not say whether final locks the text. |
 

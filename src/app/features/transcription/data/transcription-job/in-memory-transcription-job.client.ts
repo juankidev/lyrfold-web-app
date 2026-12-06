@@ -1,9 +1,9 @@
 import { inject } from '@angular/core';
 import { delay, Observable, of, throwError } from 'rxjs';
 
-import { MockDb } from '../../../core/mock/mock-db';
+import { MockDb } from '../../../../core/mock/mock-db';
 import { TranscriptionJobClient } from './transcription-job.client';
-import { JobStatus, TranscriptionJob } from './transcription.model';
+import { JobStatus, TranscriptionJob } from '../transcription.model';
 
 /** Demo timeline: how long after starting a job is queued, then processing, then completed. */
 const QUEUED_MS = 1500;

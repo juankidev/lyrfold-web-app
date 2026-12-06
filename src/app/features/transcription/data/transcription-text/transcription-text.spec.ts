@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { UncertainSpan } from './transcription.model';
+import { UncertainSpan } from '../transcription.model';
 import { applyReading, buildStanzas, keepAsWritten } from './transcription-text';
 
 const CONTENT = 'Te busqué entre los silencios,\ny el silencio me nombró.\n\nSi vuelves, que sea de noche';

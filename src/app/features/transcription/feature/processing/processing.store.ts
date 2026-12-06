@@ -4,8 +4,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { forkJoin, of, retry, Subscription, switchMap, takeWhile, tap, timer } from 'rxjs';
 
 import { apiErrorCode } from '../../../../shared/utils/api-error';
-import { TranscriptionJobClient } from '../../data/transcription-job.client';
-import { ManuscriptPagesClient } from '../../data/review.clients';
+import { TranscriptionJobClient } from '../../data/transcription-job/transcription-job.client';
+import { ManuscriptPagesClient } from '../../data/review/review.clients';
 import { JobStatus, TranscriptionJob } from '../../data/transcription.model';
 
 export type ProcessingPhase = 'starting' | 'reading' | 'preparing' | 'failed' | 'noPages' | 'notFound';

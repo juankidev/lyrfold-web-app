@@ -4,8 +4,8 @@ import { Observable, of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { API_CONFIG } from '../../../../core/api/api-config';
-import { ManuscriptPagesClient } from '../../data/review.clients';
-import { TranscriptionJobClient } from '../../data/transcription-job.client';
+import { ManuscriptPagesClient } from '../../data/review/review.clients';
+import { TranscriptionJobClient } from '../../data/transcription-job/transcription-job.client';
 import { JobStatus, ManuscriptPage, TranscriptionJob } from '../../data/transcription.model';
 import { POLL_MS, PREPARING_MS, ProcessingStore } from './processing.store';
 

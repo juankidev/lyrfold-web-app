@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 
-import { API_CONFIG } from '../../../core/api/api-config';
+import { API_CONFIG } from '../../../../core/api/api-config';
 import { toManuscriptPage, toReviewPoem, toTranscription } from './review.mapper';
 import {
   ManuscriptPageDto,
@@ -10,8 +10,8 @@ import {
   ReviewPoemDto,
   TranscriptionDto,
   TranscriptionPatchDto,
-} from './transcription.dto';
-import { ManuscriptPage, ReviewPoem, Transcription } from './transcription.model';
+} from '../transcription.dto';
+import { ManuscriptPage, ReviewPoem, Transcription } from '../transcription.model';
 
 /** Stateless data access for the review screen. Each client owns one endpoint family. */
 

@@ -3,16 +3,16 @@ import { Routes } from '@angular/router';
 import { provideTranslocoScope } from '@jsverse/transloco';
 
 import { API_CONFIG } from '../../../core/api/api-config';
-import { ExportClient } from '../data/export.client';
-import { InMemoryExportClient } from '../data/in-memory-export.client';
-import { InMemoryTranscriptionJobClient } from '../data/in-memory-transcription-job.client';
+import { ExportClient } from '../data/export/export.client';
+import { InMemoryExportClient } from '../data/export/in-memory-export.client';
+import { InMemoryTranscriptionJobClient } from '../data/transcription-job/in-memory-transcription-job.client';
 import {
   InMemoryManuscriptPagesClient,
   InMemoryReviewPoemClient,
   InMemoryTranscriptionClient,
-} from '../data/in-memory-review.clients';
-import { ManuscriptPagesClient, ReviewPoemClient, TranscriptionClient } from '../data/review.clients';
-import { TranscriptionJobClient } from '../data/transcription-job.client';
+} from '../data/review/in-memory-review.clients';
+import { ManuscriptPagesClient, ReviewPoemClient, TranscriptionClient } from '../data/review/review.clients';
+import { TranscriptionJobClient } from '../data/transcription-job/transcription-job.client';
 import { EditorPage } from './editor/editor.page';
 import { EditorStore } from './editor/editor.store';
 import { ExportPage } from './export/export.page';

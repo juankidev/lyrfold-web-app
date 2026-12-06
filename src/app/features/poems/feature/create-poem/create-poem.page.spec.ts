@@ -6,7 +6,7 @@ import { Observable, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { API_CONFIG } from '../../../../core/api/api-config';
-import { PoemClient } from '../../data/poem.client';
+import { PoemClient } from '../../data/poem/poem.client';
 import { CreatedPoem } from '../../data/poem.model';
 import { CreatePoemPage } from './create-poem.page';
 import { CreatePoemStore } from './create-poem.store';

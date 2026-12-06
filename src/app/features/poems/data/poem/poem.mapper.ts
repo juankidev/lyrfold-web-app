@@ -1,5 +1,5 @@
-import { PoemSummaryDto } from './poem.dto';
-import { PoemSummary } from './poem.model';
+import { PoemSummaryDto } from '../poem.dto';
+import { PoemSummary } from '../poem.model';
 
 /** API shapes never leak past `data/`: components only see `PoemSummary`. */
 export function toPoemSummary(dto: PoemSummaryDto): PoemSummary {

@@ -4,8 +4,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { last, of, switchMap, takeWhile, timer } from 'rxjs';
 
 import { apiErrorCode } from '../../../../shared/utils/api-error';
-import { ExportClient } from '../../data/export.client';
-import { ReviewPoemClient } from '../../data/review.clients';
+import { ExportClient } from '../../data/export/export.client';
+import { ReviewPoemClient } from '../../data/review/review.clients';
 import { ExportRequest, PoemExport, ReviewPoem } from '../../data/transcription.model';
 
 /** Failures the export screen has its own message for. Anything else is shown as `generic`. */
