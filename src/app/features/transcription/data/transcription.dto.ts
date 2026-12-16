@@ -79,6 +79,7 @@ export interface TranscriptionJobDto {
   readonly id: string;
   readonly page_id: string;
   readonly status: 'queued' | 'processing' | 'completed' | 'failed';
+  readonly attempts: number;
   readonly error: string | null;
 }
 

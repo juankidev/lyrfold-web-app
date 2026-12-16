@@ -109,6 +109,14 @@ h2 {
   font-size: 22px;
   line-height: 1.4;
 }
+.add-pages {
+  align-self: flex-start;
+}
+.hint {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: 400 14px/1.5 var(--font-ui);
+}
 @media (max-width: 960px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);

@@ -48,6 +48,9 @@
         <p class="lead lead-narrow">{{ t('processing.leadNarrow') }}</p>
       </div>
       <lyr-progress-bar class="bar" [value]="store.progress()" [label]="t('processing.progress')" />
+      @if (store.retrying()) {
+        <p class="retrying" role="status">{{ t('processing.retrying') }}</p>
+      }
       <div class="steps">
         <lyr-processing-steps
           [steps]="[

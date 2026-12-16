@@ -27,6 +27,7 @@
     "page": "Page {number}",
     "pageAlt": "Page {number} of the original manuscript",
     "enlarge": "View up close",
+    "enlargePage": "View page {number} up close",
     "closeUpTitle": "Page {number}, up close",
     "zoomTools": "Zoom",
     "zoomIn": "Zoom in",
@@ -62,6 +63,7 @@
     "lead": "This can take a minute. Your manuscript is already safe, so you can leave this page.",
     "leadNarrow": "Your manuscript is already safe. You can leave this page.",
     "progress": "Transcription progress",
+    "retrying": "The reading service is very busy. We keep trying, this can take a few minutes.",
     "steps": {
       "saved": "Photo saved safely",
       "reading": "Reading your handwriting",
@@ -97,6 +99,8 @@
     "markFinal": "Mark as final",
     "final": "Final",
     "manuscript": "Manuscript",
+    "addPages": "Add pages",
+    "addPagesHint": "Only the new pages are read. Your text stays as it is and they are added at the end.",
     "versions": "Versions",
     "version": "Version {number} · {source}",
     "sources": {

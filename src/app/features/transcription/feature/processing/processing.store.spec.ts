@@ -24,12 +24,14 @@ class FakeJobs extends TranscriptionJobClient {
   started: string[] = [];
   pollFailures = 0;
   errors = new Map<string, string>();
+  /** Attempts a job reports while it is not finished (1 unless a test says it is retrying). */
+  attempts = new Map<string, number>();
   private position = new Map<string, number>();
 
   override start(pageId: string): Observable<TranscriptionJob> {
     this.started.push(pageId);
     this.position.set(`job-${pageId}`, 0);
-    return of({ id: `job-${pageId}`, pageId, status: 'queued', error: null });
+    return of({ id: `job-${pageId}`, pageId, status: 'queued', error: null, attempts: 0 });
   }
 
   override get(jobId: string): Observable<TranscriptionJob> {
@@ -42,7 +44,8 @@ class FakeJobs extends TranscriptionJobClient {
     const at = Math.min(this.position.get(jobId)!, script.length - 1);
     this.position.set(jobId, at + 1);
     const status = script[at];
-    return of({ id: jobId, pageId, status, error: status === 'failed' ? (this.errors.get(pageId) ?? null) : null });
+    const error = status === 'failed' ? (this.errors.get(pageId) ?? null) : null;
+    return of({ id: jobId, pageId, status, error, attempts: this.attempts.get(pageId) ?? 1 });
   }
 }
 
@@ -76,6 +79,33 @@ describe('ProcessingStore', () => {
     expect(store.phase()).toBe('reading');
     expect(store.progress()).toBeGreaterThan(0);
     expect(store.progress()).toBeLessThan(1);
+  });
+
+  it('says it is retrying only while a job that took more than one attempt is unfinished', () => {
+    vi.useFakeTimers();
+    const { store, jobs } = setup();
+    jobs.scripts.set('a', ['processing', 'processing', 'completed']);
+    jobs.attempts.set('a', 3); // the provider was busy twice
+
+    store.load('p1', () => undefined);
+    expect(store.retrying()).toBe(false); // just started: nothing is being retried yet
+
+    vi.advanceTimersByTime(POLL_MS);
+    expect(store.retrying()).toBe(true);
+
+    vi.advanceTimersByTime(POLL_MS * 3);
+    expect(store.retrying()).toBe(false); // finished: nothing left to retry
+  });
+
+  it('does not say it is retrying for a normal first attempt', () => {
+    vi.useFakeTimers();
+    const { store, jobs } = setup();
+    jobs.scripts.set('a', ['processing', 'processing', 'completed']);
+
+    store.load('p1', () => undefined);
+    vi.advanceTimersByTime(POLL_MS);
+
+    expect(store.retrying()).toBe(false);
   });
 
   it('says so when the poem has no pages, and starts nothing', () => {

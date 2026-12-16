@@ -7,7 +7,7 @@ import { TranscriptionJobDto } from '../transcription.dto';
 import { TranscriptionJob } from '../transcription.model';
 
 function toJob(dto: TranscriptionJobDto): TranscriptionJob {
-  return { id: dto.id, pageId: dto.page_id, status: dto.status, error: dto.error };
+  return { id: dto.id, pageId: dto.page_id, status: dto.status, error: dto.error, attempts: dto.attempts };
 }
 
 /** Stateless data access for transcription jobs. The API returns quickly; the work happens in the background. */

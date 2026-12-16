@@ -66,10 +66,10 @@ A short log of decisions that are easy to question later. Each entry says what w
 **Assumption to confirm:** the list endpoint returns `page_count` and `cover_image_url`. The spec's `Poem` has neither, but the library card shows both.
 **Remove when:** the API exists. Delete the mock file and set `useMock: false`.
 
-## 9. Background job runner for transcription (open)
+## 9. Background job runner for transcription
 
-**Constraint:** FastAPI `BackgroundTasks` is not acceptable for transcription.
-**Candidates:** Arq, Celery, RQ. Decide in Phase 3, when transcription is built.
+**Chosen:** Celery with Redis as broker (decided 2026-12-05, see the spec, section 7). FastAPI `BackgroundTasks` is not acceptable for transcription.
+**What it means for the frontend:** a reading is not instant and can be retried by the worker when the provider is busy, for up to about four minutes. The processing screen polls the job and shows a notice when the job reports more than one attempt.
 
 ## 10. Review screen lives in `transcription`, with domain-local read models
 
@@ -80,6 +80,13 @@ A short log of decisions that are easy to question later. Each entry says what w
 **Revisit if:** a third screen needs the same combination, or the duplicated read models start drifting.
 
 Related: the library opens the review by navigating to `/poems/:id/review`. Only the URL is shared between the two features.
+
+## 11. The auto-growing textarea measures without shrinking the page
+
+**Chosen:** `lyrAutoGrow` (`shared/ui/auto-grow`) pins the field holder's height while it collapses the field to measure `scrollHeight`, and releases it right after.
+**Why:** Collapsing the field makes the document shorter for an instant. A user scrolled down while typing had the browser clamp the scroll position, and the page jumped to a different place on every keystroke. Restoring `scrollTop` afterwards does not work: the clamp has already happened. Confirmed in Chrome by fixing the document height by hand, which removed the jump.
+**Alternative considered:** CSS `field-sizing: content`. It needs no script, but made rendering crawl in Chrome while testing.
+**Revisit if:** `field-sizing: content` performs well in the browsers we support.
 
 ## Assumptions waiting for the backend
 
@@ -119,6 +126,8 @@ The processing screen (`/poems/:id/processing`) lives in `features/transcription
 | A job has `status` queued, processing, completed or failed, and a nullable `error` | `features/transcription/data/transcription.dto.ts` | The spec names the endpoints and a job's fields, not the values. |
 | `POST /pages/{id}/transcription-jobs` returns the page's existing queued or processing job instead of creating another | same file | Reloading the screen, or leaving and coming back, must not duplicate work or cost. |
 | A job reports no percentage | same file | Progress is derived: queued counts 10%, processing 50%, completed 100% of its page. |
+| `POST /pages/{id}/transcription-jobs` on a page that is already read returns that finished job, unless `?reread=true` | same file | Pages added later must not make the poem's earlier pages be read (and paid for) again. |
+| A job reports `attempts` | same file | While unfinished with more than one attempt, the screen says the service is busy instead of looking frozen. |
 
 Demo data: `core/mock/mock-db.ts` is a shared in-memory database for the demo clients (pages, poems created in the session, which poems were transcribed). It exists so create, capture, processing and review agree without importing each other. It is deleted together with the in-memory clients.
 

@@ -26,9 +26,9 @@ describe('TranscriptionJobClient', () => {
     client.start('pg1').subscribe((job) => (result = job));
     const req = http.expectOne('/api/v1/pages/pg1/transcription-jobs');
     expect(req.request.method).toBe('POST');
-    req.flush({ id: 'j1', page_id: 'pg1', status: 'queued', error: null });
+    req.flush({ id: 'j1', page_id: 'pg1', status: 'queued', error: null, attempts: 0 });
 
-    expect(result).toEqual({ id: 'j1', pageId: 'pg1', status: 'queued', error: null });
+    expect(result).toEqual({ id: 'j1', pageId: 'pg1', status: 'queued', error: null, attempts: 0 });
     http.verify();
   });
 
@@ -39,7 +39,7 @@ describe('TranscriptionJobClient', () => {
     client.get('j1').subscribe((job) => (status = job.status));
     const req = http.expectOne('/api/v1/transcription-jobs/j1');
     expect(req.request.method).toBe('GET');
-    req.flush({ id: 'j1', page_id: 'pg1', status: 'processing', error: null });
+    req.flush({ id: 'j1', page_id: 'pg1', status: 'processing', error: null, attempts: 3 });
 
     expect(status).toBe('processing');
     http.verify();

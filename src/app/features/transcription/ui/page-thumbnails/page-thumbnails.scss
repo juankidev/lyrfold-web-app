@@ -24,6 +24,14 @@
     repeating-linear-gradient(to bottom, transparent 0 11px, var(--color-border-subtle) 11px 12px),
     var(--color-bg-surface);
 }
+.zoomable {
+  padding: 0;
+  cursor: zoom-in;
+}
+.zoomable:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
 .caption {
   font: 400 12px/1.5 var(--font-ui);
 }

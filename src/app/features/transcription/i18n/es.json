@@ -27,6 +27,7 @@
     "page": "Página {number}",
     "pageAlt": "Página {number} del manuscrito original",
     "enlarge": "Ver más de cerca",
+    "enlargePage": "Ver la página {number} más de cerca",
     "closeUpTitle": "Página {number}, de cerca",
     "zoomTools": "Zoom",
     "zoomIn": "Acercar",
@@ -62,6 +63,7 @@
     "lead": "Esto puede tardar un minuto. Tu manuscrito ya está a salvo, así que puedes salir de esta página.",
     "leadNarrow": "Tu manuscrito ya está a salvo. Puedes salir de esta página.",
     "progress": "Progreso de la transcripción",
+    "retrying": "El servicio de lectura está muy ocupado. Seguimos intentándolo, puede tardar unos minutos.",
     "steps": {
       "saved": "Foto guardada a salvo",
       "reading": "Leyendo tu letra",
@@ -97,6 +99,8 @@
     "markFinal": "Marcar como final",
     "final": "Final",
     "manuscript": "Manuscrito",
+    "addPages": "Añadir páginas",
+    "addPagesHint": "Solo se leen las páginas nuevas. Tu texto se queda como está y se añaden al final.",
     "versions": "Versiones",
     "version": "Versión {number} · {source}",
     "sources": {

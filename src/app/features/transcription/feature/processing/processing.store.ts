@@ -52,6 +52,9 @@ export class ProcessingStore {
   /** Code of an API error that stopped the jobs from even starting (e.g. the queue is down). */
   private readonly startError = signal<string | null>(null);
 
+  /** True while a page is read again because the provider was busy: it can take minutes. */
+  readonly retrying = computed(() => this.jobs().some((job) => !isFinished(job) && job.attempts > 1));
+
   /** Why it failed, as a code the page can translate. `generic` when the cause is unknown. */
   readonly failureReason = computed<FailureReason>(() => {
     const code = this.startError() ?? this.jobs().find((job) => job.status === 'failed')?.error ?? null;

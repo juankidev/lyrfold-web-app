@@ -1,22 +1,30 @@
-<ul
-  class="thumbs"
-  *transloco="let t; prefix: 'transcription'"
-  [attr.aria-label]="t('viewer.pages')"
->
-  @for (page of pages(); track page.id) {
-    <li class="thumb">
-      <span class="paper">
+<ng-container *transloco="let t; prefix: 'transcription'">
+  <ul class="thumbs" [attr.aria-label]="t('viewer.pages')">
+    @for (page of pages(); track page.id) {
+      <li class="thumb">
         @if (page.imageUrl) {
-          <lyr-page-image
-            fit="cover"
-            [src]="page.imageUrl"
-            [alt]="t('viewer.pageAlt', { number: page.pageNumber })"
-            [rotation]="page.rotation"
-            [crop]="page.crop"
-          />
+          <button
+            type="button"
+            class="paper zoomable"
+            [attr.aria-label]="t('viewer.enlargePage', { number: page.pageNumber })"
+            (click)="show(page, $event)"
+          >
+            <lyr-page-image
+              fit="cover"
+              [src]="page.imageUrl"
+              [alt]="t('viewer.pageAlt', { number: page.pageNumber })"
+              [rotation]="page.rotation"
+              [crop]="page.crop"
+            />
+          </button>
+        } @else {
+          <span class="paper"></span>
         }
-      </span>
-      <span class="caption">{{ t('viewer.page', { number: page.pageNumber }) }}</span>
-    </li>
+        <span class="caption">{{ t('viewer.page', { number: page.pageNumber }) }}</span>
+      </li>
+    }
+  </ul>
+  @if (open(); as page) {
+    <lyr-manuscript-lightbox [page]="page" (closed)="close()" />
   }
-</ul>
+</ng-container>

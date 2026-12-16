@@ -15,6 +15,7 @@ const EN = {
       lead: 'Wide lead',
       leadNarrow: 'Narrow lead',
       progress: 'Transcription progress',
+      retrying: 'The service is busy. We keep trying.',
       steps: { saved: 'Photo saved safely', reading: 'Reading your handwriting', preparing: 'Preparing your review' },
       back: 'Back to library',
       notFound: 'Not found',
@@ -33,6 +34,7 @@ const EN = {
 class FakeStore {
   readonly phase = signal<ProcessingPhase>('reading');
   readonly progress = signal(0.5);
+  readonly retrying = signal(false);
   readonly failureReason = signal<FailureReason>('generic');
   onDone: () => void = () => undefined;
   load = vi.fn((_id: string, onDone: () => void) => (this.onDone = onDone));
@@ -77,6 +79,15 @@ describe('ProcessingPage', () => {
     store.onDone();
 
     expect(navigate).toHaveBeenCalledWith(['/poems', 'p7', 'review']);
+  });
+
+  it('says the service is busy only while a page is being read again', async () => {
+    expect(el().textContent).not.toContain('The service is busy');
+
+    store.retrying.set(true);
+    await fixture.whenStable();
+
+    expect(el().querySelector('[role="status"].retrying')?.textContent).toContain('We keep trying.');
   });
 
   it('shows the progress, and which step is current', () => {

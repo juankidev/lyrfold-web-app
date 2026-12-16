@@ -62,6 +62,8 @@ export interface TranscriptionJob {
   readonly id: string;
   readonly pageId: string;
   readonly status: JobStatus;
+  /** Times the reading was tried. More than one while it is unfinished means it is being retried. */
+  readonly attempts: number;
   /** Stable code when the job failed (e.g. `NO_TEXT_FOUND`), else null. Translated by the screen. */
   readonly error: string | null;
 }

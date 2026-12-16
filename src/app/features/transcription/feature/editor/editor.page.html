@@ -112,6 +112,16 @@
           <section>
             <h2>{{ t('editor.manuscript') }}</h2>
             <lyr-page-thumbnails [pages]="store.pages()" />
+            <a
+              lyrButton
+              variant="secondary"
+              class="add-pages"
+              [routerLink]="['/poems', id(), 'manuscript']"
+              [attr.aria-describedby]="'add-pages-hint'"
+            >
+              {{ t('editor.addPages') }}
+            </a>
+            <p class="hint" id="add-pages-hint">{{ t('editor.addPagesHint') }}</p>
           </section>
           <section>
             <h2>{{ t('editor.versions') }}</h2>

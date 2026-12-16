@@ -25,6 +25,8 @@ const EN = {
       markFinal: 'Mark as final',
       final: 'Final',
       manuscript: 'Manuscript',
+      addPages: 'Add pages',
+      addPagesHint: 'Only the new pages are read.',
       versions: 'Versions',
       version: 'Version {{number}} · {{source}}',
       sources: { ai: 'Transcription', mixed: 'Mixed', manual: 'Your edits' },
@@ -117,6 +119,13 @@ describe('EditorPage', () => {
     const link = Array.from(el().querySelectorAll('a')).find((a) => a.textContent?.includes('Export'));
 
     expect(link?.getAttribute('href')).toBe('/poems/p7/export');
+  });
+
+  it('offers to add pages, which opens the capture screen of the same poem', () => {
+    const link = Array.from(el().querySelectorAll('a')).find((a) => a.textContent?.includes('Add pages'));
+
+    expect(link?.getAttribute('href')).toBe('/poems/p7/manuscript');
+    expect(el().textContent).toContain('Only the new pages are read.');
   });
 
   it('marks the text as final, and can not do it twice', async () => {

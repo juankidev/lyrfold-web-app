@@ -43,6 +43,6 @@ export class InMemoryTranscriptionJobClient extends TranscriptionJobClient {
       const poemId = this.db.poemOf(pageId);
       if (poemId) this.db.markTranscribed(poemId);
     }
-    return { id, pageId, status, error: null };
+    return { id, pageId, status, error: null, attempts: 1 };
   }
 }

@@ -38,6 +38,13 @@ h1 {
 .lead-narrow {
   display: none;
 }
+.retrying {
+  margin: 0;
+  max-width: 440px;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  text-align: center;
+}
 .bar,
 .steps {
   width: 100%;
