@@ -68,8 +68,13 @@
   flex: 1 1 240px;
   min-width: 0;
 }
+/* The suggestions must stay on screen however long the poem is: the panel wraps below the text,
+   so it sticks to the bottom of the window while the card is in view. */
 .side {
-  flex: 0 0 320px;
+  position: sticky;
+  bottom: var(--space-16);
+  z-index: 1;
+  flex: 1 1 100%;
   max-width: 100%;
 }
 .note {
@@ -97,8 +102,5 @@
   }
   .card {
     padding: var(--space-24);
-  }
-  .side {
-    flex-basis: 100%;
   }
 }
