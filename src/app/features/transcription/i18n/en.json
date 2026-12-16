@@ -95,6 +95,14 @@
   "editor": {
     "eyebrow": "Final text · version {number}",
     "textLabel": "Poem text",
+    "format": {
+      "toolbar": "Text formatting",
+      "italic": "Italic",
+      "bold": "Bold",
+      "underline": "Underline",
+      "undo": "Undo",
+      "redo": "Redo"
+    },
     "export": "Export",
     "markFinal": "Mark as final",
     "final": "Final",

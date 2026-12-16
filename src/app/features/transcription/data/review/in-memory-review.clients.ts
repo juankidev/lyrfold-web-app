@@ -5,8 +5,9 @@ import { delay, Observable, of, throwError } from 'rxjs';
 import { MockDb } from '../../../../core/mock/mock-db';
 
 import { ManuscriptPagesClient, ReviewPoemClient, TranscriptionClient } from './review.clients';
-import { ManuscriptPage, PoemStatus, ReviewPoem, Transcription, UncertainSpan } from '../transcription.model';
-import { PoemPatchDto, TranscriptionPatchDto } from '../transcription.dto';
+import { sameSpans } from '../../../../shared/utils/rich-text';
+import { ManuscriptPage, PoemStatus, ReviewPoem, Transcription, TranscriptionSave, UncertainSpan } from '../transcription.model';
+import { PoemPatchDto } from '../transcription.dto';
 
 /**
  * Development stand-ins for the review clients until the backend exists.
@@ -40,6 +41,7 @@ const SEED: Transcription = {
     span('nombró', ['nombre', 'hombre', 'sombra']),
     span('cántaro', ['cántara', 'cantor']),
   ],
+  formatSpans: [],
   createdAt: '2026-12-03T09:02:00Z',
 };
 
@@ -75,6 +77,7 @@ export class InMemoryTranscriptionClient extends TranscriptionClient {
       source: 'manual',
       content: '',
       uncertainSpans: [],
+      formatSpans: [],
       createdAt: new Date().toISOString(),
     };
     this.versions.set(poemId, [created]);
@@ -85,11 +88,16 @@ export class InMemoryTranscriptionClient extends TranscriptionClient {
    * Mimics what the backend is assumed to do: changing the text of the reading by the AI
    * creates a new "mixed" version; later edits update that version in place.
    */
-  override save(id: string, patch: TranscriptionPatchDto): Observable<Transcription> {
+  override save(id: string, patch: TranscriptionSave): Observable<Transcription> {
     const found = this.find(id);
     if (!found) return throwError(() => new HttpErrorResponse({ status: 404 }));
     const { list, current } = found;
-    const changed = patch.content !== undefined && patch.content !== current.content;
+    // ASSUMPTION: a formatting-only change counts as a change too, like a text change does.
+    // Omitting `formatSpans` keeps the stored formatting; an empty list clears it.
+    const formatSpans = patch.formatSpans ?? current.formatSpans;
+    const changed =
+      (patch.content !== undefined && patch.content !== current.content) ||
+      (patch.formatSpans !== undefined && !sameSpans(patch.formatSpans, current.formatSpans));
     let saved: Transcription;
     if (changed && current.source === 'ai') {
       saved = {
@@ -100,11 +108,12 @@ export class InMemoryTranscriptionClient extends TranscriptionClient {
         status: patch.status ?? 'draft',
         content: patch.content ?? current.content,
         uncertainSpans: [], // the offsets no longer match the edited text
+        formatSpans,
         createdAt: new Date().toISOString(),
       };
       list.unshift(saved);
     } else {
-      saved = { ...current, content: patch.content ?? current.content, status: patch.status ?? current.status };
+      saved = { ...current, content: patch.content ?? current.content, status: patch.status ?? current.status, formatSpans };
       list[list.indexOf(current)] = saved;
     }
     return of(saved).pipe(delay(300));

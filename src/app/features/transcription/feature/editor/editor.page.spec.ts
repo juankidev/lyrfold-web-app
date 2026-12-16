@@ -1,9 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { FormatSpan } from '../../../../shared/utils/rich-text';
+import { RichTextEditor } from '../../../../shared/ui/rich-text-editor/rich-text-editor';
 import { Transcription } from '../../data/transcription.model';
 import { EditorPage } from './editor.page';
 import { EditorSaveState, EditorStatus, EditorStore } from './editor.store';
@@ -17,6 +20,7 @@ const EN = {
     editor: {
       eyebrow: 'Final text · version {{number}}',
       textLabel: 'Poem text',
+      format: { toolbar: 'Text formatting', italic: 'Italic', bold: 'Bold', underline: 'Underline', undo: 'Undo', redo: 'Redo' },
       titleLabel: 'Poem title',
       status: 'Status',
       statusLabel: 'Poem status',
@@ -50,6 +54,7 @@ const VERSION: Transcription = {
   source: 'mixed',
   content: 'Hello',
   uncertainSpans: [],
+  formatSpans: [],
   createdAt: '2026-12-03T09:15:00Z',
 };
 
@@ -61,6 +66,7 @@ class FakeStore {
   readonly versions = signal([VERSION]);
   readonly current = signal<Transcription | null>(VERSION);
   readonly content = signal('Hello');
+  readonly spans = signal<readonly FormatSpan[]>([{ start: 0, end: 5, type: 'italic' }]);
   readonly saveState = signal<EditorSaveState>('idle');
   readonly savedAt = signal<Date | null>(null);
   readonly dirty = signal(false);
@@ -96,7 +102,8 @@ describe('EditorPage', () => {
   });
 
   const el = (): HTMLElement => fixture.nativeElement;
-  const textarea = (): HTMLTextAreaElement => el().querySelector('textarea')!;
+  const text = (): HTMLElement => el().querySelector<HTMLElement>('.lyr-rte__content')!;
+  const editor = () => fixture.debugElement.query(By.directive(RichTextEditor)).componentInstance as RichTextEditor;
   const note = (): string => el().querySelector('.note')?.textContent?.trim() ?? '';
   async function settle(): Promise<void> {
     await fixture.whenStable();
@@ -104,15 +111,22 @@ describe('EditorPage', () => {
 
   it('loads the poem in the route and shows its text and version', () => {
     expect(store.load).toHaveBeenCalledWith('p7');
-    expect(textarea().value).toBe('Hello');
+    expect(text().textContent).toBe('Hello');
+    expect(text().querySelector('em')?.textContent).toBe('Hello');
     expect(el().querySelector('.eyebrow')?.textContent).toContain('version 2');
   });
 
-  it('sends what the user types to the store', () => {
-    textarea().value = 'Hello world';
-    textarea().dispatchEvent(new Event('input'));
+  it('sends the text and its formatting to the store when the user edits', () => {
+    editor().changed.emit({ content: 'Hello world', spans: [{ start: 6, end: 11, type: 'bold' }] });
 
-    expect(store.edit).toHaveBeenCalledWith('Hello world');
+    expect(store.edit).toHaveBeenCalledWith('Hello world', [{ start: 6, end: 11, type: 'bold' }]);
+  });
+
+  it('offers italic, bold and underline in the language of the screen', () => {
+    const names = Array.from(el().querySelectorAll('.lyr-rte__toolbar button')).map((b) => b.getAttribute('aria-label'));
+
+    expect(names).toEqual(['Italic', 'Bold', 'Underline', 'Undo', 'Redo']);
+    expect(text().getAttribute('aria-label')).toBe('Poem text');
   });
 
   it('links to the export of the same poem', () => {
@@ -222,6 +236,6 @@ describe('EditorPage', () => {
     expect(el().textContent).toContain('No photo');
     const link = Array.from(el().querySelectorAll('a')).find((a) => a.textContent?.includes('Add pages'));
     expect(link?.getAttribute('href')).toBe('/poems/p7/manuscript');
-    expect(textarea()).not.toBeNull();
+    expect(text()).not.toBeNull();
   });
 });

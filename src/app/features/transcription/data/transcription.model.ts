@@ -1,4 +1,5 @@
 import { PageCrop } from '../../../shared/ui/page-image/page-crop';
+import { FormatSpan } from '../../../shared/utils/rich-text';
 
 /** Language-neutral codes, as in the spec (section 10). Labels live in the translation files. */
 export type TranscriptionStatus = 'draft' | 'reviewed' | 'final';
@@ -22,9 +23,20 @@ export interface Transcription {
   /** Full text. Line breaks are `\n`; a blank line separates stanzas. */
   readonly content: string;
   readonly uncertainSpans: readonly UncertainSpan[];
+  /** Italic, bold and underline over `content`, as UTF-16 offsets. Never null; empty when plain. */
+  readonly formatSpans: readonly FormatSpan[];
   /** ISO timestamp of when this version was created. */
   readonly createdAt: string;
 }
+
+/**
+ * What a save sends. Formatting always travels with the text it refers to, because the client
+ * needs the text to convert the offsets. Leaving `formatSpans` out keeps the stored formatting;
+ * an empty list clears it.
+ */
+export type TranscriptionSave =
+  | { readonly content?: string; readonly status?: 'reviewed'; readonly formatSpans?: undefined }
+  | { readonly content: string; readonly status?: 'reviewed'; readonly formatSpans: readonly FormatSpan[] };
 
 export interface ManuscriptPage {
   readonly id: string;

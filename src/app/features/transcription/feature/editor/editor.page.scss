@@ -64,23 +64,14 @@
   outline: 2px solid var(--color-accent-default);
   outline-offset: 2px;
 }
+/* The rich text editor: it takes the poem font from here and grows with its text. */
 .text {
   display: block;
   box-sizing: border-box;
   width: 100%;
-  min-height: 240px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
+  --lyr-rte-min-height: 240px;
   color: var(--color-text-primary);
   font: 400 20px/32px var(--font-poem);
-  resize: none;
-}
-.text:focus-visible {
-  outline: 2px solid var(--color-accent-default);
-  outline-offset: 6px;
 }
 .feedback {
   display: flex;

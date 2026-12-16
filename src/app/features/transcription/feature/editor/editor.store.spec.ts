@@ -4,7 +4,7 @@ import { NEVER, Observable, of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ManuscriptPagesClient, ReviewPoemClient, TranscriptionClient } from '../../data/review/review.clients';
-import { ManuscriptPage, ReviewPoem, Transcription } from '../../data/transcription.model';
+import { ManuscriptPage, ReviewPoem, Transcription, TranscriptionSave } from '../../data/transcription.model';
 import { AUTOSAVE_MS, EditorStore } from './editor.store';
 
 function version(n: number, patch: Partial<Transcription> = {}): Transcription {
@@ -16,6 +16,7 @@ function version(n: number, patch: Partial<Transcription> = {}): Transcription {
     source: 'manual',
     content: `text ${n}`,
     uncertainSpans: [],
+    formatSpans: [],
     createdAt: '2026-12-03T09:02:00Z',
     ...patch,
   };
@@ -30,12 +31,12 @@ interface Fakes {
   versions?: () => Observable<Transcription[]>;
   pages?: () => Observable<ManuscriptPage[]>;
   startManual?: (poemId: string) => Observable<Transcription>;
-  save?: (id: string, patch: { content?: string }) => Observable<Transcription>;
+  save?: (id: string, patch: TranscriptionSave) => Observable<Transcription>;
   finalize?: (id: string) => Observable<Transcription>;
 }
 
 function setup(fakes: Fakes = {}) {
-  const save = vi.fn(fakes.save ?? ((id: string, patch: { content?: string }) => of(version(3, { id, content: patch.content ?? '' }))));
+  const save = vi.fn(fakes.save ?? ((id: string, patch: TranscriptionSave) => of(version(3, { id, content: patch.content ?? '', formatSpans: patch.formatSpans ?? [] }))));
   const update = vi.fn(fakes.update ?? ((id: string, patch: object) => of({ ...POEM, id, ...patch } as ReviewPoem)));
   const finalize = vi.fn(fakes.finalize ?? ((id: string) => of(version(3, { id, status: 'final' }))));
   const startManual = vi.fn(fakes.startManual ?? (() => of(version(1, { content: '' }))));
@@ -89,7 +90,7 @@ describe('EditorStore', () => {
 
     store.edit('A first line');
     vi.advanceTimersByTime(AUTOSAVE_MS);
-    expect(save).toHaveBeenCalledWith('t1', { content: 'A first line' });
+    expect(save).toHaveBeenCalledWith('t1', { content: 'A first line', formatSpans: [] });
   });
 
   it('does not ask for a first version when the poem already has one', () => {
@@ -141,10 +142,90 @@ describe('EditorStore', () => {
     vi.advanceTimersByTime(100);
 
     expect(save).toHaveBeenCalledTimes(1);
-    expect(save).toHaveBeenCalledWith('t3', { content: 'ab' });
+    expect(save).toHaveBeenCalledWith('t3', { content: 'ab', formatSpans: [] });
     expect(store.saveState()).toBe('saved');
     expect(store.savedAt()).toBeInstanceOf(Date);
     expect(store.dirty()).toBe(false);
+  });
+
+  it('loads the formatting of the version and is not dirty because of it', () => {
+    const { store } = setup({
+      versions: () => of([version(3, { content: 'abcd', formatSpans: [{ start: 1, end: 3, type: 'italic' }] })]),
+    });
+
+    expect(store.spans()).toEqual([{ start: 1, end: 3, type: 'italic' }]);
+    expect(store.dirty()).toBe(false);
+  });
+
+  it('merges the spans it loads, so the first edit does not look like a formatting change', () => {
+    const { store } = setup({
+      versions: () =>
+        of([
+          version(3, {
+            content: 'abcd',
+            formatSpans: [
+              { start: 0, end: 2, type: 'bold' },
+              { start: 2, end: 4, type: 'bold' },
+            ],
+          }),
+        ]),
+    });
+
+    expect(store.spans()).toEqual([{ start: 0, end: 4, type: 'bold' }]);
+    store.edit('abcd', [{ start: 0, end: 4, type: 'bold' }]);
+    expect(store.dirty()).toBe(false);
+  });
+
+  it('sends the spans with the text on every autosave', () => {
+    const { store, save } = setup();
+
+    store.edit('hola', [{ start: 0, end: 4, type: 'italic' }]);
+    vi.advanceTimersByTime(AUTOSAVE_MS);
+
+    expect(save).toHaveBeenCalledWith('t3', { content: 'hola', formatSpans: [{ start: 0, end: 4, type: 'italic' }] });
+    expect(store.spans()).toEqual([{ start: 0, end: 4, type: 'italic' }]);
+  });
+
+  it('saves a change that only touches the formatting, and sends the text unchanged', () => {
+    const { store, save } = setup();
+
+    store.edit('text 3', [{ start: 0, end: 4, type: 'bold' }]);
+    expect(store.dirty()).toBe(true);
+    vi.advanceTimersByTime(AUTOSAVE_MS);
+
+    expect(save).toHaveBeenCalledWith('t3', { content: 'text 3', formatSpans: [{ start: 0, end: 4, type: 'bold' }] });
+    expect(store.dirty()).toBe(false);
+  });
+
+  it('can clear all the formatting, and says so with an empty list', () => {
+    const { store, save } = setup({
+      versions: () => of([version(3, { formatSpans: [{ start: 0, end: 4, type: 'bold' }] })]),
+    });
+
+    store.edit('text 3', []);
+    vi.advanceTimersByTime(AUTOSAVE_MS);
+
+    expect(save).toHaveBeenCalledWith('t3', { content: 'text 3', formatSpans: [] });
+  });
+
+  it('keeps the current formatting when only the text is given', () => {
+    const { store } = setup({
+      versions: () => of([version(3, { formatSpans: [{ start: 0, end: 4, type: 'bold' }] })]),
+    });
+
+    store.edit('text 3!');
+
+    expect(store.spans()).toEqual([{ start: 0, end: 4, type: 'bold' }]);
+  });
+
+  it('does not save when the formatting went back to what is saved', () => {
+    const { store, save } = setup();
+
+    store.edit('text 3', [{ start: 0, end: 4, type: 'bold' }]);
+    store.edit('text 3', []);
+    vi.advanceTimersByTime(AUTOSAVE_MS);
+
+    expect(save).not.toHaveBeenCalled();
   });
 
   it('does not save when the text went back to what is saved', () => {
@@ -168,8 +249,8 @@ describe('EditorStore', () => {
     store.edit('two');
     vi.advanceTimersByTime(AUTOSAVE_MS);
 
-    expect(save).toHaveBeenNthCalledWith(1, 't3', { content: 'one' });
-    expect(save).toHaveBeenNthCalledWith(2, 't4', { content: 'two' });
+    expect(save).toHaveBeenNthCalledWith(1, 't3', { content: 'one', formatSpans: [] });
+    expect(save).toHaveBeenNthCalledWith(2, 't4', { content: 'two', formatSpans: [] });
     expect(store.versions().map((v) => v.id)).toEqual(['t5', 't4', 't3', 't2', 't1']);
     expect(store.current()?.id).toBe('t5');
   });
@@ -200,7 +281,7 @@ describe('EditorStore', () => {
     store.edit('now');
     store.saveNow();
 
-    expect(save).toHaveBeenCalledWith('t3', { content: 'now' });
+    expect(save).toHaveBeenCalledWith('t3', { content: 'now', formatSpans: [] });
   });
 
   it('ignores edits before the poem is loaded', () => {
@@ -219,7 +300,7 @@ describe('EditorStore', () => {
     store.edit('last words');
     store.finalize();
 
-    expect(save).toHaveBeenCalledWith('t3', { content: 'last words' });
+    expect(save).toHaveBeenCalledWith('t3', { content: 'last words', formatSpans: [] });
     expect(finalize).toHaveBeenCalledWith('t3');
     expect(store.isFinal()).toBe(true);
     expect(store.poem()?.status).toBe('completed');
@@ -302,13 +383,22 @@ describe('EditorStore', () => {
     expect(finalize).not.toHaveBeenCalled();
   });
 
+  it('also sends the formatting when the user leaves before the autosave', () => {
+    const { save, store } = setup();
+
+    store.edit('text 3', [{ start: 0, end: 4, type: 'underline' }]);
+    TestBed.resetTestingModule();
+
+    expect(save).toHaveBeenCalledWith('t3', { content: 'text 3', formatSpans: [{ start: 0, end: 4, type: 'underline' }] });
+  });
+
   it('does not lose the last words when the user leaves before the autosave', () => {
     const { store, save } = setup();
 
     store.edit('almost lost');
     TestBed.resetTestingModule(); // destroys the store, like leaving the route
 
-    expect(save).toHaveBeenCalledWith('t3', { content: 'almost lost' });
+    expect(save).toHaveBeenCalledWith('t3', { content: 'almost lost', formatSpans: [] });
     expect(store.dirty()).toBe(true);
   });
 });

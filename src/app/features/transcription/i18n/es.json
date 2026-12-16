@@ -95,6 +95,14 @@
   "editor": {
     "eyebrow": "Texto final · versión {number}",
     "textLabel": "Texto del poema",
+    "format": {
+      "toolbar": "Formato del texto",
+      "italic": "Cursiva",
+      "bold": "Negrita",
+      "underline": "Subrayado",
+      "undo": "Deshacer",
+      "redo": "Rehacer"
+    },
     "export": "Exportar",
     "markFinal": "Marcar como final",
     "final": "Final",

@@ -14,6 +14,9 @@ A short log of decisions that are easy to question later. Each entry says what w
 | 8 | In-memory API client until the backend exists | Temporary |
 | 9 | Background job runner for transcription | Open |
 | 10 | Review screen lives in `transcription`, with domain-local read models | Accepted |
+| 11 | The auto-growing textarea measures without shrinking the page | Superseded by 13 |
+| 12 | A poem written from scratch uses the same screens, with no extra feature | Accepted |
+| 13 | Inline formatting: TipTap editor, plain text plus format spans | Accepted |
 
 ## 1. Zoneless, signals-first Angular
 
@@ -83,6 +86,8 @@ Related: the library opens the review by navigating to `/poems/:id/review`. Only
 
 ## 11. The auto-growing textarea measures without shrinking the page
 
+> **Superseded by decision 13.** The poem editor no longer uses a textarea, and the `lyrAutoGrow` directive was deleted. The reasoning below is kept as history.
+
 **Chosen:** `lyrAutoGrow` (`shared/ui/auto-grow`) pins the field holder's height while it collapses the field to measure `scrollHeight`, and releases it right after.
 **Why:** Collapsing the field makes the document shorter for an instant. A user scrolled down while typing had the browser clamp the scroll position, and the page jumped to a different place on every keystroke. Restoring `scrollTop` afterwards does not work: the clamp has already happened. Confirmed in Chrome by fixing the document height by hand, which removed the jump.
 **Alternative considered:** CSS `field-sizing: content`. It needs no script, but made rendering crawl in Chrome while testing.
@@ -95,6 +100,17 @@ Related: the library opens the review by navigating to `/poems/:id/review`. Only
 **Alternative considered:** a separate "compose" screen. Rejected: it would repeat the editor.
 **Revisit if:** typed poems need their own capabilities (for example stanza tools) that the editor should not offer to transcribed poems.
 
+## 13. Inline formatting: TipTap editor, plain text plus format spans
+
+**Chosen:** The poem editor uses TipTap (ProseMirror) through a generic `lyr-rich-text-editor` in `shared/ui`. Only the minimal set is installed, pinned to one exact version: `@tiptap/core`, `@tiptap/pm`, the `document`, `paragraph`, `text`, `bold`, `italic` and `underline` extensions, and `@tiptap/extensions` (for undo/redo only; the bundler drops the rest). No starter kit, no hard-break, no other nodes.
+**Data:** `content` stays plain text and is the source of truth. Formatting is a separate list `format_spans: [{ start, end, type }]` with `type` one of `italic`, `bold`, `underline`, over `content`. The editor sees one paragraph per line (`\n` between paragraphs, a blank line is an empty paragraph). The pure module `shared/utils/rich-text.ts` converts both ways, merges adjacent runs of one type (also across line breaks, so a selection over two lines is one span) and is unit tested. Shift+Enter starts a new line like Enter, and pasting keeps only plain text.
+**Offsets:** The editor and the store use JS string indices (UTF-16 code units). The API uses Unicode code points (Python string indices), and counts `\r\n` as two characters. The conversion happens only in the data layer: `toTranscription` converts spans (and turns every line break into `\n`) on reads, and `TranscriptionClient.save` converts them on writes. The two differ only for characters outside the BMP, such as emoji (`'😀 hola'`: `hola` is `3..7` in UTF-16 and `2..6` in code points).
+**Saving:** Every editor save sends `{ content, format_spans }`. An empty list clears the formatting; leaving it out keeps the stored one, which is what the review screen does (it is plain text and has its own uncertain spans). The backend allows up to 5000 spans per request and answers `422 VALIDATION_ERROR` for a span out of range. A change that only touches the formatting counts as dirty and is autosaved.
+**Why:** Keeping the text plain means search, review (uncertain spans point into `content`), diffs and AI readings keep working unchanged, and formatting can never corrupt the words. Storing HTML or the editor's JSON would make every consumer parse it and would tie the data to one library. A `contenteditable` is needed to show formatting while typing; a textarea can not. TipTap is a thin, accessible layer over ProseMirror, whose document model matches "one paragraph per line".
+**Trade-offs:** A new dependency (about 300 kB raw, 90 kB gzipped, lazy-loaded with the transcription routes). Spans can drift if the text changes without the editor (the review screen edits the text without touching spans; the API is expected to keep them within range). A span that ends right before a line break and one that starts right after it merge into one: the break itself is never visibly marked. The new editor grows with its text, with no measuring, so the scroll-jump workaround of decision 11 is no longer needed.
+**Alternatives considered:** Markdown or HTML in `content` (breaks plain-text consumers); Lexical or Slate (more code for the same result); a hand-written `contenteditable` (selection, IME and undo are costly to get right).
+**Revisit if:** more styles are needed (then the span `type` list and the toolbar grow together), or the editor bundle size becomes a problem.
+
 ## Assumptions waiting for the backend
 
 | Assumption | Where | Needed because |
@@ -102,6 +118,7 @@ Related: the library opens the review by navigating to `/poems/:id/review`. Only
 | `GET /poems` items include `page_count` and `cover_image_url` | `features/poems/data/poem.dto.ts` | The library card shows both. |
 | Transcriptions include `uncertain_spans` with `alternatives` | `features/transcription/data/transcription.dto.ts` | The review screen offers readings to accept. |
 | `PATCH /transcriptions/{id}` accepts `content` and `status: "reviewed"` and returns the transcription | same file | Saving and marking as reviewed. |
+| Transcriptions include `format_spans` (`[]` when plain), `PATCH` accepts optional `content` and `format_spans`; offsets are Unicode code points (see decision 13) | `features/transcription/data/transcription.dto.ts` | The editor's italic, bold and underline. |
 | `POST /poems` accepts `{ title }` where an empty title is valid, and returns the Poem. The empty title is stored as is; the UI shows a translated "Untitled" instead of storing a translated text | `features/poems/data/poem.dto.ts` | The create screen lets the user skip the title. |
 
 ### Manuscript capture

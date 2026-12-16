@@ -61,4 +61,48 @@ describe('InMemoryTranscriptionClient.startManual', () => {
     expect(saved).toMatchObject({ id: created.id, content: 'Primer verso', source: 'manual' });
     expect(await resolve(firstValueFrom(api.list('new-poem')))).toHaveLength(1);
   });
+
+  it('starts without formatting, stores the spans it is sent and returns them when listed', async () => {
+    const api = client();
+    const created = await resolve(firstValueFrom(api.startManual('new-poem')));
+    expect(created.formatSpans).toEqual([]);
+
+    await resolve(
+      firstValueFrom(api.save(created.id, { content: 'Primer verso', formatSpans: [{ start: 0, end: 6, type: 'italic' }] })),
+    );
+
+    const [listed] = await resolve(firstValueFrom(api.list('new-poem')));
+    expect(listed.formatSpans).toEqual([{ start: 0, end: 6, type: 'italic' }]);
+  });
+
+  it('keeps the formatting when a save sends only the text, like the review screen does', async () => {
+    const api = client();
+    const created = await resolve(firstValueFrom(api.startManual('new-poem')));
+    await resolve(firstValueFrom(api.save(created.id, { content: 'abc', formatSpans: [{ start: 0, end: 3, type: 'bold' }] })));
+
+    const saved = await resolve(firstValueFrom(api.save(created.id, { content: 'abc!' })));
+
+    expect(saved.formatSpans).toEqual([{ start: 0, end: 3, type: 'bold' }]);
+  });
+
+  it('can clear the formatting by sending an empty list', async () => {
+    const api = client();
+    const created = await resolve(firstValueFrom(api.startManual('new-poem')));
+    await resolve(firstValueFrom(api.save(created.id, { content: 'abc', formatSpans: [{ start: 0, end: 3, type: 'bold' }] })));
+
+    const saved = await resolve(firstValueFrom(api.save(created.id, { content: 'abc', formatSpans: [] })));
+
+    expect(saved.formatSpans).toEqual([]);
+  });
+
+  it('treats a formatting-only change as a change, so a reading by the AI becomes a new mixed version', async () => {
+    const api = client();
+
+    const [seed] = await resolve(firstValueFrom(api.list('p1')));
+    const next = await resolve(
+      firstValueFrom(api.save(seed.id, { content: seed.content, formatSpans: [{ start: 0, end: 2, type: 'underline' }] })),
+    );
+
+    expect(next).toMatchObject({ versionNumber: 2, source: 'mixed', formatSpans: [{ start: 0, end: 2, type: 'underline' }] });
+  });
 });

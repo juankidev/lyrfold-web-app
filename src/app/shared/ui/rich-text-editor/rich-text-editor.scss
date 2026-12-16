@@ -1,0 +1,81 @@
+/* Not encapsulated: the editor builds its own DOM. Every class is prefixed, so nothing leaks. */
+lyr-rich-text-editor {
+  display: block;
+}
+.lyr-rte__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-12);
+}
+.lyr-rte__divider {
+  align-self: stretch;
+  width: 1px;
+  margin: var(--space-4) var(--space-8);
+  background: var(--color-border-subtle);
+}
+.lyr-rte__tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 var(--space-8);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-primary);
+  font: 500 15px/1 var(--font-ui);
+  cursor: pointer;
+}
+.lyr-rte__tool:hover:not(:disabled) {
+  background: var(--color-bg-sunken);
+}
+.lyr-rte__tool:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+.lyr-rte__tool:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+/* Pressed is shown by a filled, bordered button, and the letter keeps its own style. */
+.lyr-rte__tool[aria-pressed='true'] {
+  border-color: var(--color-accent-default);
+  background: var(--color-bg-accent-subtle);
+  color: var(--color-text-accent);
+}
+.lyr-rte__tool--italic {
+  font-family: var(--font-poem);
+  font-style: italic;
+}
+.lyr-rte__tool--bold {
+  font-weight: 700;
+}
+.lyr-rte__tool--underline {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The text. It takes its font from the parent, and keeps every space as typed. */
+.lyr-rte__content {
+  min-height: var(--lyr-rte-min-height, 0);
+  margin: 0;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  color: inherit;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  font-variant-ligatures: none;
+}
+.lyr-rte__content:focus-visible {
+  outline: 2px solid var(--color-accent-default);
+  outline-offset: 6px;
+}
+.lyr-rte__content p {
+  margin: 0;
+}
+.lyr-rte__content[aria-disabled='true'] {
+  opacity: 0.6;
+}

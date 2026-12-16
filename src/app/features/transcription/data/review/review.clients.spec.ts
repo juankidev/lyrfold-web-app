@@ -140,6 +140,73 @@ describe('TranscriptionClient', () => {
     expect(req.request.body).toEqual({ content: 'edited' });
     req.flush(version(3, 'edited'));
   });
+
+  it('sends the text and its formatting together when both are given', () => {
+    const { http } = setup();
+
+    TestBed.inject(TranscriptionClient)
+      .save('t3', { content: 'edited', formatSpans: [{ start: 0, end: 4, type: 'italic' }] })
+      .subscribe();
+    const req = http.expectOne('/api/v1/transcriptions/t3');
+
+    expect(req.request.body).toEqual({ content: 'edited', format_spans: [{ start: 0, end: 4, type: 'italic' }] });
+    req.flush(version(3, 'edited'));
+  });
+
+  it('sends the offsets as code points: an emoji before the span counts once, not twice', () => {
+    const { http } = setup();
+
+    TestBed.inject(TranscriptionClient)
+      .save('t3', { content: '😀 hola', formatSpans: [{ start: 3, end: 7, type: 'bold' }] })
+      .subscribe();
+    const req = http.expectOne('/api/v1/transcriptions/t3');
+
+    expect(req.request.body).toEqual({ content: '😀 hola', format_spans: [{ start: 2, end: 6, type: 'bold' }] });
+    req.flush(version(3, '😀 hola'));
+  });
+
+  it('sends an empty list to clear the formatting, and nothing to keep it', () => {
+    const { http } = setup();
+
+    TestBed.inject(TranscriptionClient).save('t3', { content: 'a', formatSpans: [] }).subscribe();
+    const cleared = http.expectOne('/api/v1/transcriptions/t3');
+    expect(cleared.request.body).toEqual({ content: 'a', format_spans: [] });
+    cleared.flush(version(3, 'a'));
+
+    TestBed.inject(TranscriptionClient).save('t3', { content: 'a' }).subscribe();
+    const kept = http.expectOne('/api/v1/transcriptions/t3');
+    expect('format_spans' in kept.request.body).toBe(false);
+    kept.flush(version(3, 'a'));
+  });
+
+  it('reads the offsets from the API as code points and turns them into editor offsets', () => {
+    const { http } = setup();
+    let spans: unknown;
+
+    TestBed.inject(TranscriptionClient)
+      .latest('p1')
+      .subscribe((t) => (spans = t?.formatSpans));
+    http
+      .expectOne('/api/v1/poems/p1/transcriptions')
+      .flush([{ ...version(1, '😀 hola'), format_spans: [{ start: 2, end: 6, type: 'bold' }] }]);
+
+    expect(spans).toEqual([{ start: 3, end: 7, type: 'bold' }]);
+  });
+
+  it('maps the formatting spans of a version, and none when the API sends none', () => {
+    const { http } = setup();
+    const results: unknown[] = [];
+
+    TestBed.inject(TranscriptionClient)
+      .list('p1')
+      .subscribe((versions) => results.push(...versions.map((v) => v.formatSpans)));
+    http.expectOne('/api/v1/poems/p1/transcriptions').flush([
+      { ...version(2, 'abc'), format_spans: [{ start: 1, end: 3, type: 'bold' }] },
+      version(1, 'abc'),
+    ]);
+
+    expect(results).toEqual([[{ start: 1, end: 3, type: 'bold' }], []]);
+  });
 });
 
 describe('ManuscriptPagesClient', () => {

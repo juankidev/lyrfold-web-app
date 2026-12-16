@@ -54,14 +54,19 @@
             (blur)="commitTitle()"
             (keydown.enter)="commitTitle()"
           />
-          <textarea
+          <lyr-rich-text-editor
             class="text"
-            lyrAutoGrow
-            rows="8"
-            spellcheck="true"
-            [formControl]="text"
-            [attr.aria-label]="t('editor.textLabel')"
-          ></textarea>
+            [value]="store.content()"
+            [spans]="store.spans()"
+            [label]="t('editor.textLabel')"
+            [toolbarLabel]="t('editor.format.toolbar')"
+            [italicLabel]="t('editor.format.italic')"
+            [boldLabel]="t('editor.format.bold')"
+            [underlineLabel]="t('editor.format.underline')"
+            [undoLabel]="t('editor.format.undo')"
+            [redoLabel]="t('editor.format.redo')"
+            (changed)="onText($event)"
+          />
 
           <div class="feedback">
             <p class="note" role="status">

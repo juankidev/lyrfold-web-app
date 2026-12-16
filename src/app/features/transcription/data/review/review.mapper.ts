@@ -1,20 +1,34 @@
 import { clampCrop, isFullCrop, PageCrop } from '../../../../shared/ui/page-image/page-crop';
+import { fromCodePointSpans, toCodePointSpans } from '../../../../shared/utils/rich-text';
 import { ManuscriptPageDto, ReviewPoemDto, TranscriptionDto } from '../transcription.dto';
-import { ManuscriptPage, ReviewPoem, Transcription } from '../transcription.model';
+import { ManuscriptPage, ReviewPoem, Transcription, TranscriptionSave } from '../transcription.model';
+import { TranscriptionPatchDto } from '../transcription.dto';
+
+/** The body of a save: editor offsets (UTF-16) become the API's code point offsets. */
+export function toTranscriptionPatchDto(save: TranscriptionSave): TranscriptionPatchDto {
+  return {
+    ...(save.content !== undefined ? { content: save.content } : {}),
+    ...(save.status ? { status: save.status } : {}),
+    ...(save.formatSpans ? { format_spans: toCodePointSpans(save.content, save.formatSpans) } : {}),
+  };
+}
 
 export function toTranscription(dto: TranscriptionDto): Transcription {
+  // Code point offsets and `\r\n` from the API become the editor's UTF-16 offsets and `\n`.
+  const text = fromCodePointSpans(dto.content, dto.format_spans ?? []);
   return {
     id: dto.id,
     poemId: dto.poem_id,
     versionNumber: dto.version_number,
     status: dto.status,
     source: dto.source,
-    content: dto.content,
+    content: text.content,
     uncertainSpans: dto.uncertain_spans.map(({ start, end, alternatives }) => ({
       start,
       end,
       alternatives,
     })),
+    formatSpans: text.spans,
     createdAt: dto.created_at,
   };
 }

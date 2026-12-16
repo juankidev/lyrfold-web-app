@@ -62,6 +62,10 @@ A screen needs data from more than one domain (the review screen shows the poem,
 
 A poem can also be written from scratch, with no pages. The editor, review redirect and export handle that case in the same screens; see decision 12.
 
+### Rich text in the poem editor
+
+The editor shows italic, bold and underline with `shared/ui/rich-text-editor` (a dumb component around TipTap). The text stays plain and the formatting is a list of spans; `shared/utils/rich-text.ts` converts between them, in UTF-16 offsets. Only the data layer converts to the API's code point offsets. See decision 13.
+
 ## Styling and design tokens
 
 | Rule | Detail |

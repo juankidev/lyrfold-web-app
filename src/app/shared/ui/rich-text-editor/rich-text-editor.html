@@ -1,0 +1,51 @@
+<div class="lyr-rte">
+  <div class="lyr-rte__toolbar" role="group" [attr.aria-label]="toolbarLabel()">
+    @for (tool of tools(); track tool.type) {
+      <button
+        type="button"
+        class="lyr-rte__tool lyr-rte__tool--{{ tool.type }}"
+        [attr.aria-pressed]="active()[tool.type]"
+        [attr.aria-keyshortcuts]="'Control+' + tool.key + ' Meta+' + tool.key"
+        [attr.aria-label]="tool.label()"
+        [title]="tool.label() + ' (' + modifier + '+' + tool.key + ')'"
+        [disabled]="disabled()"
+        (mousedown)="$event.preventDefault()"
+        (click)="toggle(tool.type)"
+      >
+        <span aria-hidden="true">{{ tool.glyph }}</span>
+      </button>
+    }
+    <span class="lyr-rte__divider" aria-hidden="true"></span>
+    <button
+      type="button"
+      class="lyr-rte__tool"
+      [attr.aria-label]="undoLabel()"
+      [attr.aria-keyshortcuts]="'Control+Z Meta+Z'"
+      [title]="undoLabel() + ' (' + modifier + '+Z)'"
+      [disabled]="disabled() || !canUndo()"
+      (mousedown)="$event.preventDefault()"
+      (click)="undo()"
+    >
+      <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 3 2.5 6.5 6 10" />
+        <path d="M3 6.5h6.5a3.5 3.5 0 0 1 0 7H7" />
+      </svg>
+    </button>
+    <button
+      type="button"
+      class="lyr-rte__tool"
+      [attr.aria-label]="redoLabel()"
+      [attr.aria-keyshortcuts]="'Control+Y Meta+Shift+Z'"
+      [title]="redoLabel() + ' (' + modifier + '+Y)'"
+      [disabled]="disabled() || !canRedo()"
+      (mousedown)="$event.preventDefault()"
+      (click)="redo()"
+    >
+      <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 3l3.5 3.5L10 10" />
+        <path d="M13 6.5H6.5a3.5 3.5 0 0 0 0 7H9" />
+      </svg>
+    </button>
+  </div>
+  <div #surface class="lyr-rte__surface"></div>
+</div>

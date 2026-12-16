@@ -23,6 +23,7 @@ import {
   ReviewPoemClient,
   TranscriptionClient,
 } from '../../data/review/review.clients';
+import { FormatSpan, normalizeSpans, sameSpans } from '../../../../shared/utils/rich-text';
 import { PoemPatchDto } from '../../data/transcription.dto';
 import {
   ManuscriptPage,
@@ -57,6 +58,9 @@ export class EditorStore {
   /** The text the user is editing, and the last text the server confirmed. */
   readonly content = signal('');
   private readonly savedContent = signal('');
+  /** The formatting spans of the text, and the last ones the server confirmed. */
+  readonly spans = signal<readonly FormatSpan[]>([]);
+  private readonly savedSpans = signal<readonly FormatSpan[]>([]);
 
   readonly saveState = signal<EditorSaveState>('idle');
   readonly savedAt = signal<Date | null>(null);
@@ -67,7 +71,7 @@ export class EditorStore {
 
   readonly current = computed(() => this.versions().find((v) => v.id === this.currentId()) ?? null);
   readonly isFinal = computed(() => this.current()?.status === 'final');
-  readonly dirty = computed(() => this.content() !== this.savedContent());
+  readonly dirty = computed(() => this.content() !== this.savedContent() || !sameSpans(this.spans(), this.savedSpans()));
   /** True while a request that changes the poem is running. */
   readonly busy = computed(() => this.saveState() === 'saving' || this.finalizing());
 
@@ -86,7 +90,7 @@ export class EditorStore {
       const current = this.current();
       if (this.status() === 'ready' && current && this.dirty()) {
         this.transcriptions
-          .save(current.id, { content: this.content() })
+          .save(current.id, { content: this.content(), formatSpans: this.spans() })
           .subscribe({ error: () => undefined });
       }
     });
@@ -119,6 +123,10 @@ export class EditorStore {
           this.currentId.set(newest.id);
           this.content.set(newest.content);
           this.savedContent.set(newest.content);
+          // Merged like the editor gives them back, so only a real change makes the text dirty.
+          const spans = normalizeSpans(newest.content, newest.formatSpans);
+          this.spans.set(spans);
+          this.savedSpans.set(spans);
           this.saveState.set('idle');
           this.status.set('ready');
         },
@@ -141,9 +149,11 @@ export class EditorStore {
     this.updatePoem({ status });
   }
 
-  edit(content: string): void {
+  /** The text and its formatting changed. Without `spans`, the formatting stays as it is. */
+  edit(content: string, spans: readonly FormatSpan[] = this.spans()): void {
     if (this.status() !== 'ready') return;
     this.content.set(content);
+    this.spans.set(spans);
     this.autosave.next();
   }
 
@@ -200,13 +210,15 @@ export class EditorStore {
     return defer(() => {
       const current = this.current();
       const content = this.content();
-      if (!current || content === this.savedContent()) return EMPTY;
+      const spans = this.spans();
+      if (!current || !this.dirty()) return EMPTY;
       this.saveState.set('saving');
-      return this.transcriptions.save(current.id, { content }).pipe(
+      return this.transcriptions.save(current.id, { content, formatSpans: spans }).pipe(
         tap({
           next: (saved) => {
             this.upsert(saved);
             this.savedContent.set(content);
+            this.savedSpans.set(spans);
             this.savedAt.set(new Date());
             this.saveState.set('saved');
           },

@@ -23,6 +23,7 @@ const TRANSCRIPTION: Transcription = {
   content: CONTENT,
   // Deliberately out of order: the store must sort them.
   uncertainSpans: [spanOf('cántaro', ['cántara']), spanOf('nombró', ['nombre', 'hombre'])],
+  formatSpans: [{ start: 0, end: 2, type: 'italic' }],
   createdAt: '2026-12-03T09:02:00Z',
 };
 const POEM: ReviewPoem = { id: 'p1', title: 'Te busqué', status: 'in_review' };
@@ -153,6 +154,8 @@ describe('ReviewStore', () => {
     store.save();
 
     expect(save).toHaveBeenCalledWith('t1', { content: store.content() });
+    // Leaving the formatting out keeps what the poem editor stored.
+    expect(Object.keys(save.mock.calls[0][1] as object)).not.toContain('formatSpans');
     expect(store.saveState()).toBe('saved');
     expect(store.dirty()).toBe(false);
   });

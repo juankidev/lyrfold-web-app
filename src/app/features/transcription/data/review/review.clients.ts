@@ -3,15 +3,9 @@ import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 
 import { API_CONFIG } from '../../../../core/api/api-config';
-import { toManuscriptPage, toReviewPoem, toTranscription } from './review.mapper';
-import {
-  ManuscriptPageDto,
-  PoemPatchDto,
-  ReviewPoemDto,
-  TranscriptionDto,
-  TranscriptionPatchDto,
-} from '../transcription.dto';
-import { ManuscriptPage, ReviewPoem, Transcription } from '../transcription.model';
+import { toManuscriptPage, toReviewPoem, toTranscription, toTranscriptionPatchDto } from './review.mapper';
+import { ManuscriptPageDto, PoemPatchDto, ReviewPoemDto, TranscriptionDto } from '../transcription.dto';
+import { ManuscriptPage, ReviewPoem, Transcription, TranscriptionSave } from '../transcription.model';
 
 /** Stateless data access for the review screen. Each client owns one endpoint family. */
 
@@ -50,9 +44,9 @@ export class TranscriptionClient {
       .pipe(map(toTranscription));
   }
 
-  save(id: string, patch: TranscriptionPatchDto): Observable<Transcription> {
+  save(id: string, save: TranscriptionSave): Observable<Transcription> {
     return this.http
-      .patch<TranscriptionDto>(`${this.baseUrl}/transcriptions/${id}`, patch)
+      .patch<TranscriptionDto>(`${this.baseUrl}/transcriptions/${id}`, toTranscriptionPatchDto(save))
       .pipe(map(toTranscription));
   }
 }

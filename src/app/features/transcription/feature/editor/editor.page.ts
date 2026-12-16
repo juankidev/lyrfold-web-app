@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, untracked } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 
-import { AutoGrow } from '../../../../shared/ui/auto-grow/auto-grow';
 import { Button } from '../../../../shared/ui/button/button';
+import { RichTextEditor } from '../../../../shared/ui/rich-text-editor/rich-text-editor';
 import { formatTime } from '../../../../shared/utils/format-date';
+import { RichText } from '../../../../shared/utils/rich-text';
 import { PoemStatus } from '../../data/transcription.model';
 import { PageThumbnails } from '../../ui/page-thumbnails/page-thumbnails';
 import { PoemBar, STATUS_TONES } from '../../ui/poem-bar/poem-bar';
@@ -15,7 +16,7 @@ import { EditorStore } from './editor.store';
 
 @Component({
   selector: 'lyr-editor-page',
-  imports: [RouterLink, ReactiveFormsModule, TranslocoDirective, AutoGrow, Button, PoemBar, PageThumbnails, VersionList],
+  imports: [RouterLink, ReactiveFormsModule, TranslocoDirective, Button, RichTextEditor, PoemBar, PageThumbnails, VersionList],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './editor.page.html',
   styleUrl: './editor.page.scss',
@@ -32,9 +33,6 @@ export class EditorPage {
   /** The title field. It is saved when the user leaves it or presses Enter. */
   protected readonly title = new FormControl('', { nonNullable: true });
 
-  /** The textarea. The store owns the text; this control only connects it to the field. */
-  protected readonly text = new FormControl('', { nonNullable: true });
-
   private readonly lang = toSignal(this.transloco.langChanges$, { initialValue: this.transloco.getActiveLang() });
   protected readonly savedTime = computed(() => {
     const at = this.store.savedAt();
@@ -47,20 +45,16 @@ export class EditorPage {
       untracked(() => this.store.load(id));
     });
 
-    // Store -> field, when the loaded text arrives. Typing already matches, so this does nothing then.
-    effect(() => {
-      const content = this.store.status() === 'ready' ? this.store.content() : '';
-      if (content !== this.text.value) this.text.setValue(content, { emitEvent: false });
-    });
-
     // The title field shows the saved title, and follows it when it changes.
     effect(() => {
       const saved = this.store.poem()?.title ?? '';
       if (saved !== this.title.value) this.title.setValue(saved, { emitEvent: false });
     });
+  }
 
-    // Field -> store, on every keystroke.
-    this.text.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => this.store.edit(value));
+  /** Every change in the editor: the store owns the text and its formatting. */
+  protected onText(text: RichText): void {
+    this.store.edit(text.content, text.spans);
   }
 
   protected commitTitle(): void {
