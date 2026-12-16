@@ -1,11 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { last, of, switchMap, takeWhile, timer } from 'rxjs';
+import { forkJoin, last, of, switchMap, takeWhile, timer } from 'rxjs';
 
 import { apiErrorCode } from '../../../../shared/utils/api-error';
 import { ExportClient } from '../../data/export/export.client';
-import { ReviewPoemClient } from '../../data/review/review.clients';
+import { ManuscriptPagesClient, ReviewPoemClient } from '../../data/review/review.clients';
 import { ExportRequest, PoemExport, ReviewPoem } from '../../data/transcription.model';
 
 /** Failures the export screen has its own message for. Anything else is shown as `generic`. */
@@ -21,6 +21,7 @@ export const POLL_MS = 1000;
 @Injectable()
 export class ExportStore {
   private readonly poems = inject(ReviewPoemClient);
+  private readonly pagesClient = inject(ManuscriptPagesClient);
   private readonly exports = inject(ExportClient);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -28,6 +29,8 @@ export class ExportStore {
 
   readonly phase = signal<ExportPhase>('loading');
   readonly poem = signal<ReviewPoem | null>(null);
+  /** False for a poem written from scratch: there are no original pages to include. */
+  readonly hasPages = signal(true);
   private readonly failureCode = signal<string | null>(null);
 
   /** Why preparing the file failed, as a code the page can translate. */
@@ -41,12 +44,12 @@ export class ExportStore {
   load(poemId: string): void {
     this.poemId = poemId;
     this.phase.set('loading');
-    this.poems
-      .get(poemId)
+    forkJoin({ poem: this.poems.get(poemId), pages: this.pagesClient.list(poemId) })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (poem) => {
+        next: ({ poem, pages }) => {
           this.poem.set(poem);
+          this.hasPages.set(pages.length > 0);
           this.phase.set('ready');
         },
         error: (error: unknown) =>

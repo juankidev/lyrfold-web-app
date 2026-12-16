@@ -89,6 +89,13 @@ describe('PageThumbnails', () => {
     expect(document.activeElement).toBe(thumbs()[1]);
   });
 
+  it('renders nothing for a poem without pages (written from scratch)', async () => {
+    await show([]);
+
+    expect(el().querySelector('ul')).toBeNull();
+    expect(thumbs()).toHaveLength(0);
+  });
+
   it('offers nothing to open when a page has no photo (demo data)', async () => {
     await show([page('a', 1, null)]);
 

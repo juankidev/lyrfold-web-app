@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, effect, inject, input, signal, untracked } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 
 import { Button } from '../../../../shared/ui/button/button';
@@ -21,6 +21,7 @@ type MobileView = 'manuscript' | 'transcription';
 })
 export class ReviewPage {
   protected readonly store = inject(ReviewStore);
+  private readonly router = inject(Router);
   protected readonly tones = STATUS_TONES;
 
   /** Poem id, bound from the route (`poems/:id/review`). */
@@ -33,6 +34,14 @@ export class ReviewPage {
     effect(() => {
       const id = this.id();
       untracked(() => this.store.load(id));
+    });
+
+    // Typed poems have nothing to review: open the editor in place of this screen, so that
+    // "back" does not return to a redirect.
+    effect(() => {
+      if (this.store.status() === 'typed') {
+        untracked(() => void this.router.navigate(['/poems', this.id(), 'editor'], { replaceUrl: true }));
+      }
     });
   }
 

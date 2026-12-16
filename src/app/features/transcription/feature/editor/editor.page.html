@@ -17,12 +17,6 @@
         </button>
       </div>
     }
-    @case ('empty') {
-      <div class="state">
-        <p>{{ t('editor.noText') }}</p>
-        <a routerLink="/">{{ t('review.back') }}</a>
-      </div>
-    }
     @case ('ready') {
       @let poem = store.poem()!;
       <lyr-poem-bar
@@ -111,7 +105,11 @@
           </section>
           <section>
             <h2>{{ t('editor.manuscript') }}</h2>
-            <lyr-page-thumbnails [pages]="store.pages()" />
+            @if (store.pages().length > 0) {
+              <lyr-page-thumbnails [pages]="store.pages()" />
+            } @else {
+              <p class="hint">{{ t('editor.noPages') }}</p>
+            }
             <a
               lyrButton
               variant="secondary"

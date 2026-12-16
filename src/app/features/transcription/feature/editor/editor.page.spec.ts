@@ -37,7 +37,7 @@ const EN = {
       finalizeFailed: 'Could not finalize',
       loading: 'Loading',
       failed: 'Failed',
-      noText: 'No text',
+      noPages: 'No photo yet.',
     },
   },
 };
@@ -209,11 +209,19 @@ describe('EditorPage', () => {
     expect(el().querySelector('[role="alert"]')?.textContent).toContain('Could not save that change');
   });
 
-  it('explains when the poem has no text yet', async () => {
-    store.status.set('empty');
+  it('shows the thumbnails when the poem has pages', () => {
+    expect(el().querySelector('lyr-page-thumbnails')).not.toBeNull();
+    expect(el().textContent).not.toContain('No photo');
+  });
+
+  it('hides the thumbnails of a poem without pages, but still lets a photo be added later', async () => {
+    store.pages.set([]);
     await settle();
 
-    expect(el().textContent).toContain('No text');
-    expect(el().querySelector('textarea')).toBeNull();
+    expect(el().querySelector('lyr-page-thumbnails')).toBeNull();
+    expect(el().textContent).toContain('No photo');
+    const link = Array.from(el().querySelectorAll('a')).find((a) => a.textContent?.includes('Add pages'));
+    expect(link?.getAttribute('href')).toBe('/poems/p7/manuscript');
+    expect(textarea()).not.toBeNull();
   });
 });

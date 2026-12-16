@@ -115,7 +115,7 @@
     "finalizeFailed": "We couldn't mark the poem as final. Your text is safe.",
     "loading": "Loading the editor…",
     "failed": "We couldn't load this poem.",
-    "noText": "This poem has no text to edit yet.",
+    "noPages": "No photo of a manuscript yet. You can add one at any time.",
     "titleLabel": "Poem title",
     "status": "Status",
     "statusLabel": "Poem status",

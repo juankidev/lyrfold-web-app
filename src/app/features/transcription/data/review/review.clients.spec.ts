@@ -103,6 +103,33 @@ describe('TranscriptionClient', () => {
     expect(status).toBe('final');
   });
 
+  it('starts a typed poem with an empty POST, and maps the version the API answers with', () => {
+    const { http } = setup();
+    let result: unknown;
+
+    TestBed.inject(TranscriptionClient)
+      .startManual('p1')
+      .subscribe((t) => (result = t));
+    const req = http.expectOne('/api/v1/poems/p1/transcriptions');
+
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toBeNull();
+    req.flush({ ...version(1, ''), source: 'manual', uncertain_spans: [] }, { status: 201, statusText: 'Created' });
+    expect(result).toMatchObject({ id: 't1', versionNumber: 1, source: 'manual', status: 'draft', content: '' });
+  });
+
+  it('accepts the 200 the API gives when the poem already has a version', () => {
+    const { http } = setup();
+    let id: string | undefined;
+
+    TestBed.inject(TranscriptionClient)
+      .startManual('p1')
+      .subscribe((t) => (id = t.id));
+    http.expectOne('/api/v1/poems/p1/transcriptions').flush(version(4, 'kept'), { status: 200, statusText: 'OK' });
+
+    expect(id).toBe('t4');
+  });
+
   it('saves with PATCH and sends only what changed', () => {
     const { http } = setup();
 

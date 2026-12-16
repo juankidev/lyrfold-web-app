@@ -46,7 +46,7 @@ export class ExportPage {
   protected submit(): void {
     const { format, includePages } = this.form.getRawValue();
     this.store.download(
-      { format, includeOriginalPages: includePages, language: this.transloco.getActiveLang() },
+      { format, includeOriginalPages: this.store.hasPages() && includePages, language: this.transloco.getActiveLang() },
       (file) => {
         if (file.downloadUrl) this.downloadFile(file.downloadUrl, file.filename);
       },

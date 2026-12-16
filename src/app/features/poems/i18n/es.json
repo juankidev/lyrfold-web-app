@@ -24,7 +24,7 @@
     "loading": "Cargando tus poemas…",
     "error": "No pudimos cargar tus poemas.",
     "retry": "Reintentar",
-    "empty": "Añade una página escrita a mano para crear tu primer poema.",
+    "empty": "Añade una foto de una página escrita a mano, o escribe un poema desde cero, para crear tu primer poema.",
     "noResults": "Ningún poema coincide con tu búsqueda."
   },
   "card": {
@@ -46,13 +46,14 @@
   "create": {
     "eyebrow": "Nuevo poema",
     "heading": "¿Cómo se llama el poema?",
-    "lead": "Podrás cambiar el título más tarde. Después, añadirás una foto de la página escrita a mano.",
+    "lead": "Podrás cambiar el título más tarde. Después, añade una foto de la página escrita a mano o escribe el poema aquí mismo.",
     "title": {
       "label": "Título",
       "placeholder": "Sin título",
       "helper": "Opcional. Lo dejaremos como \"Sin título\" hasta que decidas."
     },
-    "submit": "Continuar al manuscrito",
+    "submit": "Subir una foto",
+    "write": "Escribirlo",
     "saving": "Creando…",
     "cancel": "Cancelar",
     "error": "No pudimos crear el poema. Inténtalo de nuevo."

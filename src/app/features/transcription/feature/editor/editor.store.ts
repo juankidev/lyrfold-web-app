@@ -10,16 +10,28 @@ import {
   EMPTY,
   finalize as onFinally,
   forkJoin,
+  map,
   Observable,
+  of,
   Subject,
+  switchMap,
   tap,
 } from 'rxjs';
 
-import { ManuscriptPagesClient, ReviewPoemClient, TranscriptionClient } from '../../data/review/review.clients';
+import {
+  ManuscriptPagesClient,
+  ReviewPoemClient,
+  TranscriptionClient,
+} from '../../data/review/review.clients';
 import { PoemPatchDto } from '../../data/transcription.dto';
-import { ManuscriptPage, PoemStatus, ReviewPoem, Transcription } from '../../data/transcription.model';
+import {
+  ManuscriptPage,
+  PoemStatus,
+  ReviewPoem,
+  Transcription,
+} from '../../data/transcription.model';
 
-export type EditorStatus = 'loading' | 'ready' | 'empty' | 'notFound' | 'failed';
+export type EditorStatus = 'loading' | 'ready' | 'notFound' | 'failed';
 export type EditorSaveState = 'idle' | 'saving' | 'saved' | 'error';
 
 /** How long the user must stop typing before the text is saved. */
@@ -73,7 +85,9 @@ export class EditorStore {
     this.destroyRef.onDestroy(() => {
       const current = this.current();
       if (this.status() === 'ready' && current && this.dirty()) {
-        this.transcriptions.save(current.id, { content: this.content() }).subscribe({ error: () => undefined });
+        this.transcriptions
+          .save(current.id, { content: this.content() })
+          .subscribe({ error: () => undefined });
       }
     });
   }
@@ -83,7 +97,17 @@ export class EditorStore {
     forkJoin({
       poem: this.poems.get(poemId),
       pages: this.pagesClient.list(poemId),
-      versions: this.transcriptions.list(poemId),
+      // A poem with no version yet is a poem written from scratch: ask for its first (empty) one.
+      // The API makes that call idempotent, so a retry or a second tab never creates two.
+      versions: this.transcriptions
+        .list(poemId)
+        .pipe(
+          switchMap((list) =>
+            list.length > 0
+              ? of(list)
+              : this.transcriptions.startManual(poemId).pipe(map((first) => [first])),
+          ),
+        ),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -92,10 +116,6 @@ export class EditorStore {
           this.pages.set(pages);
           this.versions.set(versions);
           const newest = versions[0];
-          if (!newest) {
-            this.status.set('empty');
-            return;
-          }
           this.currentId.set(newest.id);
           this.content.set(newest.content);
           this.savedContent.set(newest.content);
@@ -103,7 +123,9 @@ export class EditorStore {
           this.status.set('ready');
         },
         error: (error: unknown) =>
-          this.status.set(error instanceof HttpErrorResponse && error.status === 404 ? 'notFound' : 'failed'),
+          this.status.set(
+            error instanceof HttpErrorResponse && error.status === 404 ? 'notFound' : 'failed',
+          ),
       });
   }
 
@@ -127,7 +149,12 @@ export class EditorStore {
 
   /** Saves now instead of waiting for the user to stop typing, for example after a failure. */
   saveNow(): void {
-    this.save().pipe(catchError(() => EMPTY), takeUntilDestroyed(this.destroyRef)).subscribe();
+    this.save()
+      .pipe(
+        catchError(() => EMPTY),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
   }
 
   /** Saves what is pending, then marks the version as the poem's final text. */

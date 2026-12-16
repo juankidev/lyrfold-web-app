@@ -63,6 +63,24 @@ export class InMemoryTranscriptionClient extends TranscriptionClient {
     return of([...this.versionsOf(poemId)]).pipe(delay(250));
   }
 
+  /** Idempotent like the API: the first call creates the empty manual version, later calls return the newest one. */
+  override startManual(poemId: string): Observable<Transcription> {
+    const existing = this.versionsOf(poemId);
+    if (existing.length > 0) return of(existing[0]).pipe(delay(150));
+    const created: Transcription = {
+      id: `t-${poemId}-1`,
+      poemId,
+      versionNumber: 1,
+      status: 'draft',
+      source: 'manual',
+      content: '',
+      uncertainSpans: [],
+      createdAt: new Date().toISOString(),
+    };
+    this.versions.set(poemId, [created]);
+    return of(created).pipe(delay(150));
+  }
+
   /**
    * Mimics what the backend is assumed to do: changing the text of the reading by the AI
    * creates a new "mixed" version; later edits update that version in place.

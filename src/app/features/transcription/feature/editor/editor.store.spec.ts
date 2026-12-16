@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { Observable, of, throwError } from 'rxjs';
+import { NEVER, Observable, of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ManuscriptPagesClient, ReviewPoemClient, TranscriptionClient } from '../../data/review/review.clients';
@@ -28,6 +28,8 @@ interface Fakes {
   poem?: () => Observable<ReviewPoem>;
   update?: (id: string, patch: { title?: string; status?: string }) => Observable<ReviewPoem>;
   versions?: () => Observable<Transcription[]>;
+  pages?: () => Observable<ManuscriptPage[]>;
+  startManual?: (poemId: string) => Observable<Transcription>;
   save?: (id: string, patch: { content?: string }) => Observable<Transcription>;
   finalize?: (id: string) => Observable<Transcription>;
 }
@@ -36,20 +38,26 @@ function setup(fakes: Fakes = {}) {
   const save = vi.fn(fakes.save ?? ((id: string, patch: { content?: string }) => of(version(3, { id, content: patch.content ?? '' }))));
   const update = vi.fn(fakes.update ?? ((id: string, patch: object) => of({ ...POEM, id, ...patch } as ReviewPoem)));
   const finalize = vi.fn(fakes.finalize ?? ((id: string) => of(version(3, { id, status: 'final' }))));
+  const startManual = vi.fn(fakes.startManual ?? (() => of(version(1, { content: '' }))));
   TestBed.configureTestingModule({
     providers: [
       EditorStore,
       { provide: ReviewPoemClient, useValue: { get: fakes.poem ?? (() => of(POEM)), update } },
-      { provide: ManuscriptPagesClient, useValue: { list: () => of(PAGES) } },
+      { provide: ManuscriptPagesClient, useValue: { list: fakes.pages ?? (() => of(PAGES)) } },
       {
         provide: TranscriptionClient,
-        useValue: { list: fakes.versions ?? (() => of([version(3), version(2), version(1)])), save, finalize },
+        useValue: {
+          list: fakes.versions ?? (() => of([version(3), version(2), version(1)])),
+          startManual,
+          save,
+          finalize,
+        },
       },
     ],
   });
   const store = TestBed.inject(EditorStore);
   store.load('p1');
-  return { store, save, finalize, update };
+  return { store, save, finalize, update, startManual };
 }
 
 describe('EditorStore', () => {
@@ -68,10 +76,51 @@ describe('EditorStore', () => {
     expect(store.dirty()).toBe(false);
   });
 
-  it('reports a poem without any transcription', () => {
-    const { store } = setup({ versions: () => of([]) });
+  it('starts a poem without any version by asking for the first one, then edits it', () => {
+    const first = version(1, { source: 'manual', content: '' });
+    const { store, startManual, save } = setup({ versions: () => of([]), startManual: () => of(first) });
 
-    expect(store.status()).toBe('empty');
+    expect(startManual).toHaveBeenCalledWith('p1');
+    expect(store.status()).toBe('ready');
+    expect(store.versions().map((v) => v.id)).toEqual(['t1']);
+    expect(store.current()?.id).toBe('t1');
+    expect(store.content()).toBe('');
+    expect(store.dirty()).toBe(false);
+
+    store.edit('A first line');
+    vi.advanceTimersByTime(AUTOSAVE_MS);
+    expect(save).toHaveBeenCalledWith('t1', { content: 'A first line' });
+  });
+
+  it('does not ask for a first version when the poem already has one', () => {
+    const { startManual } = setup();
+
+    expect(startManual).not.toHaveBeenCalled();
+  });
+
+  it('fails the load, so it can be retried, when the first version can not be created', () => {
+    const { store } = setup({
+      versions: () => of([]),
+      startManual: () => throwError(() => new HttpErrorResponse({ status: 500 })),
+    });
+
+    expect(store.status()).toBe('failed');
+  });
+
+  it('reports a poem that does not exist when creating the first version says 404', () => {
+    const { store } = setup({
+      versions: () => of([]),
+      startManual: () => throwError(() => new HttpErrorResponse({ status: 404 })),
+    });
+
+    expect(store.status()).toBe('notFound');
+  });
+
+  it('loads a poem without pages', () => {
+    const { store } = setup({ pages: () => of([]) });
+
+    expect(store.status()).toBe('ready');
+    expect(store.pages()).toEqual([]);
   });
 
   it('reports a poem that does not exist, and a failed load', () => {
@@ -155,7 +204,7 @@ describe('EditorStore', () => {
   });
 
   it('ignores edits before the poem is loaded', () => {
-    const { store, save } = setup({ versions: () => of([]) });
+    const { store, save } = setup({ versions: () => NEVER });
 
     store.edit('too early');
     vi.advanceTimersByTime(AUTOSAVE_MS);

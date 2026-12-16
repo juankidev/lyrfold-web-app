@@ -12,7 +12,7 @@ import {
 } from '../../data/transcription.model';
 import { applyReading, buildStanzas, keepAsWritten } from '../../data/transcription-text/transcription-text';
 
-export type ReviewStatus = 'loading' | 'ready' | 'empty' | 'notFound' | 'failed';
+export type ReviewStatus = 'loading' | 'ready' | 'empty' | 'typed' | 'notFound' | 'failed';
 export type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 
 /** State of the review screen. Provided by the route, so it lives and dies with it. */
@@ -138,6 +138,12 @@ export class ReviewStore {
 
   private setTranscription(transcription: Transcription | null): void {
     this.transcription.set(transcription);
+    // A poem written from scratch has no manuscript to compare with and no readings to
+    // decide on: its place is the editor, which the page opens when it sees this status.
+    if (this.pages().length === 0 || transcription?.source === 'manual') {
+      this.status.set('typed');
+      return;
+    }
     if (!transcription) {
       this.status.set('empty');
       return;

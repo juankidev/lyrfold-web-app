@@ -38,6 +38,7 @@ class FakeStore {
   readonly phase = signal<ExportPhase>('ready');
   readonly failureReason = signal<ExportFailureReason>('generic');
   readonly poem = signal({ id: 'p7', title: 'Marea', status: 'completed' as const });
+  readonly hasPages = signal(true);
   load = vi.fn();
   download = vi.fn();
 }
@@ -81,6 +82,20 @@ describe('ExportPage', () => {
 
   it('includes the original pages by default', () => {
     expect(el().querySelector<HTMLInputElement>('input[type="checkbox"]')?.checked).toBe(true);
+  });
+
+  it('does not offer the original pages of a poem that has none, and never asks for them', async () => {
+    store.hasPages.set(false);
+    await fixture.whenStable();
+
+    expect(el().querySelector('input[type="checkbox"]')).toBeNull();
+
+    submit().click();
+
+    expect(store.download).toHaveBeenCalledWith(
+      { format: 'docx', includeOriginalPages: false, language: 'en' },
+      expect.any(Function),
+    );
   });
 
   it('asks for what was chosen, in the language of the interface', async () => {

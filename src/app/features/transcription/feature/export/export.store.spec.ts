@@ -4,8 +4,8 @@ import { Observable, of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ExportClient } from '../../data/export/export.client';
-import { ReviewPoemClient } from '../../data/review/review.clients';
-import { ExportRequest, PoemExport, ReviewPoem } from '../../data/transcription.model';
+import { ManuscriptPagesClient, ReviewPoemClient } from '../../data/review/review.clients';
+import { ExportRequest, ManuscriptPage, PoemExport, ReviewPoem } from '../../data/transcription.model';
 import { ExportStore, POLL_MS } from './export.store';
 
 const POEM: ReviewPoem = { id: 'p1', title: 'Marea', status: 'completed' };
@@ -18,7 +18,10 @@ interface Fakes {
   poem?: () => Observable<ReviewPoem>;
   create?: () => Observable<PoemExport>;
   get?: () => Observable<PoemExport>;
+  pages?: () => Observable<ManuscriptPage[]>;
 }
+
+const PAGE: ManuscriptPage = { id: 'a', pageNumber: 1, imageUrl: null, rotation: 0, crop: null };
 
 function setup(fakes: Fakes = {}) {
   const create = vi.fn(fakes.create ?? (() => of(pending())));
@@ -27,6 +30,7 @@ function setup(fakes: Fakes = {}) {
     providers: [
       ExportStore,
       { provide: ReviewPoemClient, useValue: { get: fakes.poem ?? (() => of(POEM)) } },
+      { provide: ManuscriptPagesClient, useValue: { list: fakes.pages ?? (() => of([PAGE])) } },
       { provide: ExportClient, useValue: { create, get } },
     ],
   });
@@ -44,6 +48,18 @@ describe('ExportStore', () => {
 
     expect(store.phase()).toBe('ready');
     expect(store.poem()?.title).toBe('Marea');
+  });
+
+  it('knows whether the poem has pages to include', () => {
+    expect(setup().store.hasPages()).toBe(true);
+    TestBed.resetTestingModule();
+    expect(setup({ pages: () => of([]) }).store.hasPages()).toBe(false);
+  });
+
+  it('reports a failed load when the pages can not be read', () => {
+    const { store } = setup({ pages: () => throwError(() => new HttpErrorResponse({ status: 500 })) });
+
+    expect(store.phase()).toBe('failed');
   });
 
   it('reports a poem that does not exist, and a failed load', () => {

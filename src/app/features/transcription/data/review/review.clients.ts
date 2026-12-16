@@ -32,6 +32,17 @@ export class TranscriptionClient {
     return this.list(poemId).pipe(map((versions) => versions[0] ?? null));
   }
 
+  /**
+   * Starts a poem written from scratch: asks the API for its first (empty, manual) version.
+   * Idempotent on the API side: it answers 201 with the new version, or 200 with the newest
+   * existing one, so calling it again never creates a second version.
+   */
+  startManual(poemId: string): Observable<Transcription> {
+    return this.http
+      .post<TranscriptionDto>(`${this.baseUrl}/poems/${poemId}/transcriptions`, null)
+      .pipe(map(toTranscription));
+  }
+
   /** Marks the version as the poem's final text. */
   finalize(id: string): Observable<Transcription> {
     return this.http

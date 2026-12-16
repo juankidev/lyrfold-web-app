@@ -88,6 +88,13 @@ Related: the library opens the review by navigating to `/poems/:id/review`. Only
 **Alternative considered:** CSS `field-sizing: content`. It needs no script, but made rendering crawl in Chrome while testing.
 **Revisit if:** `field-sizing: content` performs well in the browsers we support.
 
+## 12. A poem written from scratch uses the same screens, with no extra feature
+
+**Chosen:** Create poem offers two buttons ("Upload photo", "Write it") on the same `CreatePoemStore`, which takes a `path` argument only so the page can say which button is working. "Write it" creates the poem and opens the editor. The editor calls `TranscriptionClient.startManual` when the poem has no version (the API makes it idempotent), instead of showing an "empty" state. The review redirects (with `replaceUrl`) to the editor when the poem has no pages or its newest version is `manual`. Export hides "include original pages" when the poem has no pages.
+**Why:** Typed poems share versions, autosave, finalize and export with transcribed ones, so a second editor or store would duplicate them. Redirecting in the review keeps library cards working without the library knowing how a poem was made.
+**Alternative considered:** a separate "compose" screen. Rejected: it would repeat the editor.
+**Revisit if:** typed poems need their own capabilities (for example stanza tools) that the editor should not offer to transcribed poems.
+
 ## Assumptions waiting for the backend
 
 | Assumption | Where | Needed because |
@@ -140,6 +147,7 @@ The editor (`/poems/:id/editor`) lives in `features/transcription`, next to the 
 | `PATCH /transcriptions/{id}` with a changed `content` on an AI version returns a new `mixed` version; later edits update that version in place | `features/transcription/data/review/in-memory-review.clients.ts` | The editor autosaves, so it must not create a version per save. The screen follows whatever id the server answers with. |
 | `POST /transcriptions/{id}/finalize` returns the version with `status: "final"`, and the poem becomes `completed` | `features/transcription/feature/editor/editor.store.ts` | "Mark as final". The poem status is set locally; reload it if the backend decides otherwise. |
 | Editing stays allowed on a final version | same file | The spec does not say whether final locks the text. |
+| `POST /poems/{id}/transcriptions` (no body) creates the first version (`manual`, `draft`, empty) with `201`, or returns the newest existing one with `200`; `404` for an unknown poem. Editing a `manual` version updates it in place | `features/transcription/data/review/review.clients.ts` (`startManual`) | Writing a poem from scratch (spec section 11). The in-memory client behaves the same way. |
 
 Behavior: the text is saved 1.2 seconds after the user stops typing, one request at a time. Leaving the screen sends pending text. "Mark as final" saves pending text first and does nothing if that fails.
 

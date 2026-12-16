@@ -115,7 +115,7 @@
     "finalizeFailed": "No pudimos marcar el poema como final. Tu texto está a salvo.",
     "loading": "Cargando el editor…",
     "failed": "No pudimos cargar este poema.",
-    "noText": "Este poema todavía no tiene texto para editar.",
+    "noPages": "Todavía no hay una foto del manuscrito. Puedes añadir una cuando quieras.",
     "titleLabel": "Título del poema",
     "status": "Estado",
     "statusLabel": "Estado del poema",

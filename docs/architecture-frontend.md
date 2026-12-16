@@ -60,6 +60,8 @@ ui components   computed view state     DTO ──mapper──▶ frontend model
 
 A screen needs data from more than one domain (the review screen shows the poem, its pages and its transcription). It lives in the domain that owns the workflow and uses its own small read-only clients and models for the rest. See decision 10 in [`architecture-decisions.md`](architecture-decisions.md).
 
+A poem can also be written from scratch, with no pages. The editor, review redirect and export handle that case in the same screens; see decision 12.
+
 ## Styling and design tokens
 
 | Rule | Detail |

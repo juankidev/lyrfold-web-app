@@ -83,6 +83,30 @@ describe('ReviewStore', () => {
     expect(store.status()).toBe('empty');
   });
 
+  it('hands a poem without pages over to the editor', () => {
+    const { store } = setup({ pages: () => of([]), latest: () => of({ ...TRANSCRIPTION, source: 'manual', uncertainSpans: [] }) });
+
+    expect(store.status()).toBe('typed');
+  });
+
+  it('hands a poem whose newest version is typed over to the editor, even if it has pages', () => {
+    const { store } = setup({ latest: () => of({ ...TRANSCRIPTION, source: 'manual', uncertainSpans: [] }) });
+
+    expect(store.status()).toBe('typed');
+  });
+
+  it('hands a poem with neither pages nor versions over to the editor', () => {
+    const { store } = setup({ pages: () => of([]), latest: () => of(null) });
+
+    expect(store.status()).toBe('typed');
+  });
+
+  it('keeps reviewing a poem with pages and an AI or mixed version', () => {
+    expect(setup().store.status()).toBe('ready');
+    TestBed.resetTestingModule();
+    expect(setup({ latest: () => of({ ...TRANSCRIPTION, source: 'mixed' }) }).store.status()).toBe('ready');
+  });
+
   it('accepting a reading edits the text and moves to the next uncertain word', () => {
     const { store } = setup();
 

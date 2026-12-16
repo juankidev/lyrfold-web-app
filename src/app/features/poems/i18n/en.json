@@ -24,7 +24,7 @@
     "loading": "Loading your poems…",
     "error": "We couldn't load your poems.",
     "retry": "Try again",
-    "empty": "Add a handwritten page to create your first poem.",
+    "empty": "Add a photo of a handwritten page, or write a poem from scratch, to create your first poem.",
     "noResults": "No poems match your search."
   },
   "card": {
@@ -46,13 +46,14 @@
   "create": {
     "eyebrow": "New poem",
     "heading": "What is the poem called?",
-    "lead": "You can change the title later. Next, you will add a photo of the handwritten page.",
+    "lead": "You can change the title later. Next, add a photo of the handwritten page, or write the poem here yourself.",
     "title": {
       "label": "Title",
       "placeholder": "Untitled",
       "helper": "Optional. We will keep it as \"Untitled\" until you decide."
     },
-    "submit": "Continue to manuscript",
+    "submit": "Upload a photo",
+    "write": "Write it",
     "saving": "Creating…",
     "cancel": "Cancel",
     "error": "We couldn't create the poem. Please try again."

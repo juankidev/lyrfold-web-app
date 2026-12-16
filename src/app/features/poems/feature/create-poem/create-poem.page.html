@@ -17,7 +17,16 @@
 
     <div class="actions">
       <button lyrButton type="submit" [disabled]="store.saving()">
-        {{ store.saving() ? t('create.saving') : t('create.submit') }}
+        {{ store.path() === 'photo' ? t('create.saving') : t('create.submit') }}
+      </button>
+      <button
+        lyrButton
+        variant="secondary"
+        type="button"
+        [disabled]="store.saving()"
+        (click)="write()"
+      >
+        {{ store.path() === 'write' ? t('create.saving') : t('create.write') }}
       </button>
       <a lyrButton variant="ghost" routerLink="/">{{ t('create.cancel') }}</a>
     </div>

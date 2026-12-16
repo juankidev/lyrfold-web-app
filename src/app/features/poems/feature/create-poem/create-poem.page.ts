@@ -30,9 +30,25 @@ export class CreatePoemPage {
   }
 
   protected submit(): void {
-    this.store.create(this.form.controls.title.value, (id) => {
-      // The manuscript capture screen owns this URL; only the URL is shared between screens.
-      void this.router.navigate(['/poems', id, 'manuscript']);
-    });
+    this.store.create(
+      this.form.controls.title.value,
+      (id) => {
+        // The manuscript capture screen owns this URL; only the URL is shared between screens.
+        void this.router.navigate(['/poems', id, 'manuscript']);
+      },
+      'photo',
+    );
+  }
+
+  /** The second way to start: type the poem instead of photographing it. */
+  protected write(): void {
+    this.store.create(
+      this.form.controls.title.value,
+      (id) => {
+        // The editor screen owns this URL; it creates the poem's first (empty) version.
+        void this.router.navigate(['/poems', id, 'editor']);
+      },
+      'write',
+    );
   }
 }

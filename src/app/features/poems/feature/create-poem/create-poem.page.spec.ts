@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { Observable, of, throwError } from 'rxjs';
+import { NEVER, Observable, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { API_CONFIG } from '../../../../core/api/api-config';
@@ -28,7 +28,8 @@ const EN = {
       heading: 'What is the poem called?',
       lead: 'Lead',
       title: { label: 'Title', placeholder: 'Untitled', helper: 'Optional.' },
-      submit: 'Continue to manuscript',
+      submit: 'Upload a photo',
+      write: 'Write it',
       saving: 'Creating…',
       cancel: 'Cancel',
       error: 'We could not create the poem.',
@@ -96,6 +97,60 @@ describe('CreatePoemPage', () => {
 
     expect(client.titles).toEqual(['']);
     expect(navigate).toHaveBeenCalledWith(['/poems', 'p9', 'manuscript']);
+  });
+
+  const button = (label: string): HTMLButtonElement =>
+    Array.from<HTMLButtonElement>(fixture.nativeElement.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes(label),
+    )!;
+
+  it('offers two real buttons: upload a photo and write it', () => {
+    expect(button('Upload a photo').type).toBe('submit');
+    expect(button('Write it').type).toBe('button');
+  });
+
+  it('creates the poem and opens the editor when the user chooses to write it', async () => {
+    type('Marea');
+    button('Write it').click();
+    await fixture.whenStable();
+
+    expect(client.titles).toEqual(['Marea']);
+    expect(navigate).toHaveBeenCalledWith(['/poems', 'p9', 'editor']);
+  });
+
+  it('lets the user write without a title', async () => {
+    button('Write it').click();
+    await fixture.whenStable();
+
+    expect(client.titles).toEqual(['']);
+    expect(navigate).toHaveBeenCalledWith(['/poems', 'p9', 'editor']);
+  });
+
+  it('disables both ways while creating and says which one is working', async () => {
+    client.result = NEVER;
+
+    button('Write it').click();
+    await fixture.whenStable();
+
+    const buttons = Array.from<HTMLButtonElement>(fixture.nativeElement.querySelectorAll('button'));
+    expect(buttons).toHaveLength(2);
+    expect(buttons.every((b) => b.disabled)).toBe(true);
+    expect(button('Creating…').textContent).toContain('Creating…');
+    expect(button('Upload a photo')).toBeDefined();
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('tells the user when creating fails on the write path, and stays on the page', async () => {
+    client.result = throwError(() => new Error('boom'));
+
+    button('Write it').click();
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain(
+      'We could not create the poem.',
+    );
+    expect(navigate).not.toHaveBeenCalled();
+    expect(button('Write it').disabled).toBe(false);
   });
 
   it('tells the user when creating fails, and stays on the page', async () => {

@@ -39,22 +39,24 @@
           }
         </fieldset>
 
-        <label class="check">
-          <input class="native" type="checkbox" formControlName="includePages" />
-          <span class="box" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="24" height="24">
-              <path
-                d="m5 12.5 4.5 4.5L19 7.5"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-          </span>
-          <span>{{ t('export.includePages') }}</span>
-        </label>
+        @if (store.hasPages()) {
+          <label class="check">
+            <input class="native" type="checkbox" formControlName="includePages" />
+            <span class="box" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24">
+                <path
+                  d="m5 12.5 4.5 4.5L19 7.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+            <span>{{ t('export.includePages') }}</span>
+          </label>
+        }
 
         @if (store.phase() === 'exportFailed') {
           <p class="problem" role="alert">
