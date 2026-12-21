@@ -1,4 +1,3 @@
-import { provideHttpClient } from '@angular/common/http';
 import {
   EnvironmentProviders,
   inject,
@@ -13,9 +12,9 @@ import { DEFAULT_LANG, SUPPORTED_LANGS } from './i18n.config';
 import { LanguageService } from './language.service';
 import { TranslocoHttpLoader } from './transloco-http-loader';
 
+/** Needs `HttpClient` (the translation loader): the app config provides it. */
 export function provideI18n(): EnvironmentProviders {
   return makeEnvironmentProviders([
-    provideHttpClient(),
     provideTransloco({
       config: {
         availableLangs: [...SUPPORTED_LANGS],

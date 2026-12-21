@@ -31,3 +31,14 @@
   color: var(--color-text-secondary);
   font-size: 14px;
 }
+// Not by color alone: the message is text, and the border gets heavier.
+.input[aria-invalid='true'] {
+  border-color: var(--color-status-error);
+  border-width: 2px;
+  padding: calc(var(--space-12) - 1px) calc(var(--space-16) - 1px);
+}
+.error {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: 14px;
+}

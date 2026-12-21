@@ -1,0 +1,244 @@
+import { TestBed } from '@angular/core/testing';
+import { describe, expect, it, vi } from 'vitest';
+
+import { API_CONFIG } from '../api/api-config';
+import { AuthApi, AuthError, AuthUser } from './auth-api';
+import { AuthService } from './auth.service';
+
+const ADA: AuthUser = { id: 'u1', name: 'Ada', email: 'ada@example.com' };
+
+/** A token whose `exp` claim is `secondsFromNow` away. Only the payload matters here. */
+function tokenExpiringIn(secondsFromNow: number): string {
+  const exp = Math.floor(Date.now() / 1000) + secondsFromNow;
+  return `header.${btoa(JSON.stringify({ exp })).replace(/=+$/, '')}.signature`;
+}
+
+class FakeAuthApi extends AuthApi {
+  session$: AuthUser | null | Error = null;
+  signInResult: AuthUser | Error = ADA;
+  signUpResult: AuthUser | Error = ADA;
+  tokens: (string | Error)[] = [];
+  tokenCalls = 0;
+  signOutCalls = 0;
+  signOutError: Error | null = null;
+
+  override async session(): Promise<AuthUser | null> {
+    if (this.session$ instanceof Error) throw this.session$;
+    return this.session$;
+  }
+  override async signIn(): Promise<AuthUser> {
+    if (this.signInResult instanceof Error) throw this.signInResult;
+    return this.signInResult;
+  }
+  override async signUp(): Promise<AuthUser> {
+    if (this.signUpResult instanceof Error) throw this.signUpResult;
+    return this.signUpResult;
+  }
+  override async signOut(): Promise<void> {
+    this.signOutCalls++;
+    if (this.signOutError) throw this.signOutError;
+  }
+  override async token(): Promise<string> {
+    this.tokenCalls++;
+    const next = this.tokens.shift() ?? tokenExpiringIn(900);
+    if (next instanceof Error) throw next;
+    return next;
+  }
+}
+
+function setup(useMock = false) {
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: API_CONFIG, useValue: { baseUrl: '/api/v1', useMock } },
+      { provide: AuthApi, useClass: FakeAuthApi },
+      AuthService,
+    ],
+  });
+  return { auth: TestBed.inject(AuthService), api: TestBed.inject(AuthApi) as FakeAuthApi };
+}
+
+describe('AuthService', () => {
+  describe('restoring the session', () => {
+    it('starts unknown, so a guard knows to wait', () => {
+      const { auth } = setup();
+
+      expect(auth.status()).toBe('loading');
+    });
+
+    it('is signed in when the server recognizes the session', async () => {
+      const { auth, api } = setup();
+      api.session$ = ADA;
+
+      await auth.restore();
+
+      expect(auth.status()).toBe('signed-in');
+      expect(auth.user()).toEqual(ADA);
+    });
+
+    it('is signed out when there is no session', async () => {
+      const { auth } = setup();
+
+      await auth.restore();
+
+      expect(auth.status()).toBe('signed-out');
+      expect(auth.user()).toBeNull();
+    });
+
+    it('is signed out, not stuck loading, when the auth service cannot be reached', async () => {
+      const { auth, api } = setup();
+      api.session$ = new Error('network down');
+
+      await auth.restore();
+
+      expect(auth.status()).toBe('signed-out');
+    });
+
+    it('does nothing with demo data: nobody signs in', async () => {
+      const { auth, api } = setup(true);
+      const session = vi.spyOn(api, 'session');
+
+      await auth.restore();
+
+      expect(session).not.toHaveBeenCalled();
+      expect(auth.enabled).toBe(false);
+      expect(auth.status()).toBe('signed-in');
+    });
+  });
+
+  describe('signing in and out', () => {
+    it('signs in and remembers who', async () => {
+      const { auth } = setup();
+
+      await auth.signIn('ada@example.com', 'secret-password');
+
+      expect(auth.status()).toBe('signed-in');
+      expect(auth.user()).toEqual(ADA);
+    });
+
+    it('stays signed out and tells why when the credentials are wrong', async () => {
+      const { auth, api } = setup();
+      api.signInResult = new AuthError('INVALID_EMAIL_OR_PASSWORD');
+
+      await expect(auth.signIn('ada@example.com', 'nope')).rejects.toMatchObject({
+        code: 'INVALID_EMAIL_OR_PASSWORD',
+      });
+
+      expect(auth.status()).not.toBe('signed-in');
+      expect(auth.user()).toBeNull();
+    });
+
+    it('signs up and is signed in right away', async () => {
+      const { auth } = setup();
+
+      await auth.signUp('Ada', 'ada@example.com', 'secret-password');
+
+      expect(auth.user()).toEqual(ADA);
+      expect(auth.status()).toBe('signed-in');
+    });
+
+    it('signs out', async () => {
+      const { auth, api } = setup();
+      await auth.signIn('ada@example.com', 'secret-password');
+
+      await auth.signOut();
+
+      expect(api.signOutCalls).toBe(1);
+      expect(auth.status()).toBe('signed-out');
+      expect(auth.user()).toBeNull();
+    });
+
+    it('signs out here even when the server cannot be told', async () => {
+      const { auth, api } = setup();
+      await auth.signIn('ada@example.com', 'secret-password');
+      api.signOutError = new Error('network down');
+
+      await auth.signOut();
+
+      expect(auth.status()).toBe('signed-out');
+    });
+  });
+
+  describe('the access token', () => {
+    it('is fetched once and reused while it is valid', async () => {
+      const { auth, api } = setup();
+      await auth.signIn('ada@example.com', 'secret-password');
+
+      const first = await auth.accessToken();
+      const second = await auth.accessToken();
+
+      expect(second).toBe(first);
+      expect(api.tokenCalls).toBe(1);
+    });
+
+    it('is fetched again when it is about to expire', async () => {
+      const { auth, api } = setup();
+      await auth.signIn('ada@example.com', 'secret-password');
+      const fresh = tokenExpiringIn(900);
+      api.tokens = [tokenExpiringIn(20), fresh];
+
+      await auth.accessToken();
+      const second = await auth.accessToken();
+
+      expect(api.tokenCalls).toBe(2);
+      expect(second).toBe(fresh);
+    });
+
+    it('is asked for once when many requests need it at the same time', async () => {
+      const { auth, api } = setup();
+      await auth.signIn('ada@example.com', 'secret-password');
+
+      await Promise.all([auth.accessToken(), auth.accessToken(), auth.accessToken()]);
+
+      expect(api.tokenCalls).toBe(1);
+    });
+
+    it('is forgotten on sign out, so the next person never gets it', async () => {
+      const { auth, api } = setup();
+      await auth.signIn('ada@example.com', 'secret-password');
+      await auth.accessToken();
+
+      await auth.signOut();
+      await auth.signIn('ada@example.com', 'secret-password');
+      await auth.accessToken();
+
+      expect(api.tokenCalls).toBe(2);
+    });
+
+    it('is null when nobody is signed in, without asking the server', async () => {
+      const { auth, api } = setup();
+      await auth.restore();
+
+      expect(await auth.accessToken()).toBeNull();
+      expect(api.tokenCalls).toBe(0);
+    });
+
+    it('is null with demo data', async () => {
+      const { auth, api } = setup(true);
+
+      expect(await auth.accessToken()).toBeNull();
+      expect(api.tokenCalls).toBe(0);
+    });
+
+    it('signs out when the server no longer recognizes the session', async () => {
+      const { auth, api } = setup();
+      await auth.signIn('ada@example.com', 'secret-password');
+      api.tokens = [new AuthError('UNAUTHORIZED')];
+
+      expect(await auth.accessToken()).toBeNull();
+
+      expect(auth.status()).toBe('signed-out');
+    });
+  });
+
+  describe('when the API refuses the token', () => {
+    it('signs the person out here, so the app asks them to sign in again', async () => {
+      const { auth } = setup();
+      await auth.signIn('ada@example.com', 'secret-password');
+
+      auth.sessionExpired();
+
+      expect(auth.status()).toBe('signed-out');
+      expect(auth.user()).toBeNull();
+    });
+  });
+});

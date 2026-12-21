@@ -111,6 +111,14 @@ Related: the library opens the review by navigating to `/poems/:id/review`. Only
 **Alternatives considered:** Markdown or HTML in `content` (breaks plain-text consumers); Lexical or Slate (more code for the same result); a hand-written `contenteditable` (selection, IME and undo are costly to get right).
 **Revisit if:** more styles are needed (then the span `type` list and the toolbar grow together), or the editor bundle size becomes a problem.
 
+## 14. Sign-in state in `core`, one feature for the pages
+
+**Chosen:** `core/auth` owns the auth client, `AuthService`, the guards and the HTTP interceptor. `features/auth` holds only the sign-in and sign-up pages and their card. An app initializer restores the session before the first navigation.
+**Why:** The guards, the interceptor and the header all need to know who is signed in, and a feature may not be imported by `core` or by other features. The initializer avoids a flash of the sign-in page for someone who already has a session.
+**Trade-offs:** The first render waits for one request to the auth service (a failure counts as signed out, so the app never hangs). The interceptor attaches the token to `API_CONFIG.baseUrl` requests only; translations and the auth service never see it. `provideHttpClient` moved from `provideI18n` to `app.config.ts` so there is one `HttpClient` with the interceptor.
+**Details:** The password rules (8 to 128) are enforced on sign-up only; sign-in accepts any non-empty password and lets the server judge. A request that got no answer (no error code) is shown as "could not reach the server". `?returnUrl=` must be an internal path (one leading `/`, no backslash).
+**Revisit if:** the auth service starts returning HTTP status with its errors (rate limiting would then get its own message), or sign-in methods other than email and password are added.
+
 ## Assumptions waiting for the backend
 
 | Assumption | Where | Needed because |

@@ -9,5 +9,9 @@
   },
   "language": {
     "label": "Idioma"
+  },
+  "account": {
+    "signedInAs": "Sesión iniciada como {name}",
+    "signOut": "Cerrar sesión"
   }
 }

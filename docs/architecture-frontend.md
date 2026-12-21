@@ -56,6 +56,17 @@ ui components   computed view state     DTO ──mapper──▶ frontend model
 
 `API_CONFIG.useMock` (in `app.config.ts`) selects the in-memory clients (`InMemoryPoemClient`, `InMemoryTranscriptionClient`, ...), which subclass the real ones, instead of the HTTP clients. Each route chooses them in one factory, so removing the mocks later is one line per client plus deleting the mock files. Set `useMock: false` once the API exists.
 
+### Authentication
+
+Sign-in is app-wide, so its state lives in `core/auth`, not in a feature: `AuthApi` (the only caller of the auth service, Better Auth at `/api/auth`), `AuthService` (signals `status`, `user`, `signedIn`), the route guards `requireSignedIn` / `requireGuest` and `authInterceptor`. See decision 14.
+
+- `app.config.ts` provides the single `HttpClient` with `authInterceptor` (it adds the token to `API_CONFIG.baseUrl` requests only), and an app initializer that awaits `AuthService.restore()` so the guards know who is there before the first navigation.
+- `app.routes.ts`: `sign-in` and `sign-up` use `requireGuest`; `poems` and `''` use `requireSignedIn`.
+- `features/auth` has only `feature/` (the two pages, `auth-errors.ts`, `auth-redirect.ts`), `ui/` (`auth-card`) and `i18n/`. It has no `data/`: `AuthApi` already is the data layer and is shared.
+- The pages show translated messages for the auth service's error `code`s (`authErrorKey`), never its text. `?returnUrl=` is honored only for internal paths (`safeReturnUrl`).
+- The header (`app.ts`) shows the user and a sign-out button; it is app shell, so it may read `AuthService` directly.
+- With `useMock` there is no sign-in: `AuthService.enabled` is false, the guards pass and the header has no sign-out.
+
 ### Screens that combine several domains
 
 A screen needs data from more than one domain (the review screen shows the poem, its pages and its transcription). It lives in the domain that owns the workflow and uses its own small read-only clients and models for the rest. See decision 10 in [`architecture-decisions.md`](architecture-decisions.md).

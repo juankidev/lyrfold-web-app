@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   ElementRef,
   forwardRef,
   input,
@@ -15,7 +16,9 @@ let nextId = 0;
 @Component({
   selector: 'lyr-text-field',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => TextField), multi: true }],
+  providers: [
+    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => TextField), multi: true },
+  ],
   templateUrl: './text-field.html',
   styleUrl: './text-field.scss',
 })
@@ -23,11 +26,23 @@ export class TextField implements ControlValueAccessor {
   readonly label = input.required<string>();
   readonly helper = input('');
   readonly placeholder = input('');
+  readonly type = input<'text' | 'email' | 'password'>('text');
+  /** Value for the native `autocomplete` attribute (`email`, `current-password`...). Omitted when empty. */
+  readonly autocomplete = input('');
+  /** Already-translated error text. Announced to assistive technology and shown below the field. */
+  readonly error = input('');
 
   private readonly native = viewChild.required<ElementRef<HTMLInputElement>>('native');
 
   protected readonly id = `lyr-text-field-${nextId++}`;
   protected readonly helperId = `${this.id}-helper`;
+  protected readonly errorId = `${this.id}-error`;
+  protected readonly describedBy = computed(() => {
+    const ids = [this.helper() ? this.helperId : '', this.error() ? this.errorId : ''].filter(
+      Boolean,
+    );
+    return ids.length ? ids.join(' ') : null;
+  });
   protected readonly value = signal('');
   protected readonly disabled = signal(false);
 

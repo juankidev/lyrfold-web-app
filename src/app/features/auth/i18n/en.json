@@ -1,0 +1,46 @@
+{
+  "signIn": {
+    "heading": "Sign in",
+    "lead": "Welcome back. Your poems are where you left them.",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "noAccount": "New to Lyrfold?",
+    "toSignUp": "Create an account"
+  },
+  "signUp": {
+    "heading": "Create your account",
+    "lead": "Keep your handwritten poems together and turn them into text you can edit.",
+    "submit": "Create account",
+    "submitting": "Creating your account…",
+    "haveAccount": "Already have an account?",
+    "toSignIn": "Sign in"
+  },
+  "fields": {
+    "name": { "label": "Name" },
+    "email": { "label": "Email" },
+    "password": {
+      "label": "Password",
+      "helper": "At least {min} characters."
+    }
+  },
+  "errors": {
+    "name": { "required": "Enter your name." },
+    "email": {
+      "required": "Enter your email.",
+      "email": "Enter a valid email, like name@example.com."
+    },
+    "password": {
+      "required": "Enter your password.",
+      "minlength": "Use at least {min} characters.",
+      "maxlength": "Use no more than 128 characters."
+    },
+    "invalidCredentials": "The email or password is not right. Check them and try again.",
+    "emailTaken": "There is already an account with this email. Try signing in instead.",
+    "invalidEmail": "Enter a valid email, like name@example.com.",
+    "passwordTooShort": "That password is too short. Use at least 8 characters.",
+    "passwordTooLong": "That password is too long. Use no more than 128 characters.",
+    "emailNotVerified": "Verify your email before signing in.",
+    "network": "We couldn't reach the server. Check your connection and try again.",
+    "generic": "Something went wrong. Please try again."
+  }
+}

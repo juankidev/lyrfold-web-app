@@ -3,15 +3,20 @@
   <input
     #native
     class="input"
-    type="text"
+    [type]="type()"
     [id]="id"
     [value]="value()"
     [placeholder]="placeholder()"
     [disabled]="disabled()"
-    [attr.aria-describedby]="helper() ? helperId : null"
+    [attr.autocomplete]="autocomplete() || null"
+    [attr.aria-invalid]="error() ? 'true' : null"
+    [attr.aria-describedby]="describedBy()"
     (input)="onInput($event)"
     (blur)="onTouched()"
   />
+  @if (error()) {
+    <p class="error" role="alert" [id]="errorId">{{ error() }}</p>
+  }
   @if (helper()) {
     <p class="helper" [id]="helperId">{{ helper() }}</p>
   }

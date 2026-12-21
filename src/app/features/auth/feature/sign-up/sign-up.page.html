@@ -1,0 +1,51 @@
+<ng-container *transloco="let t; prefix: 'auth'">
+  <lyr-auth-card [heading]="t('signUp.heading')" [lead]="t('signUp.lead')">
+    <form
+      class="form"
+      [formGroup]="form"
+      (ngSubmit)="submit()"
+      novalidate
+      [attr.aria-busy]="pending()"
+    >
+      @let nameError = errorKey('name');
+      @let emailError = errorKey('email');
+      @let passwordError = errorKey('password');
+      <lyr-text-field
+        formControlName="name"
+        autocomplete="name"
+        [label]="t('fields.name.label')"
+        [error]="nameError ? t(nameError) : ''"
+      />
+      <lyr-text-field
+        formControlName="email"
+        type="email"
+        autocomplete="email"
+        [label]="t('fields.email.label')"
+        [error]="emailError ? t(emailError) : ''"
+      />
+      <lyr-text-field
+        formControlName="password"
+        type="password"
+        autocomplete="new-password"
+        [label]="t('fields.password.label')"
+        [helper]="t('fields.password.helper', { min: passwordMin })"
+        [error]="passwordError ? t(passwordError, { min: passwordMin }) : ''"
+      />
+
+      @if (failure(); as key) {
+        <p class="error" role="alert">{{ t(key) }}</p>
+      }
+
+      <button lyrButton type="submit" [disabled]="pending()">
+        {{ pending() ? t('signUp.submitting') : t('signUp.submit') }}
+      </button>
+    </form>
+
+    <ng-container footer>
+      {{ t('signUp.haveAccount') }}
+      <a class="link" routerLink="/sign-in" [queryParams]="otherPageParams()">{{
+        t('signUp.toSignIn')
+      }}</a>
+    </ng-container>
+  </lyr-auth-card>
+</ng-container>

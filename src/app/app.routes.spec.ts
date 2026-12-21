@@ -1,22 +1,36 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 
 import { routes } from './app.routes';
+import { AuthService, AuthStatus } from './core/auth/auth.service';
 
 /**
- * Two lazy features share the router. These tests resolve real URLs so a change to either
- * feature's paths cannot silently hide a screen (once, a second parent with an empty path
- * swallowed `/` and the library rendered nothing).
+ * Lazy features share the router. These tests resolve real URLs so a change to any feature's
+ * paths cannot silently hide a screen (once, a second parent with an empty path swallowed `/`
+ * and the library rendered nothing).
  */
 describe('app routes', () => {
-  async function activeComponent(url: string): Promise<string | undefined> {
-    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+  async function open(
+    url: string,
+    { enabled = false, status = 'signed-in' as AuthStatus } = {},
+  ): Promise<{ component: string | undefined; url: string }> {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(routes),
+        { provide: AuthService, useValue: { enabled, status: signal(status) } },
+      ],
+    });
     const router = TestBed.inject(Router);
     await router.navigateByUrl(url);
     let route = router.routerState.snapshot.root;
     while (route.firstChild) route = route.firstChild;
-    return route.component?.name;
+    return { component: route.component?.name, url: router.url };
+  }
+
+  async function activeComponent(url: string): Promise<string | undefined> {
+    return (await open(url)).component;
   }
 
   it.each([
@@ -30,5 +44,49 @@ describe('app routes', () => {
   ])('%s opens %s', async (url, name) => {
     // The test bundler may prefix class names with an underscore.
     expect(await activeComponent(url)).toMatch(new RegExp(`^_?${name}$`));
+  });
+
+  describe('with sign-in enabled', () => {
+    const signedOut = { enabled: true, status: 'signed-out' as AuthStatus };
+    const signedIn = { enabled: true, status: 'signed-in' as AuthStatus };
+
+    it.each([
+      ['/sign-in', 'SignInPage'],
+      ['/sign-up', 'SignUpPage'],
+    ])('%s opens %s for a stranger', async (url, name) => {
+      const result = await open(url, signedOut);
+
+      expect(result.component).toMatch(new RegExp(`^_?${name}$`));
+    });
+
+    it.each(['/', '/poems/new', '/poems/p1/manuscript', '/poems/p1/editor'])(
+      'sends a stranger from %s to sign-in and remembers the way back',
+      async (url) => {
+        const result = await open(url, signedOut);
+
+        expect(result.component).toMatch(/^_?SignInPage$/);
+        expect(result.url).toBe(
+          url === '/' ? '/sign-in' : `/sign-in?returnUrl=${encodeURIComponent(url)}`,
+        );
+      },
+    );
+
+    it.each(['/sign-in', '/sign-up'])(
+      'sends someone signed in from %s to the library',
+      async (url) => {
+        const result = await open(url, signedIn);
+
+        expect(result.component).toMatch(/^_?PoemsLibraryPage$/);
+        expect(result.url).toBe('/');
+      },
+    );
+
+    it('lets someone signed in reach the editor', async () => {
+      expect((await open('/poems/p1/editor', signedIn)).component).toMatch(/^_?EditorPage$/);
+    });
+  });
+
+  it('has no sign-in pages with demo data', async () => {
+    expect((await open('/sign-in')).component).toMatch(/^_?PoemsLibraryPage$/);
   });
 });
