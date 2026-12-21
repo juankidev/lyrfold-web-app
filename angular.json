@@ -61,6 +61,7 @@
               "sourceMap": true
             },
             "api": {
+              "outputHashing": "all",
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true,
