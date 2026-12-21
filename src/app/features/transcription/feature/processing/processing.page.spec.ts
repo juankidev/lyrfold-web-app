@@ -16,7 +16,11 @@ const EN = {
       leadNarrow: 'Narrow lead',
       progress: 'Transcription progress',
       retrying: 'The service is busy. We keep trying.',
-      steps: { saved: 'Photo saved safely', reading: 'Reading your handwriting', preparing: 'Preparing your review' },
+      steps: {
+        saved: 'Photo saved safely',
+        reading: 'Reading your handwriting',
+        preparing: 'Preparing your review',
+      },
       back: 'Back to library',
       notFound: 'Not found',
       noPages: { heading: 'No pages yet', lead: 'Add a photo first.', action: 'Add a manuscript' },
@@ -24,7 +28,11 @@ const EN = {
         heading: 'We could not read it',
         retry: 'Try again',
         addPhoto: 'Add another photo',
-        reasons: { generic: 'It is safe.', NO_TEXT_FOUND: 'No handwriting found.', QUEUE_UNAVAILABLE: 'Try in a moment.' },
+        reasons: {
+          generic: 'It is safe.',
+          NO_TEXT_FOUND: 'No handwriting found.',
+          QUEUE_UNAVAILABLE: 'Try in a moment.',
+        },
       },
     },
   },
@@ -87,22 +95,30 @@ describe('ProcessingPage', () => {
     store.retrying.set(true);
     await fixture.whenStable();
 
-    expect(el().querySelector('[role="status"].retrying')?.textContent).toContain('We keep trying.');
+    expect(el().querySelector('[role="status"].retrying')?.textContent).toContain(
+      'We keep trying.',
+    );
   });
 
   it('shows the progress, and which step is current', () => {
     expect(el().querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe('50');
-    expect(el().querySelector('[aria-current="step"]')?.textContent).toContain('Reading your handwriting');
+    expect(el().querySelector('[aria-current="step"]')?.textContent).toContain(
+      'Reading your handwriting',
+    );
   });
 
   it('moves the current step to preparing the review', async () => {
     await show('preparing');
 
-    expect(el().querySelector('[aria-current="step"]')?.textContent).toContain('Preparing your review');
+    expect(el().querySelector('[aria-current="step"]')?.textContent).toContain(
+      'Preparing your review',
+    );
   });
 
   it('lets the user leave while it works', () => {
-    const back = Array.from(el().querySelectorAll('a')).find((a) => a.textContent?.includes('Back to library'));
+    const back = Array.from(el().querySelectorAll('a')).find((a) =>
+      a.textContent?.includes('Back to library'),
+    );
 
     expect(back?.getAttribute('href')).toBe('/');
   });
@@ -116,7 +132,9 @@ describe('ProcessingPage', () => {
 
   it('offers to add another photo only when a new photo can fix it', async () => {
     const addPhoto = () =>
-      Array.from(el().querySelectorAll('a')).find((a) => a.textContent?.includes('Add another photo'));
+      Array.from(el().querySelectorAll('a')).find((a) =>
+        a.textContent?.includes('Add another photo'),
+      );
 
     store.failureReason.set('NO_TEXT_FOUND');
     await show('failed');
@@ -131,14 +149,18 @@ describe('ProcessingPage', () => {
     await show('failed');
 
     expect(el().querySelector('[role="alert"]')?.textContent).toContain('We could not read it');
-    Array.from(el().querySelectorAll('button')).find((b) => b.textContent?.includes('Try again'))?.click();
+    Array.from(el().querySelectorAll('button'))
+      .find((b) => b.textContent?.includes('Try again'))
+      ?.click();
     expect(store.retry).toHaveBeenCalled();
   });
 
   it('sends the user to add pages when the poem has none', async () => {
     await show('noPages');
 
-    const add = Array.from(el().querySelectorAll('a')).find((a) => a.textContent?.includes('Add a manuscript'));
+    const add = Array.from(el().querySelectorAll('a')).find((a) =>
+      a.textContent?.includes('Add a manuscript'),
+    );
     expect(add?.getAttribute('href')).toBe('/poems/p7/manuscript');
   });
 });

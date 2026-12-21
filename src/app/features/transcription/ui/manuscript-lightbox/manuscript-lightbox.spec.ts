@@ -19,7 +19,13 @@ const EN = {
   },
 };
 
-const PAGE: ManuscriptPage = { id: 'p1', pageNumber: 2, imageUrl: '/photo.jpg', rotation: 0, crop: null };
+const PAGE: ManuscriptPage = {
+  id: 'p1',
+  pageNumber: 2,
+  imageUrl: '/photo.jpg',
+  rotation: 0,
+  crop: null,
+};
 
 describe('ManuscriptLightbox', () => {
   let fixture: ComponentFixture<ManuscriptLightbox>;
@@ -133,7 +139,9 @@ describe('ManuscriptLightbox', () => {
   });
 
   it('keeps Tab inside the dialog', () => {
-    const buttons = Array.from(dialog().querySelectorAll<HTMLElement>('button:not(:disabled), [tabindex]'));
+    const buttons = Array.from(
+      dialog().querySelectorAll<HTMLElement>('button:not(:disabled), [tabindex]'),
+    );
     buttons[buttons.length - 1].focus();
 
     press('Tab');

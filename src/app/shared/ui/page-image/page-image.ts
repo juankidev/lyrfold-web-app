@@ -40,7 +40,9 @@ export class PageImage {
     return this.sideways() ? 1 / base : base;
   });
 
-  protected readonly ratio = computed(() => (this.frameRatio() * this.rect().width) / this.rect().height);
+  protected readonly ratio = computed(
+    () => (this.frameRatio() * this.rect().width) / this.rect().height,
+  );
 
   /** Photo size and place, as a percentage of the visible box. */
   protected readonly width = computed(() =>

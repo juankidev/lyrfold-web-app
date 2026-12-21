@@ -25,7 +25,10 @@ describe('ManuscriptPageClient', () => {
         ManuscriptPageClient,
       ],
     });
-    return { client: TestBed.inject(ManuscriptPageClient), http: TestBed.inject(HttpTestingController) };
+    return {
+      client: TestBed.inject(ManuscriptPageClient),
+      http: TestBed.inject(HttpTestingController),
+    };
   }
 
   it('moves a page to a position with PATCH', () => {

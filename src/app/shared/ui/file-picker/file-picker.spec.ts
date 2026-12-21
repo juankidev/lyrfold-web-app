@@ -6,7 +6,15 @@ import { FilePicker } from './file-picker';
 
 @Component({
   imports: [FilePicker],
-  template: `<button type="button" lyrFilePicker="image/png,image/jpeg" multiple capture="environment" (filesPicked)="picked = $event">Pick</button>`,
+  template: `<button
+    type="button"
+    lyrFilePicker="image/png,image/jpeg"
+    multiple
+    capture="environment"
+    (filesPicked)="picked = $event"
+  >
+    Pick
+  </button>`,
 })
 class Host {
   picked: File[] = [];

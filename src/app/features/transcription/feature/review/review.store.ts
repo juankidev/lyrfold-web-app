@@ -3,14 +3,22 @@ import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
 
-import { ManuscriptPagesClient, ReviewPoemClient, TranscriptionClient } from '../../data/review/review.clients';
+import {
+  ManuscriptPagesClient,
+  ReviewPoemClient,
+  TranscriptionClient,
+} from '../../data/review/review.clients';
 import {
   ManuscriptPage,
   ReviewPoem,
   Transcription,
   UncertainSpan,
 } from '../../data/transcription.model';
-import { applyReading, buildStanzas, keepAsWritten } from '../../data/transcription-text/transcription-text';
+import {
+  applyReading,
+  buildStanzas,
+  keepAsWritten,
+} from '../../data/transcription-text/transcription-text';
 
 export type ReviewStatus = 'loading' | 'ready' | 'empty' | 'typed' | 'notFound' | 'failed';
 export type SaveState = 'idle' | 'saving' | 'saved' | 'error';
@@ -76,7 +84,9 @@ export class ReviewStore {
           this.setTranscription(transcription);
         },
         error: (error: unknown) =>
-          this.status.set(error instanceof HttpErrorResponse && error.status === 404 ? 'notFound' : 'failed'),
+          this.status.set(
+            error instanceof HttpErrorResponse && error.status === 404 ? 'notFound' : 'failed',
+          ),
       });
   }
 

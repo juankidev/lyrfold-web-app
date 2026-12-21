@@ -11,7 +11,8 @@ import { ManuscriptPage, PageRotation, PoemDetail } from '../../data/poem.model'
 
 export type CaptureStatus = 'loading' | 'ready' | 'notFound' | 'failed';
 /** Why the last photo was not added. Mapped to translated text by the page. */
-export type CaptureError = ImageProblem | 'uploadFailed' | 'rotateFailed' | 'moveFailed' | 'deleteFailed' | 'cropFailed';
+export type CaptureError =
+  ImageProblem | 'uploadFailed' | 'rotateFailed' | 'moveFailed' | 'deleteFailed' | 'cropFailed';
 
 function renumbered(pages: readonly ManuscriptPage[]): ManuscriptPage[] {
   return pages.map((page, i) => ({ ...page, pageNumber: i + 1 }));
@@ -35,7 +36,9 @@ export class ManuscriptCaptureStore {
   readonly error = signal<CaptureError | null>(null);
 
   readonly active = computed(() => this.pages().find((p) => p.id === this.activeId()) ?? null);
-  readonly canMoveEarlier = computed(() => this.pages().findIndex((p) => p.id === this.activeId()) > 0);
+  readonly canMoveEarlier = computed(
+    () => this.pages().findIndex((p) => p.id === this.activeId()) > 0,
+  );
   readonly canMoveLater = computed(() => {
     const index = this.pages().findIndex((p) => p.id === this.activeId());
     return index !== -1 && index < this.pages().length - 1;
@@ -55,7 +58,9 @@ export class ManuscriptCaptureStore {
           this.status.set('ready');
         },
         error: (err: unknown) =>
-          this.status.set(err instanceof HttpErrorResponse && err.status === 404 ? 'notFound' : 'failed'),
+          this.status.set(
+            err instanceof HttpErrorResponse && err.status === 404 ? 'notFound' : 'failed',
+          ),
       });
   }
 
@@ -155,7 +160,9 @@ export class ManuscriptCaptureStore {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         error: () => {
-          this.pages.update((pages) => pages.map((p) => (p.id === page.id ? { ...p, crop: page.crop } : p)));
+          this.pages.update((pages) =>
+            pages.map((p) => (p.id === page.id ? { ...p, crop: page.crop } : p)),
+          );
           this.error.set('cropFailed');
         },
       });

@@ -35,9 +35,15 @@ function tokenize(text: string, lineStart: number, spans: readonly UncertainSpan
   for (const { span, index } of inLine) {
     if (span.start < cursor) continue; // overlapping spans: keep the first
     if (span.start > cursor) {
-      tokens.push({ text: text.slice(cursor - lineStart, span.start - lineStart), spanIndex: null });
+      tokens.push({
+        text: text.slice(cursor - lineStart, span.start - lineStart),
+        spanIndex: null,
+      });
     }
-    tokens.push({ text: text.slice(span.start - lineStart, span.end - lineStart), spanIndex: index });
+    tokens.push({
+      text: text.slice(span.start - lineStart, span.end - lineStart),
+      spanIndex: index,
+    });
     cursor = span.end;
   }
 

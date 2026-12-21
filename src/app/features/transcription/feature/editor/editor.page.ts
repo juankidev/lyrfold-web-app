@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  untracked,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -16,7 +24,16 @@ import { EditorStore } from './editor.store';
 
 @Component({
   selector: 'lyr-editor-page',
-  imports: [RouterLink, ReactiveFormsModule, TranslocoDirective, Button, RichTextEditor, PoemBar, PageThumbnails, VersionList],
+  imports: [
+    RouterLink,
+    ReactiveFormsModule,
+    TranslocoDirective,
+    Button,
+    RichTextEditor,
+    PoemBar,
+    PageThumbnails,
+    VersionList,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './editor.page.html',
   styleUrl: './editor.page.scss',
@@ -25,7 +42,12 @@ export class EditorPage {
   protected readonly store = inject(EditorStore);
   private readonly transloco = inject(TranslocoService);
   protected readonly tones = STATUS_TONES;
-  protected readonly statuses: readonly PoemStatus[] = ['draft', 'in_review', 'completed', 'archived'];
+  protected readonly statuses: readonly PoemStatus[] = [
+    'draft',
+    'in_review',
+    'completed',
+    'archived',
+  ];
 
   /** Poem id, bound from the route (`poems/:id/editor`). */
   readonly id = input.required<string>();
@@ -33,7 +55,9 @@ export class EditorPage {
   /** The title field. It is saved when the user leaves it or presses Enter. */
   protected readonly title = new FormControl('', { nonNullable: true });
 
-  private readonly lang = toSignal(this.transloco.langChanges$, { initialValue: this.transloco.getActiveLang() });
+  private readonly lang = toSignal(this.transloco.langChanges$, {
+    initialValue: this.transloco.getActiveLang(),
+  });
   protected readonly savedTime = computed(() => {
     const at = this.store.savedAt();
     return at ? formatTime(at, this.lang()) : '';

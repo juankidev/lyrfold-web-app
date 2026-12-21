@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 
@@ -14,7 +22,16 @@ import { ManuscriptCaptureStore } from './manuscript-capture.store';
 
 @Component({
   selector: 'lyr-manuscript-capture-page',
-  imports: [RouterLink, TranslocoDirective, Button, FilePicker, FileDropZone, PagePreview, PageStrip, CropPanel],
+  imports: [
+    RouterLink,
+    TranslocoDirective,
+    Button,
+    FilePicker,
+    FileDropZone,
+    PagePreview,
+    PageStrip,
+    CropPanel,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './manuscript-capture.page.html',
   styleUrl: './manuscript-capture.page.scss',

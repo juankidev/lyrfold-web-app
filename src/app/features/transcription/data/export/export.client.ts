@@ -7,7 +7,13 @@ import { ExportDto, ExportRequestDto } from '../transcription.dto';
 import { ExportRequest, PoemExport } from '../transcription.model';
 
 function toExport(dto: ExportDto): PoemExport {
-  return { id: dto.id, status: dto.status, downloadUrl: dto.download_url, filename: dto.filename, error: dto.error };
+  return {
+    id: dto.id,
+    status: dto.status,
+    downloadUrl: dto.download_url,
+    filename: dto.filename,
+    error: dto.error,
+  };
 }
 
 /** Stateless data access for exports. The document is prepared in the background. */
@@ -22,7 +28,9 @@ export class ExportClient {
       include_original_pages: request.includeOriginalPages,
       language: request.language,
     };
-    return this.http.post<ExportDto>(`${this.baseUrl}/poems/${poemId}/exports`, body).pipe(map(toExport));
+    return this.http
+      .post<ExportDto>(`${this.baseUrl}/poems/${poemId}/exports`, body)
+      .pipe(map(toExport));
   }
 
   get(exportId: string): Observable<PoemExport> {

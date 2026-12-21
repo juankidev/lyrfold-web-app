@@ -27,7 +27,10 @@ const EN = {
       download: 'Download {{format}}',
       preparing: 'Preparing your file…',
       cancel: 'Cancel',
-      failedReasons: { generic: 'We could not prepare your file.', NOTHING_TO_EXPORT: 'Nothing to export yet.' },
+      failedReasons: {
+        generic: 'We could not prepare your file.',
+        NOTHING_TO_EXPORT: 'Nothing to export yet.',
+      },
       loading: 'Loading',
       loadFailed: 'Load failed',
     },
@@ -52,7 +55,10 @@ describe('ExportPage', () => {
     await TestBed.configureTestingModule({
       imports: [
         ExportPage,
-        TranslocoTestingModule.forRoot({ langs: { en: EN }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' } }),
+        TranslocoTestingModule.forRoot({
+          langs: { en: EN },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+        }),
       ],
       providers: [
         provideRouter([]),
@@ -116,7 +122,13 @@ describe('ExportPage', () => {
     submit().click();
     const onReady = store.download.mock.calls[0][1] as (file: PoemExport) => void;
 
-    onReady({ id: 'e1', status: 'ready', downloadUrl: '/files/e1.docx', filename: 'Marea.docx', error: null });
+    onReady({
+      id: 'e1',
+      status: 'ready',
+      downloadUrl: '/files/e1.docx',
+      filename: 'Marea.docx',
+      error: null,
+    });
 
     expect(startDownload).toHaveBeenCalledWith('/files/e1.docx', 'Marea.docx');
   });
@@ -134,7 +146,9 @@ describe('ExportPage', () => {
     store.phase.set('exportFailed');
     await fixture.whenStable();
 
-    expect(el().querySelector('[role="alert"]')?.textContent).toContain('We could not prepare your file');
+    expect(el().querySelector('[role="alert"]')?.textContent).toContain(
+      'We could not prepare your file',
+    );
     expect(submit().disabled).toBe(false);
   });
 
@@ -147,7 +161,9 @@ describe('ExportPage', () => {
   });
 
   it('goes back to the editor of the same poem on cancel', () => {
-    const cancel = Array.from(el().querySelectorAll('a')).find((a) => a.textContent?.includes('Cancel'));
+    const cancel = Array.from(el().querySelectorAll('a')).find((a) =>
+      a.textContent?.includes('Cancel'),
+    );
 
     expect(cancel?.getAttribute('href')).toBe('/poems/p7/editor');
   });

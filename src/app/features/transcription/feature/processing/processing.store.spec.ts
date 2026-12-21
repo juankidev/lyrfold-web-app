@@ -9,7 +9,13 @@ import { TranscriptionJobClient } from '../../data/transcription-job/transcripti
 import { JobStatus, ManuscriptPage, TranscriptionJob } from '../../data/transcription.model';
 import { POLL_MS, PREPARING_MS, ProcessingStore } from './processing.store';
 
-const page = (id: string, n: number): ManuscriptPage => ({ id, pageNumber: n, imageUrl: null, rotation: 0, crop: null });
+const page = (id: string, n: number): ManuscriptPage => ({
+  id,
+  pageNumber: n,
+  imageUrl: null,
+  rotation: 0,
+  crop: null,
+});
 
 class FakePages extends ManuscriptPagesClient {
   result: Observable<ManuscriptPage[]> = of([page('a', 1), page('b', 2)]);

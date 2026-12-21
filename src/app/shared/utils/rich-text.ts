@@ -60,7 +60,7 @@ interface MutableSpan {
   type: FormatType;
 }
 
-const typeOrder =(type: FormatType): number => TYPES.indexOf(type);
+const typeOrder = (type: FormatType): number => TYPES.indexOf(type);
 
 function isFormatType(value: string): value is FormatType {
   return (TYPES as readonly string[]).includes(value);
@@ -69,20 +69,33 @@ function isFormatType(value: string): value is FormatType {
 /** Text and spans to the editor document. Invalid spans are ignored; overflowing ones are clamped. */
 export function textToDoc(content: string, spans: readonly FormatSpan[]): DocNode {
   const valid = spans
-    .map((span) => ({ ...span, start: Math.max(0, span.start), end: Math.min(content.length, span.end) }))
+    .map((span) => ({
+      ...span,
+      start: Math.max(0, span.start),
+      end: Math.min(content.length, span.end),
+    }))
     .filter((span) => span.end > span.start && isFormatType(span.type));
 
   const paragraphs: ParagraphNode[] = [];
   let lineStart = 0;
   for (const line of content.split('\n')) {
     const lineEnd = lineStart + line.length;
-    paragraphs.push(line.length === 0 ? { type: 'paragraph' } : { type: 'paragraph', content: lineNodes(content, valid, lineStart, lineEnd) });
+    paragraphs.push(
+      line.length === 0
+        ? { type: 'paragraph' }
+        : { type: 'paragraph', content: lineNodes(content, valid, lineStart, lineEnd) },
+    );
     lineStart = lineEnd + 1; // skip the `\n`
   }
   return { type: 'doc', content: paragraphs };
 }
 
-function lineNodes(content: string, spans: readonly FormatSpan[], lineStart: number, lineEnd: number): TextNode[] {
+function lineNodes(
+  content: string,
+  spans: readonly FormatSpan[],
+  lineStart: number,
+  lineEnd: number,
+): TextNode[] {
   const cuts = new Set<number>([lineStart, lineEnd]);
   for (const span of spans) {
     if (span.start > lineStart && span.start < lineEnd) cuts.add(span.start);
@@ -92,7 +105,9 @@ function lineNodes(content: string, spans: readonly FormatSpan[], lineStart: num
   const nodes: TextNode[] = [];
   for (let i = 0; i < points.length - 1; i++) {
     const [from, to] = [points[i], points[i + 1]];
-    const marks = TYPES.filter((type) => spans.some((span) => span.type === type && span.start <= from && span.end >= to));
+    const marks = TYPES.filter((type) =>
+      spans.some((span) => span.type === type && span.start <= from && span.end >= to),
+    );
     nodes.push({
       type: 'text',
       text: content.slice(from, to),
@@ -149,7 +164,9 @@ function mergeRuns(content: string, runs: readonly FormatSpan[]): FormatSpan[] {
       lastOfType.set(run.type, span);
     }
   }
-  return merged.sort((a, b) => a.start - b.start || typeOrder(a.type) - typeOrder(b.type) || a.end - b.end);
+  return merged.sort(
+    (a, b) => a.start - b.start || typeOrder(a.type) - typeOrder(b.type) || a.end - b.end,
+  );
 }
 
 function isOnlyBreaks(gap: string): boolean {
@@ -157,12 +174,20 @@ function isOnlyBreaks(gap: string): boolean {
 }
 
 /** The spans as the editor would give them back: merged and ordered, like the API does. */
-export function normalizeSpans(content: string, spans: readonly FormatSpan[]): readonly FormatSpan[] {
+export function normalizeSpans(
+  content: string,
+  spans: readonly FormatSpan[],
+): readonly FormatSpan[] {
   return docToText(textToDoc(content, spans)).spans;
 }
 
 export function sameSpans(a: readonly FormatSpan[], b: readonly FormatSpan[]): boolean {
-  return a.length === b.length && a.every((span, i) => span.start === b[i].start && span.end === b[i].end && span.type === b[i].type);
+  return (
+    a.length === b.length &&
+    a.every(
+      (span, i) => span.start === b[i].start && span.end === b[i].end && span.type === b[i].type,
+    )
+  );
 }
 
 /**

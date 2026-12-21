@@ -36,7 +36,11 @@ export interface Transcription {
  */
 export type TranscriptionSave =
   | { readonly content?: string; readonly status?: 'reviewed'; readonly formatSpans?: undefined }
-  | { readonly content: string; readonly status?: 'reviewed'; readonly formatSpans: readonly FormatSpan[] };
+  | {
+      readonly content: string;
+      readonly status?: 'reviewed';
+      readonly formatSpans: readonly FormatSpan[];
+    };
 
 export interface ManuscriptPage {
   readonly id: string;

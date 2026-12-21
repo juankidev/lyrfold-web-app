@@ -1,7 +1,12 @@
 import { clampCrop, isFullCrop, PageCrop } from '../../../../shared/ui/page-image/page-crop';
 import { fromCodePointSpans, toCodePointSpans } from '../../../../shared/utils/rich-text';
 import { ManuscriptPageDto, ReviewPoemDto, TranscriptionDto } from '../transcription.dto';
-import { ManuscriptPage, ReviewPoem, Transcription, TranscriptionSave } from '../transcription.model';
+import {
+  ManuscriptPage,
+  ReviewPoem,
+  Transcription,
+  TranscriptionSave,
+} from '../transcription.model';
 import { TranscriptionPatchDto } from '../transcription.dto';
 
 /** The body of a save: editor offsets (UTF-16) become the API's code point offsets. */
@@ -44,7 +49,9 @@ export function toManuscriptPage(dto: ManuscriptPageDto): ManuscriptPage {
     id: dto.id,
     pageNumber: dto.page_number,
     imageUrl: dto.original_image_url,
-    rotation: Number.isFinite(dto.rotation) ? (((Math.round(dto.rotation! / 90) % 4) + 4) % 4) * 90 : 0,
+    rotation: Number.isFinite(dto.rotation)
+      ? (((Math.round(dto.rotation! / 90) % 4) + 4) % 4) * 90
+      : 0,
     crop: toCrop(dto.crop),
   };
 }

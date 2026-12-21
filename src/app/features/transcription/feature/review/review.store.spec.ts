@@ -3,7 +3,11 @@ import { TestBed } from '@angular/core/testing';
 import { Observable, of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ManuscriptPagesClient, ReviewPoemClient, TranscriptionClient } from '../../data/review/review.clients';
+import {
+  ManuscriptPagesClient,
+  ReviewPoemClient,
+  TranscriptionClient,
+} from '../../data/review/review.clients';
 import { ManuscriptPage, ReviewPoem, Transcription } from '../../data/transcription.model';
 import { ReviewStore } from './review.store';
 
@@ -40,14 +44,25 @@ interface Fakes {
 }
 
 function setup(fakes: Fakes = {}) {
-  const save = vi.fn(fakes.save ?? ((id: string, patch: { content?: string; status?: 'reviewed' }) =>
-    of({ ...TRANSCRIPTION, id, content: patch.content ?? CONTENT, status: patch.status ?? 'draft' })));
+  const save = vi.fn(
+    fakes.save ??
+      ((id: string, patch: { content?: string; status?: 'reviewed' }) =>
+        of({
+          ...TRANSCRIPTION,
+          id,
+          content: patch.content ?? CONTENT,
+          status: patch.status ?? 'draft',
+        })),
+  );
   TestBed.configureTestingModule({
     providers: [
       ReviewStore,
       { provide: ReviewPoemClient, useValue: { get: fakes.poem ?? (() => of(POEM)) } },
       { provide: ManuscriptPagesClient, useValue: { list: fakes.pages ?? (() => of(PAGES)) } },
-      { provide: TranscriptionClient, useValue: { latest: fakes.latest ?? (() => of(TRANSCRIPTION)), save } },
+      {
+        provide: TranscriptionClient,
+        useValue: { latest: fakes.latest ?? (() => of(TRANSCRIPTION)), save },
+      },
     ],
   });
   const store = TestBed.inject(ReviewStore);
@@ -67,13 +82,17 @@ describe('ReviewStore', () => {
   });
 
   it('reports a poem that does not exist', () => {
-    const { store } = setup({ poem: () => throwError(() => new HttpErrorResponse({ status: 404 })) });
+    const { store } = setup({
+      poem: () => throwError(() => new HttpErrorResponse({ status: 404 })),
+    });
 
     expect(store.status()).toBe('notFound');
   });
 
   it('reports any other load failure so it can be retried', () => {
-    const { store } = setup({ pages: () => throwError(() => new HttpErrorResponse({ status: 500 })) });
+    const { store } = setup({
+      pages: () => throwError(() => new HttpErrorResponse({ status: 500 })),
+    });
 
     expect(store.status()).toBe('failed');
   });
@@ -85,13 +104,18 @@ describe('ReviewStore', () => {
   });
 
   it('hands a poem without pages over to the editor', () => {
-    const { store } = setup({ pages: () => of([]), latest: () => of({ ...TRANSCRIPTION, source: 'manual', uncertainSpans: [] }) });
+    const { store } = setup({
+      pages: () => of([]),
+      latest: () => of({ ...TRANSCRIPTION, source: 'manual', uncertainSpans: [] }),
+    });
 
     expect(store.status()).toBe('typed');
   });
 
   it('hands a poem whose newest version is typed over to the editor, even if it has pages', () => {
-    const { store } = setup({ latest: () => of({ ...TRANSCRIPTION, source: 'manual', uncertainSpans: [] }) });
+    const { store } = setup({
+      latest: () => of({ ...TRANSCRIPTION, source: 'manual', uncertainSpans: [] }),
+    });
 
     expect(store.status()).toBe('typed');
   });
@@ -105,7 +129,9 @@ describe('ReviewStore', () => {
   it('keeps reviewing a poem with pages and an AI or mixed version', () => {
     expect(setup().store.status()).toBe('ready');
     TestBed.resetTestingModule();
-    expect(setup({ latest: () => of({ ...TRANSCRIPTION, source: 'mixed' }) }).store.status()).toBe('ready');
+    expect(setup({ latest: () => of({ ...TRANSCRIPTION, source: 'mixed' }) }).store.status()).toBe(
+      'ready',
+    );
   });
 
   it('accepting a reading edits the text and moves to the next uncertain word', () => {

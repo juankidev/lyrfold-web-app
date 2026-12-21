@@ -109,7 +109,12 @@ export class ManuscriptLightbox {
   protected dragStart(event: PointerEvent): void {
     const canvas = this.canvas()?.nativeElement;
     if (!canvas || this.zoom() === MIN_ZOOM || event.pointerType === 'touch') return;
-    this.drag = { x: event.clientX, y: event.clientY, left: canvas.scrollLeft, top: canvas.scrollTop };
+    this.drag = {
+      x: event.clientX,
+      y: event.clientY,
+      left: canvas.scrollLeft,
+      top: canvas.scrollTop,
+    };
     canvas.setPointerCapture?.(event.pointerId);
   }
 

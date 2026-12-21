@@ -10,14 +10,70 @@ import { PoemClient } from './poem.client';
 import { toPoemSummary } from './poem.mapper';
 
 const SEED: readonly PoemSummaryDto[] = [
-  { id: 'p1', title: 'Te busqué entre los silencios', status: 'in_review', page_count: 2, cover_image_url: null, updated_at: '2026-12-03T10:00:00Z' },
-  { id: 'p2', title: 'Lluvia de noviembre', status: 'completed', page_count: 1, cover_image_url: null, updated_at: '2026-11-28T10:00:00Z' },
-  { id: 'p3', title: 'Carta sin remitente', status: 'draft', page_count: 3, cover_image_url: null, updated_at: '2026-11-21T10:00:00Z' },
-  { id: 'p4', title: 'Después de la tormenta', status: 'completed', page_count: 1, cover_image_url: null, updated_at: '2026-11-14T10:00:00Z' },
-  { id: 'p5', title: 'Hilo de agua', status: 'in_review', page_count: 2, cover_image_url: null, updated_at: '2026-11-09T10:00:00Z' },
-  { id: 'p6', title: 'Casa vacía', status: 'draft', page_count: 1, cover_image_url: null, updated_at: '2026-11-02T10:00:00Z' },
-  { id: 'p7', title: 'Marea', status: 'completed', page_count: 1, cover_image_url: null, updated_at: '2026-10-25T10:00:00Z' },
-  { id: 'p8', title: 'Sin título, cuaderno 2', status: 'archived', page_count: 4, cover_image_url: null, updated_at: '2026-10-11T10:00:00Z' },
+  {
+    id: 'p1',
+    title: 'Te busqué entre los silencios',
+    status: 'in_review',
+    page_count: 2,
+    cover_image_url: null,
+    updated_at: '2026-12-03T10:00:00Z',
+  },
+  {
+    id: 'p2',
+    title: 'Lluvia de noviembre',
+    status: 'completed',
+    page_count: 1,
+    cover_image_url: null,
+    updated_at: '2026-11-28T10:00:00Z',
+  },
+  {
+    id: 'p3',
+    title: 'Carta sin remitente',
+    status: 'draft',
+    page_count: 3,
+    cover_image_url: null,
+    updated_at: '2026-11-21T10:00:00Z',
+  },
+  {
+    id: 'p4',
+    title: 'Después de la tormenta',
+    status: 'completed',
+    page_count: 1,
+    cover_image_url: null,
+    updated_at: '2026-11-14T10:00:00Z',
+  },
+  {
+    id: 'p5',
+    title: 'Hilo de agua',
+    status: 'in_review',
+    page_count: 2,
+    cover_image_url: null,
+    updated_at: '2026-11-09T10:00:00Z',
+  },
+  {
+    id: 'p6',
+    title: 'Casa vacía',
+    status: 'draft',
+    page_count: 1,
+    cover_image_url: null,
+    updated_at: '2026-11-02T10:00:00Z',
+  },
+  {
+    id: 'p7',
+    title: 'Marea',
+    status: 'completed',
+    page_count: 1,
+    cover_image_url: null,
+    updated_at: '2026-10-25T10:00:00Z',
+  },
+  {
+    id: 'p8',
+    title: 'Sin título, cuaderno 2',
+    status: 'archived',
+    page_count: 4,
+    cover_image_url: null,
+    updated_at: '2026-10-11T10:00:00Z',
+  },
 ];
 
 /**
@@ -37,7 +93,11 @@ export class InMemoryPoemClient extends PoemClient {
       // Pages added on the capture screen show up in the card's page count.
       map((items) =>
         items.map((item) =>
-          toPoemSummary({ ...item, ...this.pagesDb.poemPatch(item.id), page_count: this.pagesDb.count(item.id) ?? item.page_count }),
+          toPoemSummary({
+            ...item,
+            ...this.pagesDb.poemPatch(item.id),
+            page_count: this.pagesDb.count(item.id) ?? item.page_count,
+          }),
         ),
       ),
     );
@@ -48,7 +108,9 @@ export class InMemoryPoemClient extends PoemClient {
     if (!poem) {
       return throwError(() => new HttpErrorResponse({ status: 404 })).pipe(delay(250));
     }
-    return of({ id: poem.id, title: this.pagesDb.poemPatch(poem.id).title ?? poem.title }).pipe(delay(250));
+    return of({ id: poem.id, title: this.pagesDb.poemPatch(poem.id).title ?? poem.title }).pipe(
+      delay(250),
+    );
   }
 
   override setStatus(id: string, status: PoemStatus): Observable<PoemStatus> {
@@ -63,7 +125,11 @@ export class InMemoryPoemClient extends PoemClient {
           ? 'in_review'
           : 'draft'
         : status;
-    this.poems[this.poems.indexOf(poem)] = { ...poem, status: next, updated_at: new Date().toISOString() };
+    this.poems[this.poems.indexOf(poem)] = {
+      ...poem,
+      status: next,
+      updated_at: new Date().toISOString(),
+    };
     return of(next).pipe(delay(250));
   }
 
@@ -74,7 +140,10 @@ export class InMemoryPoemClient extends PoemClient {
     }
     if (this.poems[index].status !== 'archived') {
       // Like the server: a poem is archived before it can be deleted.
-      return throwError(() => new HttpErrorResponse({ status: 409, error: { error: { code: 'POEM_NOT_ARCHIVED' } } })).pipe(delay(250));
+      return throwError(
+        () =>
+          new HttpErrorResponse({ status: 409, error: { error: { code: 'POEM_NOT_ARCHIVED' } } }),
+      ).pipe(delay(250));
     }
     this.poems.splice(index, 1);
     return of(undefined).pipe(delay(250));

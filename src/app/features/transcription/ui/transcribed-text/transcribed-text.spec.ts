@@ -5,7 +5,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { buildStanzas } from '../../data/transcription-text/transcription-text';
 import { TranscribedText } from './transcribed-text';
 
-const CONTENT = 'y el silencio me nombró.\ny yo, apenas, un cántaro.\n\nSi vuelves, que sea de noche';
+const CONTENT =
+  'y el silencio me nombró.\ny yo, apenas, un cántaro.\n\nSi vuelves, que sea de noche';
 
 function spanOf(word: string) {
   const start = CONTENT.indexOf(word);
@@ -26,7 +27,10 @@ describe('TranscribedText', () => {
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(TranscribedText);
-    fixture.componentRef.setInput('stanzas', buildStanzas(CONTENT, [spanOf('nombró'), spanOf('cántaro')]));
+    fixture.componentRef.setInput(
+      'stanzas',
+      buildStanzas(CONTENT, [spanOf('nombró'), spanOf('cántaro')]),
+    );
     fixture.detectChanges();
   });
 
@@ -38,7 +42,9 @@ describe('TranscribedText', () => {
   }
 
   it('renders the poem exactly as written, with no extra spaces around highlighted words', () => {
-    const lines = Array.from<Element>(fixture.nativeElement.querySelectorAll('.line')).map(lineText);
+    const lines = Array.from<Element>(fixture.nativeElement.querySelectorAll('.line')).map(
+      lineText,
+    );
 
     expect(lines).toEqual([
       'y el silencio me nombró.',

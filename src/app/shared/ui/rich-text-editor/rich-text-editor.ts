@@ -87,12 +87,18 @@ export class RichTextEditor {
   private editor: Editor | null = null;
   private readonly ready = signal(false);
 
-  protected readonly active = signal<Record<FormatType, boolean>>({ bold: false, italic: false, underline: false });
+  protected readonly active = signal<Record<FormatType, boolean>>({
+    bold: false,
+    italic: false,
+    underline: false,
+  });
   protected readonly canUndo = signal(false);
   protected readonly canRedo = signal(false);
 
   /** The modifier key shown in tooltips. The shortcuts themselves work with Ctrl and with Cmd. */
-  protected readonly modifier = /Mac|iPhone|iPad/.test(globalThis.navigator?.platform ?? '') ? '⌘' : 'Ctrl';
+  protected readonly modifier = /Mac|iPhone|iPad/.test(globalThis.navigator?.platform ?? '')
+    ? '⌘'
+    : 'Ctrl';
   protected readonly tools = computed<readonly FormatTool[]>(() => [
     { type: 'italic', glyph: 'I', key: 'I', label: this.italicLabel },
     { type: 'bold', glyph: 'B', key: 'B', label: this.boldLabel },
@@ -169,7 +175,9 @@ export class RichTextEditor {
           if (!normalized.includes('\n')) {
             view.dispatch(view.state.tr.insertText(normalized).scrollIntoView());
           } else {
-            const nodes = plainTextToParagraphs(normalized).map((json) => view.state.schema.nodeFromJSON(json));
+            const nodes = plainTextToParagraphs(normalized).map((json) =>
+              view.state.schema.nodeFromJSON(json),
+            );
             // Open on both sides, so the first and last lines join the text around the cursor.
             const slice = new Slice(Fragment.fromArray(nodes), 1, 1);
             view.dispatch(view.state.tr.replaceSelection(slice).scrollIntoView());

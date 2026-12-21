@@ -11,7 +11,11 @@ import {
   InMemoryReviewPoemClient,
   InMemoryTranscriptionClient,
 } from '../data/review/in-memory-review.clients';
-import { ManuscriptPagesClient, ReviewPoemClient, TranscriptionClient } from '../data/review/review.clients';
+import {
+  ManuscriptPagesClient,
+  ReviewPoemClient,
+  TranscriptionClient,
+} from '../data/review/review.clients';
 import { TranscriptionJobClient } from '../data/transcription-job/transcription-job.client';
 import { EditorPage } from './editor/editor.page';
 import { EditorStore } from './editor/editor.store';
@@ -40,11 +44,29 @@ export const TRANSCRIPTION_ROUTES: Routes = [
           es: () => import('../i18n/es.json'),
         },
       }),
-      { provide: TranscriptionClient, useFactory: () => (useMock() ? new InMemoryTranscriptionClient() : new TranscriptionClient()) },
-      { provide: ManuscriptPagesClient, useFactory: () => (useMock() ? new InMemoryManuscriptPagesClient() : new ManuscriptPagesClient()) },
-      { provide: ReviewPoemClient, useFactory: () => (useMock() ? new InMemoryReviewPoemClient() : new ReviewPoemClient()) },
-      { provide: ExportClient, useFactory: () => (useMock() ? new InMemoryExportClient() : new ExportClient()) },
-      { provide: TranscriptionJobClient, useFactory: () => (useMock() ? new InMemoryTranscriptionJobClient() : new TranscriptionJobClient()) },
+      {
+        provide: TranscriptionClient,
+        useFactory: () =>
+          useMock() ? new InMemoryTranscriptionClient() : new TranscriptionClient(),
+      },
+      {
+        provide: ManuscriptPagesClient,
+        useFactory: () =>
+          useMock() ? new InMemoryManuscriptPagesClient() : new ManuscriptPagesClient(),
+      },
+      {
+        provide: ReviewPoemClient,
+        useFactory: () => (useMock() ? new InMemoryReviewPoemClient() : new ReviewPoemClient()),
+      },
+      {
+        provide: ExportClient,
+        useFactory: () => (useMock() ? new InMemoryExportClient() : new ExportClient()),
+      },
+      {
+        provide: TranscriptionJobClient,
+        useFactory: () =>
+          useMock() ? new InMemoryTranscriptionJobClient() : new TranscriptionJobClient(),
+      },
     ],
     children: [
       { path: ':id/review', component: ReviewPage, providers: [ReviewStore] },

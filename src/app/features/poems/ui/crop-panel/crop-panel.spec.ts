@@ -13,7 +13,17 @@ function render(crop: PageCrop | null = null, rotation = 0) {
         langs: {
           en: {
             poems: {
-              crop: { title: 'Crop', hint: 'h', left: 'Left', top: 'Top', right: 'Right', bottom: 'Bottom', apply: 'Apply', reset: 'Reset', cancel: 'Cancel' },
+              crop: {
+                title: 'Crop',
+                hint: 'h',
+                left: 'Left',
+                top: 'Top',
+                right: 'Right',
+                bottom: 'Bottom',
+                apply: 'Apply',
+                reset: 'Reset',
+                cancel: 'Cancel',
+              },
             },
           },
         },
@@ -39,7 +49,9 @@ async function settle(fixture: ReturnType<typeof render>['fixture']) {
 }
 
 function slider(fixture: ReturnType<typeof render>['fixture'], index: number): HTMLInputElement {
-  return (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLInputElement>('input[type="range"]')[index];
+  return (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLInputElement>(
+    'input[type="range"]',
+  )[index];
 }
 
 function move(input: HTMLInputElement, value: number) {
@@ -96,7 +108,9 @@ describe('CropPanel', () => {
     const { fixture, applied } = render();
     await settle(fixture);
     const click = (label: string) =>
-      [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')].find((b) => b.textContent?.trim() === label)!.click();
+      [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')]
+        .find((b) => b.textContent?.trim() === label)!
+        .click();
 
     click('Apply');
     move(slider(fixture, 2), 10);
@@ -110,7 +124,9 @@ describe('CropPanel', () => {
     const { fixture, changes } = render({ x: 0.1, y: 0.1, width: 0.5, height: 0.5 });
     await settle(fixture);
 
-    [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Reset')!.click();
+    [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')]
+      .find((b) => b.textContent?.trim() === 'Reset')!
+      .click();
     await settle(fixture);
 
     expect(changes.at(-1)).toBeNull();

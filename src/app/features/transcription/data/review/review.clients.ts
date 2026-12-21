@@ -3,9 +3,24 @@ import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 
 import { API_CONFIG } from '../../../../core/api/api-config';
-import { toManuscriptPage, toReviewPoem, toTranscription, toTranscriptionPatchDto } from './review.mapper';
-import { ManuscriptPageDto, PoemPatchDto, ReviewPoemDto, TranscriptionDto } from '../transcription.dto';
-import { ManuscriptPage, ReviewPoem, Transcription, TranscriptionSave } from '../transcription.model';
+import {
+  toManuscriptPage,
+  toReviewPoem,
+  toTranscription,
+  toTranscriptionPatchDto,
+} from './review.mapper';
+import {
+  ManuscriptPageDto,
+  PoemPatchDto,
+  ReviewPoemDto,
+  TranscriptionDto,
+} from '../transcription.dto';
+import {
+  ManuscriptPage,
+  ReviewPoem,
+  Transcription,
+  TranscriptionSave,
+} from '../transcription.model';
 
 /** Stateless data access for the review screen. Each client owns one endpoint family. */
 
@@ -18,7 +33,11 @@ export class TranscriptionClient {
   list(poemId: string): Observable<Transcription[]> {
     return this.http
       .get<TranscriptionDto[]>(`${this.baseUrl}/poems/${poemId}/transcriptions`)
-      .pipe(map((versions) => versions.map(toTranscription).sort((a, b) => b.versionNumber - a.versionNumber)));
+      .pipe(
+        map((versions) =>
+          versions.map(toTranscription).sort((a, b) => b.versionNumber - a.versionNumber),
+        ),
+      );
   }
 
   /** The newest version of the poem's transcription, or null when it has none yet. */
@@ -46,7 +65,10 @@ export class TranscriptionClient {
 
   save(id: string, save: TranscriptionSave): Observable<Transcription> {
     return this.http
-      .patch<TranscriptionDto>(`${this.baseUrl}/transcriptions/${id}`, toTranscriptionPatchDto(save))
+      .patch<TranscriptionDto>(
+        `${this.baseUrl}/transcriptions/${id}`,
+        toTranscriptionPatchDto(save),
+      )
       .pipe(map(toTranscription));
   }
 }
@@ -60,9 +82,7 @@ export class ManuscriptPagesClient {
     return this.http
       .get<ManuscriptPageDto[]>(`${this.baseUrl}/poems/${poemId}/pages`)
       .pipe(
-        map((pages) =>
-          pages.map(toManuscriptPage).sort((a, b) => a.pageNumber - b.pageNumber),
-        ),
+        map((pages) => pages.map(toManuscriptPage).sort((a, b) => a.pageNumber - b.pageNumber)),
       );
   }
 }
@@ -73,9 +93,7 @@ export class ReviewPoemClient {
   private readonly baseUrl = inject(API_CONFIG).baseUrl;
 
   get(poemId: string): Observable<ReviewPoem> {
-    return this.http
-      .get<ReviewPoemDto>(`${this.baseUrl}/poems/${poemId}`)
-      .pipe(map(toReviewPoem));
+    return this.http.get<ReviewPoemDto>(`${this.baseUrl}/poems/${poemId}`).pipe(map(toReviewPoem));
   }
 
   /** Changes the poem's title and/or status; answers with the poem as it is now. */

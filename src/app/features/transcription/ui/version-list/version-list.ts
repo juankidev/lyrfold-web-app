@@ -20,7 +20,9 @@ export class VersionList {
   readonly versions = input.required<readonly Transcription[]>();
   readonly currentId = input<string | null>(null);
 
-  private readonly lang = toSignal(this.transloco.langChanges$, { initialValue: this.transloco.getActiveLang() });
+  private readonly lang = toSignal(this.transloco.langChanges$, {
+    initialValue: this.transloco.getActiveLang(),
+  });
 
   protected dayAndTime(iso: string): string {
     return formatDayAndTime(new Date(iso), this.lang());

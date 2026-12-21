@@ -17,7 +17,9 @@ export class ManuscriptPageClient {
   list(poemId: string): Observable<ManuscriptPage[]> {
     return this.http
       .get<ManuscriptPageDto[]>(`${this.baseUrl}/poems/${poemId}/pages`)
-      .pipe(map((pages) => pages.map(toManuscriptPage).sort((a, b) => a.pageNumber - b.pageNumber)));
+      .pipe(
+        map((pages) => pages.map(toManuscriptPage).sort((a, b) => a.pageNumber - b.pageNumber)),
+      );
   }
 
   /**

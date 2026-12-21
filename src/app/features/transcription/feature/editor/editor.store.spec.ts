@@ -3,8 +3,17 @@ import { TestBed } from '@angular/core/testing';
 import { NEVER, Observable, of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ManuscriptPagesClient, ReviewPoemClient, TranscriptionClient } from '../../data/review/review.clients';
-import { ManuscriptPage, ReviewPoem, Transcription, TranscriptionSave } from '../../data/transcription.model';
+import {
+  ManuscriptPagesClient,
+  ReviewPoemClient,
+  TranscriptionClient,
+} from '../../data/review/review.clients';
+import {
+  ManuscriptPage,
+  ReviewPoem,
+  Transcription,
+  TranscriptionSave,
+} from '../../data/transcription.model';
 import { AUTOSAVE_MS, EditorStore } from './editor.store';
 
 function version(n: number, patch: Partial<Transcription> = {}): Transcription {
@@ -23,7 +32,9 @@ function version(n: number, patch: Partial<Transcription> = {}): Transcription {
 }
 
 const POEM: ReviewPoem = { id: 'p1', title: 'Te busqué', status: 'in_review' };
-const PAGES: ManuscriptPage[] = [{ id: 'a', pageNumber: 1, imageUrl: null, rotation: 0, crop: null }];
+const PAGES: ManuscriptPage[] = [
+  { id: 'a', pageNumber: 1, imageUrl: null, rotation: 0, crop: null },
+];
 
 interface Fakes {
   poem?: () => Observable<ReviewPoem>;
@@ -36,9 +47,17 @@ interface Fakes {
 }
 
 function setup(fakes: Fakes = {}) {
-  const save = vi.fn(fakes.save ?? ((id: string, patch: TranscriptionSave) => of(version(3, { id, content: patch.content ?? '', formatSpans: patch.formatSpans ?? [] }))));
-  const update = vi.fn(fakes.update ?? ((id: string, patch: object) => of({ ...POEM, id, ...patch } as ReviewPoem)));
-  const finalize = vi.fn(fakes.finalize ?? ((id: string) => of(version(3, { id, status: 'final' }))));
+  const save = vi.fn(
+    fakes.save ??
+      ((id: string, patch: TranscriptionSave) =>
+        of(version(3, { id, content: patch.content ?? '', formatSpans: patch.formatSpans ?? [] }))),
+  );
+  const update = vi.fn(
+    fakes.update ?? ((id: string, patch: object) => of({ ...POEM, id, ...patch } as ReviewPoem)),
+  );
+  const finalize = vi.fn(
+    fakes.finalize ?? ((id: string) => of(version(3, { id, status: 'final' }))),
+  );
   const startManual = vi.fn(fakes.startManual ?? (() => of(version(1, { content: '' }))));
   TestBed.configureTestingModule({
     providers: [
@@ -79,7 +98,10 @@ describe('EditorStore', () => {
 
   it('starts a poem without any version by asking for the first one, then edits it', () => {
     const first = version(1, { source: 'manual', content: '' });
-    const { store, startManual, save } = setup({ versions: () => of([]), startManual: () => of(first) });
+    const { store, startManual, save } = setup({
+      versions: () => of([]),
+      startManual: () => of(first),
+    });
 
     expect(startManual).toHaveBeenCalledWith('p1');
     expect(store.status()).toBe('ready');
@@ -125,9 +147,17 @@ describe('EditorStore', () => {
   });
 
   it('reports a poem that does not exist, and a failed load', () => {
-    expect(setup({ poem: () => throwError(() => new HttpErrorResponse({ status: 404 })) }).store.status()).toBe('notFound');
+    expect(
+      setup({
+        poem: () => throwError(() => new HttpErrorResponse({ status: 404 })),
+      }).store.status(),
+    ).toBe('notFound');
     TestBed.resetTestingModule();
-    expect(setup({ poem: () => throwError(() => new HttpErrorResponse({ status: 500 })) }).store.status()).toBe('failed');
+    expect(
+      setup({
+        poem: () => throwError(() => new HttpErrorResponse({ status: 500 })),
+      }).store.status(),
+    ).toBe('failed');
   });
 
   it('waits until the user stops typing, then saves once with the newest text', () => {
@@ -150,7 +180,8 @@ describe('EditorStore', () => {
 
   it('loads the formatting of the version and is not dirty because of it', () => {
     const { store } = setup({
-      versions: () => of([version(3, { content: 'abcd', formatSpans: [{ start: 1, end: 3, type: 'italic' }] })]),
+      versions: () =>
+        of([version(3, { content: 'abcd', formatSpans: [{ start: 1, end: 3, type: 'italic' }] })]),
     });
 
     expect(store.spans()).toEqual([{ start: 1, end: 3, type: 'italic' }]);
@@ -182,7 +213,10 @@ describe('EditorStore', () => {
     store.edit('hola', [{ start: 0, end: 4, type: 'italic' }]);
     vi.advanceTimersByTime(AUTOSAVE_MS);
 
-    expect(save).toHaveBeenCalledWith('t3', { content: 'hola', formatSpans: [{ start: 0, end: 4, type: 'italic' }] });
+    expect(save).toHaveBeenCalledWith('t3', {
+      content: 'hola',
+      formatSpans: [{ start: 0, end: 4, type: 'italic' }],
+    });
     expect(store.spans()).toEqual([{ start: 0, end: 4, type: 'italic' }]);
   });
 
@@ -193,7 +227,10 @@ describe('EditorStore', () => {
     expect(store.dirty()).toBe(true);
     vi.advanceTimersByTime(AUTOSAVE_MS);
 
-    expect(save).toHaveBeenCalledWith('t3', { content: 'text 3', formatSpans: [{ start: 0, end: 4, type: 'bold' }] });
+    expect(save).toHaveBeenCalledWith('t3', {
+      content: 'text 3',
+      formatSpans: [{ start: 0, end: 4, type: 'bold' }],
+    });
     expect(store.dirty()).toBe(false);
   });
 
@@ -258,7 +295,10 @@ describe('EditorStore', () => {
   it('keeps the text and reports the failure, then retries with the next edit', () => {
     let fail = true;
     const { store, save } = setup({
-      save: (id, patch) => (fail ? throwError(() => new HttpErrorResponse({ status: 500 })) : of(version(3, { id, content: patch.content ?? '' }))),
+      save: (id, patch) =>
+        fail
+          ? throwError(() => new HttpErrorResponse({ status: 500 }))
+          : of(version(3, { id, content: patch.content ?? '' })),
     });
 
     store.edit('draft');
@@ -308,7 +348,9 @@ describe('EditorStore', () => {
   });
 
   it('does not mark as final when the pending text could not be saved', () => {
-    const { store, finalize } = setup({ save: () => throwError(() => new HttpErrorResponse({ status: 500 })) });
+    const { store, finalize } = setup({
+      save: () => throwError(() => new HttpErrorResponse({ status: 500 })),
+    });
 
     store.edit('unsaved');
     store.finalize();
@@ -322,7 +364,10 @@ describe('EditorStore', () => {
   it('reports a failed finalize and can try again', () => {
     let fail = true;
     const { store, finalize } = setup({
-      finalize: (id) => (fail ? throwError(() => new HttpErrorResponse({ status: 500 })) : of(version(3, { id, status: 'final' }))),
+      finalize: (id) =>
+        fail
+          ? throwError(() => new HttpErrorResponse({ status: 500 }))
+          : of(version(3, { id, status: 'final' })),
     });
 
     store.finalize();
@@ -367,7 +412,9 @@ describe('EditorStore', () => {
   });
 
   it('keeps the saved title and says so when the change fails', () => {
-    const { store } = setup({ update: () => throwError(() => new HttpErrorResponse({ status: 500 })) });
+    const { store } = setup({
+      update: () => throwError(() => new HttpErrorResponse({ status: 500 })),
+    });
 
     store.renameTitle('Nope');
 
@@ -389,7 +436,10 @@ describe('EditorStore', () => {
     store.edit('text 3', [{ start: 0, end: 4, type: 'underline' }]);
     TestBed.resetTestingModule();
 
-    expect(save).toHaveBeenCalledWith('t3', { content: 'text 3', formatSpans: [{ start: 0, end: 4, type: 'underline' }] });
+    expect(save).toHaveBeenCalledWith('t3', {
+      content: 'text 3',
+      formatSpans: [{ start: 0, end: 4, type: 'underline' }],
+    });
   });
 
   it('does not lose the last words when the user leaves before the autosave', () => {

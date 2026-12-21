@@ -20,7 +20,11 @@ describe('ProcessingSteps', () => {
   it('lists the steps in order', () => {
     const labels = Array.from(render(steps).querySelectorAll('.label')).map((el) => el.textContent);
 
-    expect(labels).toEqual(['Photo saved safely', 'Reading your handwriting', 'Preparing your review']);
+    expect(labels).toEqual([
+      'Photo saved safely',
+      'Reading your handwriting',
+      'Preparing your review',
+    ]);
   });
 
   it('marks only the active step as the current one, for assistive technology', () => {

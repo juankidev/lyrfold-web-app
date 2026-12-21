@@ -6,7 +6,14 @@ import { MockDb } from '../../../../core/mock/mock-db';
 
 import { ManuscriptPagesClient, ReviewPoemClient, TranscriptionClient } from './review.clients';
 import { sameSpans } from '../../../../shared/utils/rich-text';
-import { ManuscriptPage, PoemStatus, ReviewPoem, Transcription, TranscriptionSave, UncertainSpan } from '../transcription.model';
+import {
+  ManuscriptPage,
+  PoemStatus,
+  ReviewPoem,
+  Transcription,
+  TranscriptionSave,
+  UncertainSpan,
+} from '../transcription.model';
 import { PoemPatchDto } from '../transcription.dto';
 
 /**
@@ -113,7 +120,12 @@ export class InMemoryTranscriptionClient extends TranscriptionClient {
       };
       list.unshift(saved);
     } else {
-      saved = { ...current, content: patch.content ?? current.content, status: patch.status ?? current.status, formatSpans };
+      saved = {
+        ...current,
+        content: patch.content ?? current.content,
+        status: patch.status ?? current.status,
+        formatSpans,
+      };
       list[list.indexOf(current)] = saved;
     }
     return of(saved).pipe(delay(300));
@@ -150,15 +162,13 @@ export class InMemoryManuscriptPagesClient extends ManuscriptPagesClient {
   private readonly db = inject(MockDb);
 
   override list(poemId: string): Observable<ManuscriptPage[]> {
-    const pages = this.db
-      .list(poemId)
-      .map((page) => ({
-        id: page.id,
-        pageNumber: page.pageNumber,
-        imageUrl: page.imageUrl,
-        rotation: page.rotation,
-        crop: page.crop,
-      }));
+    const pages = this.db.list(poemId).map((page) => ({
+      id: page.id,
+      pageNumber: page.pageNumber,
+      imageUrl: page.imageUrl,
+      rotation: page.rotation,
+      crop: page.crop,
+    }));
     return of(pages).pipe(delay(150));
   }
 }
@@ -168,7 +178,9 @@ export class InMemoryReviewPoemClient extends ReviewPoemClient {
 
   override get(poemId: string): Observable<ReviewPoem> {
     const createdTitle = this.db.createdPoemTitle(poemId);
-    const base = POEMS[poemId] ?? (createdTitle === null ? undefined : { title: createdTitle, status: 'draft' as const });
+    const base =
+      POEMS[poemId] ??
+      (createdTitle === null ? undefined : { title: createdTitle, status: 'draft' as const });
     if (!base) {
       return throwError(() => new HttpErrorResponse({ status: 404 }));
     }

@@ -16,7 +16,10 @@ describe('TranscriptionJobClient', () => {
         TranscriptionJobClient,
       ],
     });
-    return { client: TestBed.inject(TranscriptionJobClient), http: TestBed.inject(HttpTestingController) };
+    return {
+      client: TestBed.inject(TranscriptionJobClient),
+      http: TestBed.inject(HttpTestingController),
+    };
   }
 
   it('starts a job for a page and maps it', () => {

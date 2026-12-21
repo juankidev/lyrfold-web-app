@@ -30,7 +30,11 @@ function render({ rotation = 0, crop = null, src = '/page.jpg', size = [600, 800
   return {
     img,
     ratio: Number(view.style.getPropertyValue('--ar')),
-    box: img ? [img.style.width, img.style.height, img.style.left, img.style.top].map((v) => Math.round(parseFloat(v))) : [],
+    box: img
+      ? [img.style.width, img.style.height, img.style.left, img.style.top].map((v) =>
+          Math.round(parseFloat(v)),
+        )
+      : [],
     transform: img?.style.transform,
   };
 }
@@ -75,6 +79,8 @@ describe('PageImage', () => {
     sheet.detectChanges();
 
     expect(img).toBeNull();
-    expect(sheet.nativeElement.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe('Page 1');
+    expect(sheet.nativeElement.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe(
+      'Page 1',
+    );
   });
 });

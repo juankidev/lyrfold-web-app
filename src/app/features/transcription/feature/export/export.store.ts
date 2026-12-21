@@ -12,7 +12,8 @@ import { ExportRequest, PoemExport, ReviewPoem } from '../../data/transcription.
 const EXPORT_REASONS = ['NOTHING_TO_EXPORT', 'QUEUE_UNAVAILABLE', 'EXPORT_FAILED'] as const;
 export type ExportFailureReason = (typeof EXPORT_REASONS)[number] | 'generic';
 
-export type ExportPhase = 'loading' | 'ready' | 'exporting' | 'exportFailed' | 'notFound' | 'failed';
+export type ExportPhase =
+  'loading' | 'ready' | 'exporting' | 'exportFailed' | 'notFound' | 'failed';
 
 /** How often the screen asks whether the document is ready. */
 export const POLL_MS = 1000;
@@ -53,7 +54,9 @@ export class ExportStore {
           this.phase.set('ready');
         },
         error: (error: unknown) =>
-          this.phase.set(error instanceof HttpErrorResponse && error.status === 404 ? 'notFound' : 'failed'),
+          this.phase.set(
+            error instanceof HttpErrorResponse && error.status === 404 ? 'notFound' : 'failed',
+          ),
       });
   }
 

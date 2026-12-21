@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 
@@ -14,7 +22,16 @@ type MobileView = 'manuscript' | 'transcription';
 
 @Component({
   selector: 'lyr-review-page',
-  imports: [RouterLink, TranslocoDirective, Button, FilterChips, ManuscriptViewer, PoemBar, TranscribedText, SuggestionPanel],
+  imports: [
+    RouterLink,
+    TranslocoDirective,
+    Button,
+    FilterChips,
+    ManuscriptViewer,
+    PoemBar,
+    TranscribedText,
+    SuggestionPanel,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './review.page.html',
   styleUrl: './review.page.scss',
@@ -40,7 +57,9 @@ export class ReviewPage {
     // "back" does not return to a redirect.
     effect(() => {
       if (this.store.status() === 'typed') {
-        untracked(() => void this.router.navigate(['/poems', this.id(), 'editor'], { replaceUrl: true }));
+        untracked(
+          () => void this.router.navigate(['/poems', this.id(), 'editor'], { replaceUrl: true }),
+        );
       }
     });
   }

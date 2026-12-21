@@ -24,5 +24,11 @@ export function formatTime(date: Date, lang: string): string {
 
 /** Day and time such as "Dec 3, 09:15" or "3 dic, 09:15". */
 export function formatDayAndTime(date: Date, lang: string): string {
-  return format(date, lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  return format(date, lang, {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  });
 }

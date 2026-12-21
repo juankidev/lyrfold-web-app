@@ -23,13 +23,33 @@ describe('ExportClient', () => {
     const { http, client } = setup();
     let result: unknown;
 
-    client.create('p1', { format: 'pdf', includeOriginalPages: false, language: 'es' }).subscribe((e) => (result = e));
+    client
+      .create('p1', { format: 'pdf', includeOriginalPages: false, language: 'es' })
+      .subscribe((e) => (result = e));
     const req = http.expectOne('/api/v1/poems/p1/exports');
-    req.flush({ id: 'e1', poem_id: 'p1', format: 'pdf', status: 'pending', download_url: null, filename: null, error: null });
+    req.flush({
+      id: 'e1',
+      poem_id: 'p1',
+      format: 'pdf',
+      status: 'pending',
+      download_url: null,
+      filename: null,
+      error: null,
+    });
 
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ format: 'pdf', include_original_pages: false, language: 'es' });
-    expect(result).toEqual({ id: 'e1', status: 'pending', downloadUrl: null, filename: null, error: null });
+    expect(req.request.body).toEqual({
+      format: 'pdf',
+      include_original_pages: false,
+      language: 'es',
+    });
+    expect(result).toEqual({
+      id: 'e1',
+      status: 'pending',
+      downloadUrl: null,
+      filename: null,
+      error: null,
+    });
   });
 
   it('reads the state of an export, with its download address when ready', () => {
@@ -38,9 +58,21 @@ describe('ExportClient', () => {
 
     client.get('e1').subscribe((e) => (result = e));
     http.expectOne('/api/v1/exports/e1').flush({
-      id: 'e1', poem_id: 'p1', format: 'docx', status: 'ready', download_url: '/files/e1.docx', filename: 'Marea.docx', error: null,
+      id: 'e1',
+      poem_id: 'p1',
+      format: 'docx',
+      status: 'ready',
+      download_url: '/files/e1.docx',
+      filename: 'Marea.docx',
+      error: null,
     });
 
-    expect(result).toEqual({ id: 'e1', status: 'ready', downloadUrl: '/files/e1.docx', filename: 'Marea.docx', error: null });
+    expect(result).toEqual({
+      id: 'e1',
+      status: 'ready',
+      downloadUrl: '/files/e1.docx',
+      filename: 'Marea.docx',
+      error: null,
+    });
   });
 });

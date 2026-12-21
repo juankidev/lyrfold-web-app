@@ -72,7 +72,9 @@ describe('TranscriptionClient', () => {
     TestBed.inject(TranscriptionClient)
       .list('p1')
       .subscribe((versions) => (ids = versions.map((v) => v.id)));
-    http.expectOne('/api/v1/poems/p1/transcriptions').flush([version(1, 'a'), version(3, 'c'), version(2, 'b')]);
+    http
+      .expectOne('/api/v1/poems/p1/transcriptions')
+      .flush([version(1, 'a'), version(3, 'c'), version(2, 'b')]);
 
     expect(ids).toEqual(['t3', 't2', 't1']);
   });
@@ -114,8 +116,17 @@ describe('TranscriptionClient', () => {
 
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toBeNull();
-    req.flush({ ...version(1, ''), source: 'manual', uncertain_spans: [] }, { status: 201, statusText: 'Created' });
-    expect(result).toMatchObject({ id: 't1', versionNumber: 1, source: 'manual', status: 'draft', content: '' });
+    req.flush(
+      { ...version(1, ''), source: 'manual', uncertain_spans: [] },
+      { status: 201, statusText: 'Created' },
+    );
+    expect(result).toMatchObject({
+      id: 't1',
+      versionNumber: 1,
+      source: 'manual',
+      status: 'draft',
+      content: '',
+    });
   });
 
   it('accepts the 200 the API gives when the poem already has a version', () => {
@@ -125,7 +136,9 @@ describe('TranscriptionClient', () => {
     TestBed.inject(TranscriptionClient)
       .startManual('p1')
       .subscribe((t) => (id = t.id));
-    http.expectOne('/api/v1/poems/p1/transcriptions').flush(version(4, 'kept'), { status: 200, statusText: 'OK' });
+    http
+      .expectOne('/api/v1/poems/p1/transcriptions')
+      .flush(version(4, 'kept'), { status: 200, statusText: 'OK' });
 
     expect(id).toBe('t4');
   });
@@ -149,7 +162,10 @@ describe('TranscriptionClient', () => {
       .subscribe();
     const req = http.expectOne('/api/v1/transcriptions/t3');
 
-    expect(req.request.body).toEqual({ content: 'edited', format_spans: [{ start: 0, end: 4, type: 'italic' }] });
+    expect(req.request.body).toEqual({
+      content: 'edited',
+      format_spans: [{ start: 0, end: 4, type: 'italic' }],
+    });
     req.flush(version(3, 'edited'));
   });
 
@@ -161,7 +177,10 @@ describe('TranscriptionClient', () => {
       .subscribe();
     const req = http.expectOne('/api/v1/transcriptions/t3');
 
-    expect(req.request.body).toEqual({ content: '😀 hola', format_spans: [{ start: 2, end: 6, type: 'bold' }] });
+    expect(req.request.body).toEqual({
+      content: '😀 hola',
+      format_spans: [{ start: 2, end: 6, type: 'bold' }],
+    });
     req.flush(version(3, '😀 hola'));
   });
 
@@ -200,10 +219,12 @@ describe('TranscriptionClient', () => {
     TestBed.inject(TranscriptionClient)
       .list('p1')
       .subscribe((versions) => results.push(...versions.map((v) => v.formatSpans)));
-    http.expectOne('/api/v1/poems/p1/transcriptions').flush([
-      { ...version(2, 'abc'), format_spans: [{ start: 1, end: 3, type: 'bold' }] },
-      version(1, 'abc'),
-    ]);
+    http
+      .expectOne('/api/v1/poems/p1/transcriptions')
+      .flush([
+        { ...version(2, 'abc'), format_spans: [{ start: 1, end: 3, type: 'bold' }] },
+        version(1, 'abc'),
+      ]);
 
     expect(results).toEqual([[{ start: 1, end: 3, type: 'bold' }], []]);
   });

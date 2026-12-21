@@ -91,7 +91,9 @@ describe('ManuscriptViewer', () => {
     enlarge().click();
     await fixture.whenStable();
 
-    Array.from(dialog()!.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Close')!.click();
+    Array.from(dialog()!.querySelectorAll('button'))
+      .find((b) => b.textContent?.trim() === 'Close')!
+      .click();
     await fixture.whenStable();
 
     expect(dialog()).toBeNull();

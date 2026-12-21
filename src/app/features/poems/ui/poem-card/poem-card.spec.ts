@@ -17,7 +17,12 @@ const EN = {
       deleteYes: 'Delete for good',
       deleteNo: 'Cancel',
     },
-    status: { draft: 'Draft', in_review: 'In review', completed: 'Completed', archived: 'Archived' },
+    status: {
+      draft: 'Draft',
+      in_review: 'In review',
+      completed: 'Completed',
+      archived: 'Archived',
+    },
   },
 };
 
@@ -26,7 +31,14 @@ describe('PoemCard actions', () => {
   const log: string[] = [];
 
   function show(status: PoemStatus, busy = false): void {
-    const poem: PoemSummary = { id: 'p1', title: 'Marea', status, pageCount: 1, thumbnailUrl: null, updatedAt: new Date('2026-11-01') };
+    const poem: PoemSummary = {
+      id: 'p1',
+      title: 'Marea',
+      status,
+      pageCount: 1,
+      thumbnailUrl: null,
+      updatedAt: new Date('2026-11-01'),
+    };
     fixture.componentRef.setInput('poem', poem);
     fixture.componentRef.setInput('busy', busy);
     fixture.detectChanges();
@@ -50,7 +62,9 @@ describe('PoemCard actions', () => {
   });
 
   const buttons = (): string[] =>
-    Array.from<HTMLButtonElement>(fixture.nativeElement.querySelectorAll('.actions button')).map((b) => b.textContent!.trim());
+    Array.from<HTMLButtonElement>(fixture.nativeElement.querySelectorAll('.actions button')).map(
+      (b) => b.textContent!.trim(),
+    );
   const click = (label: string): void => {
     Array.from<HTMLButtonElement>(fixture.nativeElement.querySelectorAll('.actions button'))
       .find((b) => b.textContent?.trim() === label)!
@@ -105,7 +119,9 @@ describe('PoemCard actions', () => {
   it('disables the actions while one is running on this poem', () => {
     show('archived', true);
 
-    const disabled = Array.from<HTMLButtonElement>(fixture.nativeElement.querySelectorAll('.actions button')).map((b) => b.disabled);
+    const disabled = Array.from<HTMLButtonElement>(
+      fixture.nativeElement.querySelectorAll('.actions button'),
+    ).map((b) => b.disabled);
 
     expect(disabled).toEqual([true, true]);
   });

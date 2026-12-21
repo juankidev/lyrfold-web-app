@@ -30,7 +30,11 @@ class FakePages extends ManuscriptPageClient {
   added: string[] = [];
   replaces: (string | undefined)[] = [];
   addResult: (file: File) => Observable<ManuscriptPage> = (file) =>
-    of(file.name === 'again.jpg' ? { ...page('b', 1), imageUrl: '/again.jpg' } : page(`new-${file.name}`, 2));
+    of(
+      file.name === 'again.jpg'
+        ? { ...page('b', 1), imageUrl: '/again.jpg' }
+        : page(`new-${file.name}`, 2),
+    );
   rotateResult: Observable<ManuscriptPage> = of(page('a', 1, 90));
   rotated: PageRotation[] = [];
   cropped: (PageCrop | null)[] = [];
@@ -182,7 +186,9 @@ describe('ManuscriptCaptureStore', () => {
       const { store, pages } = setup();
       store.load('p1');
       pages.addResult = (file) =>
-        file.name === 'bad.jpg' ? throwError(() => new Error('boom')) : of(page(`new-${file.name}`, 2));
+        file.name === 'bad.jpg'
+          ? throwError(() => new Error('boom'))
+          : of(page(`new-${file.name}`, 2));
 
       store.addFiles([photo('good.jpg'), photo('bad.jpg'), photo('never.jpg')]);
 
@@ -271,7 +277,11 @@ describe('ManuscriptCaptureStore', () => {
 
       store.move(1);
 
-      expect(store.pages().map((p) => [p.id, p.pageNumber])).toEqual([['b', 1], ['a', 2], ['c', 3]]);
+      expect(store.pages().map((p) => [p.id, p.pageNumber])).toEqual([
+        ['b', 1],
+        ['a', 2],
+        ['c', 3],
+      ]);
       expect(pages.moved).toEqual([['a', 2]]);
       expect(store.activeId()).toBe('a');
     });
@@ -307,7 +317,10 @@ describe('ManuscriptCaptureStore', () => {
       store.remove();
 
       expect(pages.removed).toEqual(['b']);
-      expect(store.pages().map((p) => [p.id, p.pageNumber])).toEqual([['a', 1], ['c', 2]]);
+      expect(store.pages().map((p) => [p.id, p.pageNumber])).toEqual([
+        ['a', 1],
+        ['c', 2],
+      ]);
       expect(store.activeId()).toBe('c');
     });
 

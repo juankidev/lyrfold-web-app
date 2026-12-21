@@ -16,7 +16,10 @@ const text = (value: string, ...marks: string[]) => ({
   text: value,
   ...(marks.length > 0 ? { marks: marks.map((type) => ({ type })) } : {}),
 });
-const paragraph = (...nodes: object[]) => ({ type: 'paragraph', ...(nodes.length > 0 ? { content: nodes } : {}) });
+const paragraph = (...nodes: object[]) => ({
+  type: 'paragraph',
+  ...(nodes.length > 0 ? { content: nodes } : {}),
+});
 
 function roundTrip(content: string, spans: FormatSpan[]) {
   return docToText(textToDoc(content, spans));
@@ -57,7 +60,10 @@ describe('textToDoc', () => {
   it('splits a span that crosses a line break across both paragraphs', () => {
     const doc = textToDoc('ab\ncd', [{ start: 1, end: 4, type: 'bold' }]);
 
-    expect(doc.content).toEqual([paragraph(text('a'), text('b', 'bold')), paragraph(text('c', 'bold'), text('d'))]);
+    expect(doc.content).toEqual([
+      paragraph(text('a'), text('b', 'bold')),
+      paragraph(text('c', 'bold'), text('d')),
+    ]);
   });
 
   it('keeps leading, repeated and trailing spaces', () => {
@@ -75,7 +81,11 @@ describe('textToDoc', () => {
       { start: 2, end: 99, type: 'underline' },
     ]);
 
-    expect(doc.content[0].content).toEqual([text('a', 'italic'), text('b'), text('c', 'underline')]);
+    expect(doc.content[0].content).toEqual([
+      text('a', 'italic'),
+      text('b'),
+      text('c', 'underline'),
+    ]);
   });
 });
 
@@ -83,7 +93,11 @@ describe('docToText', () => {
   it('joins the paragraphs with a line break and reads the marks back as spans', () => {
     const result = docToText({
       type: 'doc',
-      content: [paragraph(text('one ', 'bold'), text('two')), paragraph(), paragraph(text('three', 'italic'))],
+      content: [
+        paragraph(text('one ', 'bold'), text('two')),
+        paragraph(),
+        paragraph(text('three', 'italic')),
+      ],
     });
 
     expect(result.content).toBe('one two\n\nthree');
@@ -96,7 +110,9 @@ describe('docToText', () => {
   it('merges adjacent runs of the same type, even when the editor split the text node', () => {
     const result = docToText({
       type: 'doc',
-      content: [paragraph(text('ab', 'italic'), text('cd', 'italic', 'bold'), text('ef', 'italic'))],
+      content: [
+        paragraph(text('ab', 'italic'), text('cd', 'italic', 'bold'), text('ef', 'italic')),
+      ],
     });
 
     expect(result.spans).toEqual([
@@ -150,7 +166,10 @@ describe('docToText', () => {
   });
 
   it('ignores marks it does not know', () => {
-    const result = docToText({ type: 'doc', content: [paragraph({ type: 'text', text: 'ab', marks: [{ type: 'link' }] })] });
+    const result = docToText({
+      type: 'doc',
+      content: [paragraph({ type: 'text', text: 'ab', marks: [{ type: 'link' }] })],
+    });
 
     expect(result.spans).toEqual([]);
   });
@@ -171,7 +190,11 @@ describe('round trip', () => {
     ],
     ['a span across a line break', 'ab\ncd', [{ start: 1, end: 4, type: 'bold' }]],
     ['a span across a stanza break', 'ab\n\ncd', [{ start: 0, end: 6, type: 'italic' }]],
-    ['indentation and repeated spaces', '    one  two \n\t  three  ', [{ start: 4, end: 7, type: 'bold' }]],
+    [
+      'indentation and repeated spaces',
+      '    one  two \n\t  three  ',
+      [{ start: 4, end: 7, type: 'bold' }],
+    ],
     ['leading and trailing blank lines', '\n\nabc\n\n', [{ start: 2, end: 5, type: 'underline' }]],
     ['a marked space between words', 'a b c', [{ start: 1, end: 4, type: 'italic' }]],
   ];
@@ -229,16 +252,24 @@ describe('normalizeSpans and sameSpans', () => {
 describe('code point offsets (the API counts Unicode code points)', () => {
   it('counts an emoji as one code point on the way out', () => {
     // '😀 hola': the emoji is 2 UTF-16 units, so 'hola' is 3..7 in UTF-16 and 2..6 in code points.
-    expect(toCodePointSpans('😀 hola', [{ start: 3, end: 7, type: 'bold' }])).toEqual([{ start: 2, end: 6, type: 'bold' }]);
+    expect(toCodePointSpans('😀 hola', [{ start: 3, end: 7, type: 'bold' }])).toEqual([
+      { start: 2, end: 6, type: 'bold' },
+    ]);
   });
 
   it('counts an emoji as two UTF-16 units on the way in', () => {
-    expect(fromCodePointSpans('😀 hola', [{ start: 2, end: 6, type: 'bold' }]).spans).toEqual([{ start: 3, end: 7, type: 'bold' }]);
+    expect(fromCodePointSpans('😀 hola', [{ start: 2, end: 6, type: 'bold' }]).spans).toEqual([
+      { start: 3, end: 7, type: 'bold' },
+    ]);
   });
 
   it('covers a span that includes the emoji itself', () => {
-    expect(toCodePointSpans('a😀b', [{ start: 1, end: 3, type: 'italic' }])).toEqual([{ start: 1, end: 2, type: 'italic' }]);
-    expect(fromCodePointSpans('a😀b', [{ start: 1, end: 2, type: 'italic' }]).spans).toEqual([{ start: 1, end: 3, type: 'italic' }]);
+    expect(toCodePointSpans('a😀b', [{ start: 1, end: 3, type: 'italic' }])).toEqual([
+      { start: 1, end: 2, type: 'italic' },
+    ]);
+    expect(fromCodePointSpans('a😀b', [{ start: 1, end: 2, type: 'italic' }]).spans).toEqual([
+      { start: 1, end: 3, type: 'italic' },
+    ]);
   });
 
   it('does not change anything for text without astral characters', () => {
@@ -249,9 +280,12 @@ describe('code point offsets (the API counts Unicode code points)', () => {
   });
 
   it('clamps offsets past the end of the text and drops the spans left empty', () => {
-    expect(fromCodePointSpans('ab', [{ start: 1, end: 9, type: 'bold' }, { start: 5, end: 8, type: 'bold' }]).spans).toEqual([
-      { start: 1, end: 2, type: 'bold' },
-    ]);
+    expect(
+      fromCodePointSpans('ab', [
+        { start: 1, end: 9, type: 'bold' },
+        { start: 5, end: 8, type: 'bold' },
+      ]).spans,
+    ).toEqual([{ start: 1, end: 2, type: 'bold' }]);
   });
 
   it('turns line breaks into a single \\n and moves the spans with them', () => {

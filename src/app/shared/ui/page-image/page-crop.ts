@@ -15,7 +15,7 @@ export const FULL_CROP: PageCrop = { x: 0, y: 0, width: 1, height: 1 };
 export const MIN_CROP_SIDE = 0.1;
 
 function turns(rotation: number): 0 | 1 | 2 | 3 {
-  return ((((Math.round(rotation / 90) % 4) + 4) % 4) as 0 | 1 | 2 | 3);
+  return (((Math.round(rotation / 90) % 4) + 4) % 4) as 0 | 1 | 2 | 3;
 }
 
 /** The same crop, seen on the photo after it was turned clockwise by `rotation` degrees. */
@@ -62,5 +62,7 @@ export function clampCrop(crop: PageCrop): PageCrop {
 
 /** True when the crop shows the whole photo, so there is nothing to keep. */
 export function isFullCrop(crop: PageCrop | null): boolean {
-  return !crop || (crop.x <= 0.001 && crop.y <= 0.001 && crop.width >= 0.999 && crop.height >= 0.999);
+  return (
+    !crop || (crop.x <= 0.001 && crop.y <= 0.001 && crop.width >= 0.999 && crop.height >= 0.999)
+  );
 }

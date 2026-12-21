@@ -1,4 +1,10 @@
-import { ExportFormat, ExportStatus, PoemStatus, TranscriptionSource, TranscriptionStatus } from './transcription.model';
+import {
+  ExportFormat,
+  ExportStatus,
+  PoemStatus,
+  TranscriptionSource,
+  TranscriptionStatus,
+} from './transcription.model';
 
 /**
  * Item of `GET /api/v1/poems/{id}/transcriptions`, and the body returned by
@@ -48,7 +54,12 @@ export interface ManuscriptPageDto {
   readonly created_at: string;
   /** Capture metadata (see the poems feature's DTO for the assumptions). */
   readonly rotation?: number;
-  readonly crop?: { readonly x: number; readonly y: number; readonly width: number; readonly height: number } | null;
+  readonly crop?: {
+    readonly x: number;
+    readonly y: number;
+    readonly width: number;
+    readonly height: number;
+  } | null;
 }
 
 /**

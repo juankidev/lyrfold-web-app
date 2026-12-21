@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { UncertainSpan } from '../transcription.model';
 import { applyReading, buildStanzas, keepAsWritten } from './transcription-text';
 
-const CONTENT = 'Te busqué entre los silencios,\ny el silencio me nombró.\n\nSi vuelves, que sea de noche';
+const CONTENT =
+  'Te busqué entre los silencios,\ny el silencio me nombró.\n\nSi vuelves, que sea de noche';
 
 function spanOf(word: string, alternatives: string[]): UncertainSpan {
   const start = CONTENT.indexOf(word);
@@ -43,7 +44,12 @@ describe('buildStanzas', () => {
 
     const stanzas = buildStanzas(CONTENT, [crossing]);
 
-    expect(stanzas.flat().flat().every((t) => t.spanIndex === null)).toBe(true);
+    expect(
+      stanzas
+        .flat()
+        .flat()
+        .every((t) => t.spanIndex === null),
+    ).toBe(true);
     expect(stanzas[0][0].map((t) => t.text).join('')).toBe('Te busqué entre los silencios,');
   });
 

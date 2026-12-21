@@ -8,7 +8,8 @@ import { TranscriptionJobClient } from '../../data/transcription-job/transcripti
 import { ManuscriptPagesClient } from '../../data/review/review.clients';
 import { JobStatus, TranscriptionJob } from '../../data/transcription.model';
 
-export type ProcessingPhase = 'starting' | 'reading' | 'preparing' | 'failed' | 'noPages' | 'notFound';
+export type ProcessingPhase =
+  'starting' | 'reading' | 'preparing' | 'failed' | 'noPages' | 'notFound';
 
 /** Failures the screen has its own message for. Anything else is shown as `generic`. */
 const FAILURE_REASONS = [
@@ -53,12 +54,17 @@ export class ProcessingStore {
   private readonly startError = signal<string | null>(null);
 
   /** True while a page is read again because the provider was busy: it can take minutes. */
-  readonly retrying = computed(() => this.jobs().some((job) => !isFinished(job) && job.attempts > 1));
+  readonly retrying = computed(() =>
+    this.jobs().some((job) => !isFinished(job) && job.attempts > 1),
+  );
 
   /** Why it failed, as a code the page can translate. `generic` when the cause is unknown. */
   readonly failureReason = computed<FailureReason>(() => {
-    const code = this.startError() ?? this.jobs().find((job) => job.status === 'failed')?.error ?? null;
-    return (FAILURE_REASONS as readonly (string | null)[]).includes(code) ? (code as FailureReason) : 'generic';
+    const code =
+      this.startError() ?? this.jobs().find((job) => job.status === 'failed')?.error ?? null;
+    return (FAILURE_REASONS as readonly (string | null)[]).includes(code)
+      ? (code as FailureReason)
+      : 'generic';
   });
 
   /** 0 to 1. Starts a little above zero so the bar never looks stuck at the beginning. */
@@ -81,7 +87,9 @@ export class ProcessingStore {
       .list(poemId)
       .pipe(
         switchMap((pages) =>
-          pages.length === 0 ? of([]) : forkJoin(pages.map((page) => this.jobsClient.start(page.id))),
+          pages.length === 0
+            ? of([])
+            : forkJoin(pages.map((page) => this.jobsClient.start(page.id))),
         ),
         takeUntilDestroyed(this.destroyRef),
       )
@@ -89,7 +97,9 @@ export class ProcessingStore {
         next: (jobs) => (jobs.length === 0 ? this.phase.set('noPages') : this.track(jobs)),
         error: (err: unknown) => {
           this.startError.set(apiErrorCode(err));
-          this.phase.set(err instanceof HttpErrorResponse && err.status === 404 ? 'notFound' : 'failed');
+          this.phase.set(
+            err instanceof HttpErrorResponse && err.status === 404 ? 'notFound' : 'failed',
+          );
         },
       });
   }
@@ -137,7 +147,9 @@ export class ProcessingStore {
     this.polling = timer(POLL_MS, POLL_MS)
       .pipe(
         switchMap(() =>
-          forkJoin(this.jobs().map((job) => (isFinished(job) ? of(job) : this.jobsClient.get(job.id)))),
+          forkJoin(
+            this.jobs().map((job) => (isFinished(job) ? of(job) : this.jobsClient.get(job.id))),
+          ),
         ),
         tap((latest) => this.jobs.set(latest)),
         takeWhile((latest) => !latest.every(isFinished), true),

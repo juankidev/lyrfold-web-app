@@ -13,14 +13,26 @@ import { EditorSaveState, EditorStatus, EditorStore } from './editor.store';
 
 const EN = {
   transcription: {
-    status: { draft: 'Draft', in_review: 'In review', completed: 'Completed', archived: 'Archived' },
+    status: {
+      draft: 'Draft',
+      in_review: 'In review',
+      completed: 'Completed',
+      archived: 'Archived',
+    },
     poem: { untitled: 'Untitled' },
     review: { back: 'Back to library', retry: 'Try again', notFound: 'Not found' },
     viewer: { page: 'Page {{number}}', pages: 'Pages', pageAlt: 'Page' },
     editor: {
       eyebrow: 'Final text · version {{number}}',
       textLabel: 'Poem text',
-      format: { toolbar: 'Text formatting', italic: 'Italic', bold: 'Bold', underline: 'Underline', undo: 'Undo', redo: 'Redo' },
+      format: {
+        toolbar: 'Text formatting',
+        italic: 'Italic',
+        bold: 'Bold',
+        underline: 'Underline',
+        undo: 'Undo',
+        redo: 'Redo',
+      },
       titleLabel: 'Poem title',
       status: 'Status',
       statusLabel: 'Poem status',
@@ -90,7 +102,10 @@ describe('EditorPage', () => {
     await TestBed.configureTestingModule({
       imports: [
         EditorPage,
-        TranslocoTestingModule.forRoot({ langs: { en: EN }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' } }),
+        TranslocoTestingModule.forRoot({
+          langs: { en: EN },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+        }),
       ],
       providers: [provideRouter([]), { provide: EditorStore, useClass: FakeStore }],
     }).compileComponents();
@@ -103,7 +118,8 @@ describe('EditorPage', () => {
 
   const el = (): HTMLElement => fixture.nativeElement;
   const text = (): HTMLElement => el().querySelector<HTMLElement>('.lyr-rte__content')!;
-  const editor = () => fixture.debugElement.query(By.directive(RichTextEditor)).componentInstance as RichTextEditor;
+  const editor = () =>
+    fixture.debugElement.query(By.directive(RichTextEditor)).componentInstance as RichTextEditor;
   const note = (): string => el().querySelector('.note')?.textContent?.trim() ?? '';
   async function settle(): Promise<void> {
     await fixture.whenStable();
@@ -123,27 +139,36 @@ describe('EditorPage', () => {
   });
 
   it('offers italic, bold and underline in the language of the screen', () => {
-    const names = Array.from(el().querySelectorAll('.lyr-rte__toolbar button')).map((b) => b.getAttribute('aria-label'));
+    const names = Array.from(el().querySelectorAll('.lyr-rte__toolbar button')).map((b) =>
+      b.getAttribute('aria-label'),
+    );
 
     expect(names).toEqual(['Italic', 'Bold', 'Underline', 'Undo', 'Redo']);
     expect(text().getAttribute('aria-label')).toBe('Poem text');
   });
 
   it('links to the export of the same poem', () => {
-    const link = Array.from(el().querySelectorAll('a')).find((a) => a.textContent?.includes('Export'));
+    const link = Array.from(el().querySelectorAll('a')).find((a) =>
+      a.textContent?.includes('Export'),
+    );
 
     expect(link?.getAttribute('href')).toBe('/poems/p7/export');
   });
 
   it('offers to add pages, which opens the capture screen of the same poem', () => {
-    const link = Array.from(el().querySelectorAll('a')).find((a) => a.textContent?.includes('Add pages'));
+    const link = Array.from(el().querySelectorAll('a')).find((a) =>
+      a.textContent?.includes('Add pages'),
+    );
 
     expect(link?.getAttribute('href')).toBe('/poems/p7/manuscript');
     expect(el().textContent).toContain('Only the new pages are read.');
   });
 
   it('marks the text as final, and can not do it twice', async () => {
-    const button = () => Array.from(el().querySelectorAll('button')).find((b) => /Mark as final|Final/.test(b.textContent ?? ''))!;
+    const button = () =>
+      Array.from(el().querySelectorAll('button')).find((b) =>
+        /Mark as final|Final/.test(b.textContent ?? ''),
+      )!;
 
     button().click();
     expect(store.finalize).toHaveBeenCalled();
@@ -182,7 +207,9 @@ describe('EditorPage', () => {
     store.dirty.set(true);
     await settle();
 
-    Array.from(el().querySelectorAll('button')).find((b) => b.textContent?.includes('Try again'))?.click();
+    Array.from(el().querySelectorAll('button'))
+      .find((b) => b.textContent?.includes('Try again'))
+      ?.click();
 
     expect(store.saveNow).toHaveBeenCalled();
   });
@@ -220,7 +247,9 @@ describe('EditorPage', () => {
     store.poemProblem.set(true);
     await settle();
 
-    expect(el().querySelector('[role="alert"]')?.textContent).toContain('Could not save that change');
+    expect(el().querySelector('[role="alert"]')?.textContent).toContain(
+      'Could not save that change',
+    );
   });
 
   it('shows the thumbnails when the poem has pages', () => {
@@ -234,7 +263,9 @@ describe('EditorPage', () => {
 
     expect(el().querySelector('lyr-page-thumbnails')).toBeNull();
     expect(el().textContent).toContain('No photo');
-    const link = Array.from(el().querySelectorAll('a')).find((a) => a.textContent?.includes('Add pages'));
+    const link = Array.from(el().querySelectorAll('a')).find((a) =>
+      a.textContent?.includes('Add pages'),
+    );
     expect(link?.getAttribute('href')).toBe('/poems/p7/manuscript');
     expect(text()).not.toBeNull();
   });

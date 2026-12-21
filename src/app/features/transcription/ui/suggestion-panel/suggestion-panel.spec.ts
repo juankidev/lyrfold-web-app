@@ -43,7 +43,11 @@ describe('SuggestionPanel', () => {
     )!;
 
   it('preselects the first alternative', () => {
-    expect(readings().map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
+    expect(readings().map((b) => b.getAttribute('aria-pressed'))).toEqual([
+      'true',
+      'false',
+      'false',
+    ]);
   });
 
   it('accepts the picked reading', () => {
@@ -86,7 +90,11 @@ describe('SuggestionPanel', () => {
   it('takes the highlight off the suggestions while the user writes their own', () => {
     type('alumbra');
 
-    expect(readings().map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'false']);
+    expect(readings().map((b) => b.getAttribute('aria-pressed'))).toEqual([
+      'false',
+      'false',
+      'false',
+    ]);
   });
 
   it('clears the written reading when a suggestion is picked', () => {

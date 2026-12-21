@@ -38,7 +38,11 @@ export class InMemoryTranscriptionJobClient extends TranscriptionJobClient {
     const { pageId, at } = this.started.get(id)!;
     const elapsed = Date.now() - at;
     const status: JobStatus =
-      elapsed < QUEUED_MS ? 'queued' : elapsed < QUEUED_MS + PROCESSING_MS ? 'processing' : 'completed';
+      elapsed < QUEUED_MS
+        ? 'queued'
+        : elapsed < QUEUED_MS + PROCESSING_MS
+          ? 'processing'
+          : 'completed';
     if (status === 'completed') {
       const poemId = this.db.poemOf(pageId);
       if (poemId) this.db.markTranscribed(poemId);

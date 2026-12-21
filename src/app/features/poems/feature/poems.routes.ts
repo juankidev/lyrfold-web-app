@@ -32,12 +32,15 @@ export const POEMS_ROUTES: Routes = [
       }),
       {
         provide: PoemClient,
-        useFactory: () => (inject(API_CONFIG).useMock ? new InMemoryPoemClient() : new PoemClient()),
+        useFactory: () =>
+          inject(API_CONFIG).useMock ? new InMemoryPoemClient() : new PoemClient(),
       },
       {
         provide: ManuscriptPageClient,
         useFactory: () =>
-          inject(API_CONFIG).useMock ? new InMemoryManuscriptPageClient() : new ManuscriptPageClient(),
+          inject(API_CONFIG).useMock
+            ? new InMemoryManuscriptPageClient()
+            : new ManuscriptPageClient(),
       },
     ],
     children: [

@@ -5,14 +5,37 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ExportClient } from '../../data/export/export.client';
 import { ManuscriptPagesClient, ReviewPoemClient } from '../../data/review/review.clients';
-import { ExportRequest, ManuscriptPage, PoemExport, ReviewPoem } from '../../data/transcription.model';
+import {
+  ExportRequest,
+  ManuscriptPage,
+  PoemExport,
+  ReviewPoem,
+} from '../../data/transcription.model';
 import { ExportStore, POLL_MS } from './export.store';
 
 const POEM: ReviewPoem = { id: 'p1', title: 'Marea', status: 'completed' };
 const REQUEST: ExportRequest = { format: 'docx', includeOriginalPages: true, language: 'es' };
-const pending = (): PoemExport => ({ id: 'e1', status: 'pending', downloadUrl: null, filename: null, error: null });
-const ready = (): PoemExport => ({ id: 'e1', status: 'ready', downloadUrl: '/files/e1.docx', filename: 'Marea.docx', error: null });
-const failed = (): PoemExport => ({ id: 'e1', status: 'failed', downloadUrl: null, filename: null, error: 'EXPORT_FAILED' });
+const pending = (): PoemExport => ({
+  id: 'e1',
+  status: 'pending',
+  downloadUrl: null,
+  filename: null,
+  error: null,
+});
+const ready = (): PoemExport => ({
+  id: 'e1',
+  status: 'ready',
+  downloadUrl: '/files/e1.docx',
+  filename: 'Marea.docx',
+  error: null,
+});
+const failed = (): PoemExport => ({
+  id: 'e1',
+  status: 'failed',
+  downloadUrl: null,
+  filename: null,
+  error: 'EXPORT_FAILED',
+});
 
 interface Fakes {
   poem?: () => Observable<ReviewPoem>;
@@ -57,15 +80,21 @@ describe('ExportStore', () => {
   });
 
   it('reports a failed load when the pages can not be read', () => {
-    const { store } = setup({ pages: () => throwError(() => new HttpErrorResponse({ status: 500 })) });
+    const { store } = setup({
+      pages: () => throwError(() => new HttpErrorResponse({ status: 500 })),
+    });
 
     expect(store.phase()).toBe('failed');
   });
 
   it('reports a poem that does not exist, and a failed load', () => {
-    expect(setup({ poem: () => throwError(() => new HttpErrorResponse({ status: 404 })) }).store.phase()).toBe('notFound');
+    expect(
+      setup({ poem: () => throwError(() => new HttpErrorResponse({ status: 404 })) }).store.phase(),
+    ).toBe('notFound');
     TestBed.resetTestingModule();
-    expect(setup({ poem: () => throwError(() => new HttpErrorResponse({ status: 500 })) }).store.phase()).toBe('failed');
+    expect(
+      setup({ poem: () => throwError(() => new HttpErrorResponse({ status: 500 })) }).store.phase(),
+    ).toBe('failed');
   });
 
   it('asks for the document with the chosen options, waits, and hands it over when ready', () => {
@@ -127,7 +156,10 @@ describe('ExportStore', () => {
   });
 
   it('explains why the document failed, from the API error code', () => {
-    const nothing = new HttpErrorResponse({ status: 409, error: { error: { code: 'NOTHING_TO_EXPORT' } } });
+    const nothing = new HttpErrorResponse({
+      status: 409,
+      error: { error: { code: 'NOTHING_TO_EXPORT' } },
+    });
     const { store } = setup({ create: () => throwError(() => nothing) });
 
     store.download(REQUEST, vi.fn());
@@ -154,7 +186,9 @@ describe('ExportStore', () => {
   });
 
   it('reports a request that fails', () => {
-    const { store } = setup({ create: () => throwError(() => new HttpErrorResponse({ status: 500 })) });
+    const { store } = setup({
+      create: () => throwError(() => new HttpErrorResponse({ status: 500 })),
+    });
 
     store.download(REQUEST, vi.fn());
 

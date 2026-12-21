@@ -36,9 +36,24 @@ describe('RichTextEditor', () => {
 
   // JSDOM has no layout. ProseMirror asks for rectangles when it scrolls the cursor into view.
   beforeAll(() => {
-    const empty = () => ({ x: 0, y: 0, top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0, toJSON: () => ({}) });
+    const empty = () => ({
+      x: 0,
+      y: 0,
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      width: 0,
+      height: 0,
+      toJSON: () => ({}),
+    });
     Range.prototype.getBoundingClientRect = empty;
-    Range.prototype.getClientRects = () => ({ length: 0, item: () => null, [Symbol.iterator]: [][Symbol.iterator] }) as unknown as DOMRectList;
+    Range.prototype.getClientRects = () =>
+      ({
+        length: 0,
+        item: () => null,
+        [Symbol.iterator]: [][Symbol.iterator],
+      }) as unknown as DOMRectList;
     document.elementFromPoint = () => null;
   });
 
@@ -61,7 +76,11 @@ describe('RichTextEditor', () => {
     Array.from(el().querySelectorAll('button')).find((b) => b.getAttribute('aria-label') === name)!;
   /** The TipTap instance, to place the cursor: JSDOM can not do it by clicking. */
   const editor = (): Editor =>
-    (fixture.debugElement.query(By.directive(RichTextEditor)).componentInstance as unknown as { editor: Editor }).editor;
+    (
+      fixture.debugElement.query(By.directive(RichTextEditor)).componentInstance as unknown as {
+        editor: Editor;
+      }
+    ).editor;
 
   async function select(from: number, to: number): Promise<void> {
     editor().commands.setTextSelection({ from, to });
@@ -76,12 +95,22 @@ describe('RichTextEditor', () => {
   function paste(text: string, html = ''): void {
     const event = new Event('paste', { bubbles: true, cancelable: true });
     const data: Record<string, string> = { 'text/plain': text, 'text/html': html };
-    Object.defineProperty(event, 'clipboardData', { value: { getData: (type: string) => data[type] ?? '' } });
+    Object.defineProperty(event, 'clipboardData', {
+      value: { getData: (type: string) => data[type] ?? '' },
+    });
     content().dispatchEvent(event);
   }
 
   function shortcut(key: string, init: KeyboardEventInit = {}): void {
-    content().dispatchEvent(new KeyboardEvent('keydown', { key, ctrlKey: true, bubbles: true, cancelable: true, ...init }));
+    content().dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key,
+        ctrlKey: true,
+        bubbles: true,
+        cancelable: true,
+        ...init,
+      }),
+    );
   }
 
   describe('what it shows', () => {
@@ -145,7 +174,10 @@ describe('RichTextEditor', () => {
 
       await click('Italic');
 
-      expect(host.changes.at(-1)).toEqual({ content: 'one two', spans: [{ start: 0, end: 3, type: 'italic' }] });
+      expect(host.changes.at(-1)).toEqual({
+        content: 'one two',
+        spans: [{ start: 0, end: 3, type: 'italic' }],
+      });
       expect(button('Italic').getAttribute('aria-pressed')).toBe('true');
     });
 
@@ -168,7 +200,10 @@ describe('RichTextEditor', () => {
 
       await click('Bold');
 
-      expect(host.changes.at(-1)).toEqual({ content: 'ab\ncd', spans: [{ start: 1, end: 4, type: 'bold' }] });
+      expect(host.changes.at(-1)).toEqual({
+        content: 'ab\ncd',
+        spans: [{ start: 1, end: 4, type: 'bold' }],
+      });
     });
 
     it('takes a mark off when it is toggled again', async () => {

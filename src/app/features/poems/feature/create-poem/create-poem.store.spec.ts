@@ -27,7 +27,10 @@ function setup() {
       CreatePoemStore,
     ],
   });
-  return { store: TestBed.inject(CreatePoemStore), client: TestBed.inject(PoemClient) as FakeClient };
+  return {
+    store: TestBed.inject(CreatePoemStore),
+    client: TestBed.inject(PoemClient) as FakeClient,
+  };
 }
 
 describe('CreatePoemStore', () => {

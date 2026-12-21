@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  input,
+  untracked,
+} from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -46,7 +53,11 @@ export class ExportPage {
   protected submit(): void {
     const { format, includePages } = this.form.getRawValue();
     this.store.download(
-      { format, includeOriginalPages: this.store.hasPages() && includePages, language: this.transloco.getActiveLang() },
+      {
+        format,
+        includeOriginalPages: this.store.hasPages() && includePages,
+        language: this.transloco.getActiveLang(),
+      },
       (file) => {
         if (file.downloadUrl) this.downloadFile(file.downloadUrl, file.filename);
       },

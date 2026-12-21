@@ -1,8 +1,21 @@
-import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  linkedSignal,
+  output,
+} from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 
 import { Button } from '../../../../shared/ui/button/button';
-import { clampCrop, cropFromTurnedFrame, cropInTurnedFrame, FULL_CROP, PageCrop } from '../../../../shared/ui/page-image/page-crop';
+import {
+  clampCrop,
+  cropFromTurnedFrame,
+  cropInTurnedFrame,
+  FULL_CROP,
+  PageCrop,
+} from '../../../../shared/ui/page-image/page-crop';
 
 type Side = 'left' | 'top' | 'right' | 'bottom';
 const SIDES: readonly Side[] = ['left', 'top', 'right', 'bottom'];
@@ -49,7 +62,12 @@ export class CropPanel {
   protected readonly draft = computed<PageCrop | null>(() => {
     const t = this.trims();
     if (SIDES.every((side) => t[side] < 0.005)) return null;
-    const seen = clampCrop({ x: t.left, y: t.top, width: 1 - t.left - t.right, height: 1 - t.top - t.bottom });
+    const seen = clampCrop({
+      x: t.left,
+      y: t.top,
+      width: 1 - t.left - t.right,
+      height: 1 - t.top - t.bottom,
+    });
     return cropFromTurnedFrame(seen, this.rotation());
   });
 
@@ -60,7 +78,10 @@ export class CropPanel {
   }
 
   protected trim(side: Side, event: Event): void {
-    const value = Math.min(Math.max(Number((event.target as HTMLInputElement).value) / 100, 0), MAX_TRIM);
+    const value = Math.min(
+      Math.max(Number((event.target as HTMLInputElement).value) / 100, 0),
+      MAX_TRIM,
+    );
     this.trims.update((t) => ({ ...t, [side]: value }));
     this.changed.emit(this.draft());
   }

@@ -6,7 +6,12 @@ export interface MockPageRecord {
   readonly pageNumber: number;
   readonly imageUrl: string | null;
   readonly rotation: number;
-  readonly crop: { readonly x: number; readonly y: number; readonly width: number; readonly height: number } | null;
+  readonly crop: {
+    readonly x: number;
+    readonly y: number;
+    readonly width: number;
+    readonly height: number;
+  } | null;
 }
 
 /** What the demo lets the user change on a poem. Statuses are the spec's codes. */
@@ -112,7 +117,10 @@ export class MockDb {
     const poemId = this.poemOf(pageId);
     if (!poemId) throw new Error(`Unknown page ${pageId}`);
     const pages = [...this.list(poemId)];
-    const [page] = pages.splice(pages.findIndex((p) => p.id === pageId), 1);
+    const [page] = pages.splice(
+      pages.findIndex((p) => p.id === pageId),
+      1,
+    );
     pages.splice(Math.min(Math.max(pageNumber, 1), pages.length + 1) - 1, 0, page);
     const renumbered = this.renumbered(pages);
     this.byPoem.set(poemId, renumbered);
@@ -123,12 +131,18 @@ export class MockDb {
     return pages.map((p, i) => ({ ...p, pageNumber: i + 1 }));
   }
 
-  update(pageId: string, change: Partial<Pick<MockPageRecord, 'rotation' | 'crop'>>): MockPageRecord {
+  update(
+    pageId: string,
+    change: Partial<Pick<MockPageRecord, 'rotation' | 'crop'>>,
+  ): MockPageRecord {
     for (const [poemId, pages] of this.byPoem) {
       const index = pages.findIndex((p) => p.id === pageId);
       if (index === -1) continue;
       const updated = { ...pages[index], ...change };
-      this.byPoem.set(poemId, pages.map((p, i) => (i === index ? updated : p)));
+      this.byPoem.set(
+        poemId,
+        pages.map((p, i) => (i === index ? updated : p)),
+      );
       return updated;
     }
     throw new Error(`Unknown page ${pageId}`);

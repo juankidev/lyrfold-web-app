@@ -10,7 +10,10 @@ describe('InMemoryTranscriptionClient.startManual', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), { provide: API_CONFIG, useValue: { baseUrl: '/api/v1', useMock: true } }],
+      providers: [
+        provideHttpClient(),
+        { provide: API_CONFIG, useValue: { baseUrl: '/api/v1', useMock: true } },
+      ],
     });
   });
   afterEach(() => vi.useRealTimers());
@@ -29,7 +32,13 @@ describe('InMemoryTranscriptionClient.startManual', () => {
 
     const created = await resolve(firstValueFrom(api.startManual('new-poem')));
 
-    expect(created).toMatchObject({ poemId: 'new-poem', versionNumber: 1, source: 'manual', status: 'draft', content: '' });
+    expect(created).toMatchObject({
+      poemId: 'new-poem',
+      versionNumber: 1,
+      source: 'manual',
+      status: 'draft',
+      content: '',
+    });
     const listed = await resolve(firstValueFrom(api.list('new-poem')));
     expect(listed.map((v) => v.id)).toEqual([created.id]);
   });
@@ -68,7 +77,12 @@ describe('InMemoryTranscriptionClient.startManual', () => {
     expect(created.formatSpans).toEqual([]);
 
     await resolve(
-      firstValueFrom(api.save(created.id, { content: 'Primer verso', formatSpans: [{ start: 0, end: 6, type: 'italic' }] })),
+      firstValueFrom(
+        api.save(created.id, {
+          content: 'Primer verso',
+          formatSpans: [{ start: 0, end: 6, type: 'italic' }],
+        }),
+      ),
     );
 
     const [listed] = await resolve(firstValueFrom(api.list('new-poem')));
@@ -78,7 +92,11 @@ describe('InMemoryTranscriptionClient.startManual', () => {
   it('keeps the formatting when a save sends only the text, like the review screen does', async () => {
     const api = client();
     const created = await resolve(firstValueFrom(api.startManual('new-poem')));
-    await resolve(firstValueFrom(api.save(created.id, { content: 'abc', formatSpans: [{ start: 0, end: 3, type: 'bold' }] })));
+    await resolve(
+      firstValueFrom(
+        api.save(created.id, { content: 'abc', formatSpans: [{ start: 0, end: 3, type: 'bold' }] }),
+      ),
+    );
 
     const saved = await resolve(firstValueFrom(api.save(created.id, { content: 'abc!' })));
 
@@ -88,9 +106,15 @@ describe('InMemoryTranscriptionClient.startManual', () => {
   it('can clear the formatting by sending an empty list', async () => {
     const api = client();
     const created = await resolve(firstValueFrom(api.startManual('new-poem')));
-    await resolve(firstValueFrom(api.save(created.id, { content: 'abc', formatSpans: [{ start: 0, end: 3, type: 'bold' }] })));
+    await resolve(
+      firstValueFrom(
+        api.save(created.id, { content: 'abc', formatSpans: [{ start: 0, end: 3, type: 'bold' }] }),
+      ),
+    );
 
-    const saved = await resolve(firstValueFrom(api.save(created.id, { content: 'abc', formatSpans: [] })));
+    const saved = await resolve(
+      firstValueFrom(api.save(created.id, { content: 'abc', formatSpans: [] })),
+    );
 
     expect(saved.formatSpans).toEqual([]);
   });
@@ -100,9 +124,18 @@ describe('InMemoryTranscriptionClient.startManual', () => {
 
     const [seed] = await resolve(firstValueFrom(api.list('p1')));
     const next = await resolve(
-      firstValueFrom(api.save(seed.id, { content: seed.content, formatSpans: [{ start: 0, end: 2, type: 'underline' }] })),
+      firstValueFrom(
+        api.save(seed.id, {
+          content: seed.content,
+          formatSpans: [{ start: 0, end: 2, type: 'underline' }],
+        }),
+      ),
     );
 
-    expect(next).toMatchObject({ versionNumber: 2, source: 'mixed', formatSpans: [{ start: 0, end: 2, type: 'underline' }] });
+    expect(next).toMatchObject({
+      versionNumber: 2,
+      source: 'mixed',
+      formatSpans: [{ start: 0, end: 2, type: 'underline' }],
+    });
   });
 });

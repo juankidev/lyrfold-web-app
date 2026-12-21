@@ -71,7 +71,9 @@ export class EditorStore {
 
   readonly current = computed(() => this.versions().find((v) => v.id === this.currentId()) ?? null);
   readonly isFinal = computed(() => this.current()?.status === 'final');
-  readonly dirty = computed(() => this.content() !== this.savedContent() || !sameSpans(this.spans(), this.savedSpans()));
+  readonly dirty = computed(
+    () => this.content() !== this.savedContent() || !sameSpans(this.spans(), this.savedSpans()),
+  );
   /** True while a request that changes the poem is running. */
   readonly busy = computed(() => this.saveState() === 'saving' || this.finalizing());
 

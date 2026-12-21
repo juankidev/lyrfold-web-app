@@ -91,7 +91,13 @@ describe('PoemClient', () => {
     const req = http.expectOne('/api/v1/poems/p1');
     expect(req.request.method).toBe('PATCH');
     expect(req.request.body).toEqual({ status: 'archived' });
-    req.flush({ id: 'p1', title: 'Marea', status: 'archived', created_at: '2026-10-25T08:00:00Z', updated_at: '2026-10-25T08:00:00Z' });
+    req.flush({
+      id: 'p1',
+      title: 'Marea',
+      status: 'archived',
+      created_at: '2026-10-25T08:00:00Z',
+      updated_at: '2026-10-25T08:00:00Z',
+    });
 
     expect(result).toBe('archived');
   });
@@ -101,7 +107,13 @@ describe('PoemClient', () => {
     let result: unknown;
 
     client.setStatus('p1', 'draft').subscribe((status) => (result = status));
-    http.expectOne('/api/v1/poems/p1').flush({ id: 'p1', title: 'Marea', status: 'completed', created_at: '2026-10-25T08:00:00Z', updated_at: '2026-10-25T08:00:00Z' });
+    http.expectOne('/api/v1/poems/p1').flush({
+      id: 'p1',
+      title: 'Marea',
+      status: 'completed',
+      created_at: '2026-10-25T08:00:00Z',
+      updated_at: '2026-10-25T08:00:00Z',
+    });
 
     expect(result).toBe('completed');
   });

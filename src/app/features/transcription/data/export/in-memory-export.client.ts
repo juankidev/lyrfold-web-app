@@ -30,20 +30,31 @@ export class InMemoryExportClient extends ExportClient {
         if (!latest) return throwError(() => new Error('Nothing to export'));
         const blob = new Blob([latest.content], { type: 'text/plain;charset=utf-8' });
         const id = `export-${this.nextId++}`;
-        this.prepared.set(id, { url: URL.createObjectURL(blob), filename: `poem-${poemId}.txt`, at: Date.now() });
+        this.prepared.set(id, {
+          url: URL.createObjectURL(blob),
+          filename: `poem-${poemId}.txt`,
+          at: Date.now(),
+        });
         return of(this.snapshot(id)).pipe(delay(250));
       }),
     );
   }
 
   override get(exportId: string): Observable<PoemExport> {
-    if (!this.prepared.has(exportId)) return throwError(() => new Error(`Unknown export ${exportId}`));
+    if (!this.prepared.has(exportId))
+      return throwError(() => new Error(`Unknown export ${exportId}`));
     return of(this.snapshot(exportId)).pipe(delay(150));
   }
 
   private snapshot(id: string): PoemExport {
     const { url, filename, at } = this.prepared.get(id)!;
     const ready = Date.now() - at >= PREPARING_MS;
-    return { id, status: ready ? 'ready' : 'pending', downloadUrl: ready ? url : null, filename: ready ? filename : null, error: null };
+    return {
+      id,
+      status: ready ? 'ready' : 'pending',
+      downloadUrl: ready ? url : null,
+      filename: ready ? filename : null,
+      error: null,
+    };
   }
 }
