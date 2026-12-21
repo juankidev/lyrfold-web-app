@@ -9,6 +9,10 @@ export class TranslocoHttpLoader implements TranslocoLoader {
   private readonly http = inject(HttpClient);
 
   getTranslation(lang: string): Observable<Translation> {
-    return this.http.get<Translation>(`/i18n/${lang}.json`);
+    // The files have no hash in their name: without `no-cache` the browser may keep serving an old
+    // copy after a release, and new keys show up as raw text.
+    return this.http.get<Translation>(`/i18n/${lang}.json`, {
+      headers: { 'Cache-Control': 'no-cache' },
+    });
   }
 }
