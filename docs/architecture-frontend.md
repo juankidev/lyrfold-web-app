@@ -58,14 +58,17 @@ ui components   computed view state     DTO ──mapper──▶ frontend model
 
 ### Authentication
 
-Sign-in is app-wide, so its state lives in `core/auth`, not in a feature: `AuthApi` (the only caller of the auth service, Better Auth at `/api/auth`), `AuthService` (signals `status`, `user`, `signedIn`), the route guards `requireSignedIn` / `requireGuest` and `authInterceptor`. See decision 14.
+Sign-in is app-wide, so its state lives in `core/auth`, not in a feature: `AuthApi` (the only caller of the auth service, Better Auth at `/api/auth`), `ProfileApi` (the API's `/me` and `/me/avatar` endpoints), `AuthService` (signals `status`, `user`, `signedIn`, `avatarUrl`), `user-display.ts` (display name, initials, composing "First Last"), the route guards `requireSignedIn` / `requireGuest` and `authInterceptor`. See decisions 14 and 15.
 
 - `app.config.ts` provides the single `HttpClient` with `authInterceptor` (it adds the token to `API_CONFIG.baseUrl` requests only), and an app initializer that awaits `AuthService.restore()` so the guards know who is there before the first navigation.
-- `app.routes.ts`: `sign-in` and `sign-up` use `requireGuest`; `poems` and `''` use `requireSignedIn`.
-- `features/auth` has only `feature/` (the two pages, `auth-errors.ts`, `auth-redirect.ts`), `ui/` (`auth-card`) and `i18n/`. It has no `data/`: `AuthApi` already is the data layer and is shared.
+- `app.routes.ts`: `sign-in` and `sign-up` use `requireGuest`; `welcome`, `poems` and `''` use `requireSignedIn`.
+- Sign-up has two steps. Step 1 (`/sign-up`) collects first name, last name, email and password; step 2 (`/welcome`, signed in already) offers a photo and the name poems are signed with, and can be skipped. `?returnUrl=` rides along in the query string and is used after the last step.
+- `features/auth` has only `feature/` (the three pages, `welcome.store.ts` with the picked photo and the save, `avatar-rules.ts`, `auth-errors.ts`, `auth-redirect.ts`), `ui/` (`auth-card`, `step-progress`) and `i18n/`. It has no `data/`: `AuthApi` and `ProfileApi` already are the data layer and are shared.
+- The user has extra fields `firstName`, `lastName` and `signature` (null on older accounts). The auth client declares them with `inferAdditionalFields`; `AuthService.updateProfile()` changes them.
+- The photo belongs to the API: `AuthService.avatarUrl` holds the signed, expiring link from `GET /me` (loaded best effort after restore, sign-in and sign-up; a failure leaves the initials). The header shows it through the shared `Avatar`, which falls back to initials when there is no link or the image fails.
 - The pages show translated messages for the auth service's error `code`s (`authErrorKey`), never its text. `?returnUrl=` is honored only for internal paths (`safeReturnUrl`).
-- The header (`app.ts`) shows the user and a sign-out button; it is app shell, so it may read `AuthService` directly.
-- With `useMock` there is no sign-in: `AuthService.enabled` is false, the guards pass and the header has no sign-out.
+- The header (`app.ts`) shows the avatar, the first name (hidden under 640px) and a sign-out button; it is app shell, so it may read `AuthService` directly.
+- With `useMock` there is no sign-in: `AuthService.enabled` is false, the guards pass, the header has no sign-out and no `/me` request is made.
 
 ### Screens that combine several domains
 

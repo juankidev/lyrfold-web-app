@@ -17,6 +17,8 @@ A short log of decisions that are easy to question later. Each entry says what w
 | 11 | The auto-growing textarea measures without shrinking the page | Superseded by 13 |
 | 12 | A poem written from scratch uses the same screens, with no extra feature | Accepted |
 | 13 | Inline formatting: TipTap editor, plain text plus format spans | Accepted |
+| 14 | Sign-in state in `core`, one feature for the pages | Accepted |
+| 15 | Two-step sign-up; profile in `core/auth`; avatar owned by the API | Accepted |
 
 ## 1. Zoneless, signals-first Angular
 
@@ -119,10 +121,20 @@ Related: the library opens the review by navigating to `/poems/:id/review`. Only
 **Details:** The password rules (8 to 128) are enforced on sign-up only; sign-in accepts any non-empty password and lets the server judge. A request that got no answer (no error code) is shown as "could not reach the server". `?returnUrl=` must be an internal path (one leading `/`, no backslash).
 **Revisit if:** the auth service starts returning HTTP status with its errors (rate limiting would then get its own message), or sign-in methods other than email and password are added.
 
+## 15. Two-step sign-up; the profile lives in `core/auth`; the avatar belongs to the API
+
+**Chosen:** Sign-up is two pages: `/sign-up` (names, email, password) and `/welcome` (photo and the name poems are signed with), the second guarded by `requireSignedIn` and skippable. The names and the signature are extra fields of the auth user (`firstName`, `lastName`, `signature`). The photo is stored by the API (`PUT/DELETE /me/avatar`, `GET /me` returns a signed, expiring `avatar_url`); the app only keeps the link in `AuthService.avatarUrl` and shows it with the shared `Avatar`. `ProfileApi` and the profile methods of `AuthService` live in `core/auth`.
+**Why:** The header and the guards need the profile, and `core` may not import a feature. Account details belong to the auth service, but files and their access belong to the API, which already stores images. Splitting the sign-up keeps each page short, and the account exists after step 1, so abandoning step 2 loses nothing.
+**Trade-offs:** The link expires, so a very long session may show initials until the next reload (the `Avatar` falls back when the image fails). The photo is checked in the browser (type, 5 MB) and again by the API. A failed upload after a saved signature leaves the page open to retry or skip. The photo cannot be changed from inside the app yet (only at sign-up).
+**Revisit if:** a settings page is added (it can reuse `WelcomeStore`'s rules), or links must outlive a session (then the API serves the image through an authenticated URL instead).
+
 ## Assumptions waiting for the backend
 
 | Assumption | Where | Needed because |
 |------------|-------|----------------|
+| `GET /me` returns `{avatar_url}`; `PUT /me/avatar` (multipart `image`) returns it; `DELETE /me/avatar` returns 204 | `core/auth/profile-api.ts` | The photo of the signed-in person. |
+| The avatar upload fails with the manuscript codes (`IMAGE_TOO_LARGE`, `IMAGE_TYPE_NOT_SUPPORTED`, `IMAGE_EMPTY`) | `features/auth/feature/welcome/avatar-rules.ts` | Translated upload errors. |
+| The auth service accepts `firstName`, `lastName` and `signature` on sign-up and `update-user`, and returns them in the session user | `core/auth/auth-api.ts` | Greetings and the poem signature. |
 | `GET /poems` items include `page_count` and `cover_image_url` | `features/poems/data/poem.dto.ts` | The library card shows both. |
 | Transcriptions include `uncertain_spans` with `alternatives` | `features/transcription/data/transcription.dto.ts` | The review screen offers readings to accept. |
 | `PATCH /transcriptions/{id}` accepts `content` and `status: "reviewed"` and returns the transcription | same file | Saving and marking as reviewed. |
