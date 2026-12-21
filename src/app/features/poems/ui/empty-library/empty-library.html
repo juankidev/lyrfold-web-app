@@ -1,0 +1,27 @@
+<div class="empty" *transloco="let t; prefix: 'poems'">
+  <svg class="art" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+    <circle class="disc" cx="100" cy="100" r="100" />
+    <rect
+      class="sheet"
+      x="-52"
+      y="-68"
+      width="104"
+      height="136"
+      rx="8"
+      transform="translate(80 104) rotate(-10)"
+    />
+    <g transform="translate(56 32)">
+      <rect class="sheet" width="104" height="136" rx="8" />
+      <rect class="rule" x="14" y="50" width="76" height="2" rx="1" />
+      <rect class="rule" x="14" y="70" width="76" height="2" rx="1" />
+      <rect class="rule" x="14" y="90" width="76" height="2" rx="1" />
+      <rect class="rule" x="14" y="110" width="46" height="2" rx="1" />
+      <rect class="cursor" x="14" y="26" width="2" height="22" rx="1" />
+    </g>
+  </svg>
+  <div class="text">
+    <h2>{{ t('emptyLibrary.heading') }}</h2>
+    <p>{{ t('emptyLibrary.body') }}</p>
+  </div>
+  <a lyrButton size="large" routerLink="/poems/new">{{ t('emptyLibrary.cta') }}</a>
+</div>

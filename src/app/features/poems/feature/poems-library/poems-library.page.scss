@@ -1,5 +1,12 @@
+:host {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
 .library {
   display: flex;
+  flex: 1;
+  width: 100%;
   flex-direction: column;
   gap: var(--space-32);
   max-width: 1440px; /* matches the 1440 design frame; centered on wider screens */

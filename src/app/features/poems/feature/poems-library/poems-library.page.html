@@ -11,29 +11,33 @@
         </p>
       }
     </div>
-    <lyr-search-field
-      class="search"
-      [label]="t('library.search.label')"
-      [placeholder]="t('library.search.placeholder')"
-      [value]="store.query()"
-      (valueChange)="store.setQuery($event)"
-    />
+    @if (!store.isEmpty()) {
+      <lyr-search-field
+        class="search"
+        [label]="t('library.search.label')"
+        [placeholder]="t('library.search.placeholder')"
+        [value]="store.query()"
+        (valueChange)="store.setQuery($event)"
+      />
+    }
   </div>
 
-  @let filters =
-    [
-      { value: 'all', label: t('library.filters.all') },
-      { value: 'draft', label: t('status.draft') },
-      { value: 'in_review', label: t('status.in_review') },
-      { value: 'completed', label: t('status.completed') },
-      { value: 'archived', label: t('status.archived') },
-    ];
-  <lyr-filter-chips
-    [options]="filters"
-    [active]="store.status()"
-    [label]="t('library.filters.label')"
-    (changed)="onStatusChange($event)"
-  />
+  @if (!store.isEmpty()) {
+    @let filters =
+      [
+        { value: 'all', label: t('library.filters.all') },
+        { value: 'draft', label: t('status.draft') },
+        { value: 'in_review', label: t('status.in_review') },
+        { value: 'completed', label: t('status.completed') },
+        { value: 'archived', label: t('status.archived') },
+      ];
+    <lyr-filter-chips
+      [options]="filters"
+      [active]="store.status()"
+      [label]="t('library.filters.label')"
+      (changed)="onStatusChange($event)"
+    />
+  }
 
   <p class="notice" role="status">
     @if (store.notice(); as notice) {
@@ -53,10 +57,10 @@
         {{ t('library.retry') }}
       </button>
     </div>
+  } @else if (store.isEmpty()) {
+    <lyr-empty-library />
   } @else if (store.visible().length === 0) {
-    <p class="state">
-      {{ store.isFiltering() ? t('library.noResults') : t('library.empty') }}
-    </p>
+    <p class="state">{{ t('library.noResults') }}</p>
   } @else {
     <ul class="grid">
       @for (poem of store.visible(); track poem.id) {

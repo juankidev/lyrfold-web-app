@@ -86,6 +86,8 @@ The editor shows italic, bold and underline with `shared/ui/rich-text-editor` (a
 | Theming | A second theme overrides only the semantic block. Dark mode is not designed yet. |
 | Focus | 2px outside ring in `--color-focus-ring`. Components with a stretched hit area show it on the card via `:focus-within`. |
 | Responsive | One breakpoint so far: `max-width: 640px` (mobile). Content is capped at 1440px. |
+| Empty library | With no poems at all (loaded, no search, filter = all) the library shows `ui/empty-library` and hides search and filters; a search with no matches keeps the "no results" text. `PoemsLibraryStore.isEmpty` decides. The app shell is a full-height flex column so the block centers in `main`. |
+| Large button | `lyrButton size="large"` (52px tall) is for one central call to action, such as the empty state. |
 | Motion | Respect `prefers-reduced-motion` (handled globally in `_base.scss`). |
 
 ## Internationalization

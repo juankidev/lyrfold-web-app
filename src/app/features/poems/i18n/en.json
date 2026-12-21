@@ -24,8 +24,12 @@
     "loading": "Loading your poems…",
     "error": "We couldn't load your poems.",
     "retry": "Try again",
-    "empty": "Add a photo of a handwritten page, or write a poem from scratch, to create your first poem.",
     "noResults": "No poems match your search."
+  },
+  "emptyLibrary": {
+    "heading": "Your first poem starts here",
+    "body": "Add a photo of a handwritten page, or write a poem from scratch.",
+    "cta": "New poem"
   },
   "card": {
     "meta": "{pageCount, plural, one {# page} other {# pages}} · Edited {date}",

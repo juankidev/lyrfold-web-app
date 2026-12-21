@@ -26,6 +26,8 @@ export class PoemsLibraryStore {
   readonly poems = signal<readonly PoemSummary[]>([]);
   readonly loading = signal(false);
   readonly error = signal(false);
+  /** True once a load has succeeded, so an empty list is known to be a real empty library. */
+  private readonly loaded = signal(false);
   readonly status = signal<StatusFilter>('all');
   readonly query = signal('');
   /** The poem an action is running on: its buttons wait, so nothing is sent twice. */
@@ -38,6 +40,16 @@ export class PoemsLibraryStore {
     () => this.poems().filter((p) => p.status === 'in_review').length,
   );
   readonly isFiltering = computed(() => this.status() !== 'all' || this.query().trim() !== '');
+
+  /** The user has no poems at all (not a search or filter that matches nothing). */
+  readonly isEmpty = computed(
+    () =>
+      this.loaded() &&
+      !this.loading() &&
+      !this.error() &&
+      this.total() === 0 &&
+      !this.isFiltering(),
+  );
 
   readonly visible = computed(() => {
     const status = this.status();
@@ -56,6 +68,7 @@ export class PoemsLibraryStore {
       .subscribe({
         next: (poems) => {
           this.poems.set(poems);
+          this.loaded.set(true);
           this.loading.set(false);
         },
         error: () => {

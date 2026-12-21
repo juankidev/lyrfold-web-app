@@ -24,8 +24,12 @@
     "loading": "Cargando tus poemas…",
     "error": "No pudimos cargar tus poemas.",
     "retry": "Reintentar",
-    "empty": "Añade una foto de una página escrita a mano, o escribe un poema desde cero, para crear tu primer poema.",
     "noResults": "Ningún poema coincide con tu búsqueda."
+  },
+  "emptyLibrary": {
+    "heading": "Tu primer poema empieza aquí",
+    "body": "Añade una foto de una página escrita a mano, o escribe un poema desde cero.",
+    "cta": "Nuevo poema"
   },
   "card": {
     "meta": "{pageCount, plural, one {# página} other {# páginas}} · Editado el {date}",

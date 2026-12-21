@@ -10,6 +10,13 @@
   text-decoration: none; /* when the host is a link */
   cursor: pointer;
 }
+:host([data-size='large']) {
+  box-sizing: border-box;
+  min-height: 52px;
+  /* 40px: there is no --space-40 token */
+  padding: var(--space-16) calc(var(--space-16) + var(--space-24));
+  line-height: 18px;
+}
 :host([data-variant='primary']) {
   background: var(--color-accent-default);
   color: var(--color-text-on-accent);

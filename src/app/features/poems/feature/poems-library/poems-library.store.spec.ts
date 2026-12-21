@@ -38,6 +38,54 @@ describe('PoemsLibraryStore', () => {
     expect(store.error()).toBe(false);
   });
 
+  describe('isEmpty (first-poem empty state)', () => {
+    it('is false until a load finishes, so it never flashes while loading', () => {
+      const response = new Subject<PoemSummary[]>();
+      const store = setup(() => response);
+      expect(store.isEmpty()).toBe(false);
+
+      store.load();
+      expect(store.isEmpty()).toBe(false);
+
+      response.next([]);
+      expect(store.isEmpty()).toBe(true);
+    });
+
+    it('is false when the load failed', () => {
+      const store = setup(() => throwError(() => new Error('boom')));
+      store.load();
+
+      expect(store.isEmpty()).toBe(false);
+    });
+
+    it('is false when the library has poems', () => {
+      const store = setup(() => of(POEMS));
+      store.load();
+
+      expect(store.isEmpty()).toBe(false);
+    });
+
+    it('is false while a search or filter is active, even with no poems', () => {
+      const store = setup(() => of([]));
+      store.load();
+
+      store.setQuery('mar');
+      expect(store.isEmpty()).toBe(false);
+
+      store.setQuery('');
+      store.setStatus('archived');
+      expect(store.isEmpty()).toBe(false);
+    });
+
+    it('turns true when the last poem is deleted', () => {
+      const store = setup(() => of([POEMS[3]]), { remove: () => of(undefined) });
+      store.load();
+      store.remove('4');
+
+      expect(store.isEmpty()).toBe(true);
+    });
+  });
+
   it('counts poems that are in review', () => {
     const store = setup(() => of(POEMS));
     store.load();

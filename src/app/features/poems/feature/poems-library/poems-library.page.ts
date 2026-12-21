@@ -5,12 +5,13 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { Button } from '../../../../shared/ui/button/button';
 import { FilterChips } from '../../../../shared/ui/filter-chips/filter-chips';
 import { SearchField } from '../../../../shared/ui/search-field/search-field';
+import { EmptyLibrary } from '../../ui/empty-library/empty-library';
 import { PoemCard } from '../../ui/poem-card/poem-card';
 import { PoemsLibraryStore, StatusFilter } from './poems-library.store';
 
 @Component({
   selector: 'lyr-poems-library-page',
-  imports: [TranslocoDirective, Button, FilterChips, SearchField, PoemCard],
+  imports: [TranslocoDirective, Button, FilterChips, SearchField, PoemCard, EmptyLibrary],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './poems-library.page.html',
   styleUrl: './poems-library.page.scss',
