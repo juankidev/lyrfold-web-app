@@ -1,0 +1,12 @@
+<span
+  class="avatar"
+  [style.width.px]="size()"
+  [style.height.px]="size()"
+  [style.font-size.px]="size() * 0.4"
+>
+  @if (src() && !failed()) {
+    <img class="image" [src]="src()" alt="" (error)="failed.set(true)" />
+  } @else {
+    <span class="initials" aria-hidden="true">{{ initials() }}</span>
+  }
+</span>

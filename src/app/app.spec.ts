@@ -13,14 +13,22 @@ const EN = {
   app: { name: 'Lyrfold', skipToContent: 'Skip' },
   nav: { library: 'Library', newPoem: 'New poem' },
   language: { label: 'Language' },
-  account: { signedInAs: 'Signed in as {name}', signOut: 'Sign out' },
+  account: { signOut: 'Sign out' },
 };
 
-const ADA: AuthUser = { id: 'u1', name: 'Ada', email: 'ada@example.com' };
+const ADA: AuthUser = {
+  id: 'u1',
+  name: 'Ada Lovelace',
+  email: 'ada@example.com',
+  firstName: 'Ada',
+  lastName: 'Lovelace',
+  signature: null,
+};
 
 describe('App header', () => {
   const status = signal<AuthStatus>('signed-in');
   const user = signal<AuthUser | null>(ADA);
+  const avatarUrl = signal<string | null>(null);
   const signOut = vi.fn();
   let el: HTMLElement;
   let navigate: ReturnType<typeof vi.fn>;
@@ -43,7 +51,14 @@ describe('App header', () => {
         provideTranslocoMessageformat(),
         {
           provide: AuthService,
-          useValue: { enabled, status, user, signedIn: () => status() === 'signed-in', signOut },
+          useValue: {
+            enabled,
+            status,
+            user,
+            avatarUrl,
+            signedIn: () => status() === 'signed-in',
+            signOut,
+          },
         },
       ],
     }).compileComponents();
@@ -61,24 +76,51 @@ describe('App header', () => {
   beforeEach(() => {
     status.set('signed-in');
     user.set(ADA);
+    avatarUrl.set(null);
     signOut.mockReset();
   });
 
   it('shows who is signed in, and a sign-out button, with the library navigation', async () => {
     await setup(true);
 
-    expect(el.querySelector('.account')!.textContent).toContain('Signed in as Ada');
+    expect(el.querySelector('.account-name')!.textContent).toBe('Ada');
     expect(signOutButton()).toBeDefined();
     expect(el.querySelector('.nav-link')).not.toBeNull();
     expect(el.querySelector('.new-poem')).not.toBeNull();
   });
 
-  it('falls back to the email when the name is empty', async () => {
-    user.set({ ...ADA, name: '' });
+  it('greets by first name, with the initials when there is no photo', async () => {
+    await setup(true);
+
+    expect(el.querySelector('.account lyr-avatar .initials')!.textContent).toBe('AL');
+    expect(el.querySelector('.account img')).toBeNull();
+  });
+
+  it('shows the photo when there is one', async () => {
+    avatarUrl.set('https://files.example/ada.png');
 
     await setup(true);
 
-    expect(el.querySelector('.account')!.textContent).toContain('ada@example.com');
+    expect(el.querySelector('.account img')!.getAttribute('src')).toBe(
+      'https://files.example/ada.png',
+    );
+  });
+
+  it('falls back to the full name for an account without a first name', async () => {
+    user.set({ ...ADA, firstName: null, lastName: null });
+
+    await setup(true);
+
+    expect(el.querySelector('.account-name')!.textContent).toBe('Ada Lovelace');
+  });
+
+  it('falls back to the email when there is no name at all', async () => {
+    user.set({ ...ADA, firstName: null, lastName: null, name: '' });
+
+    await setup(true);
+
+    expect(el.querySelector('.account-name')!.textContent).toBe('ada@example.com');
+    expect(el.querySelector('.account .initials')!.textContent).toBe('A');
   });
 
   it('signs out and goes to the sign-in page', async () => {

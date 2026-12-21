@@ -1,0 +1,94 @@
+<ng-container *transloco="let t; prefix: 'auth'">
+  <lyr-auth-card headingSize="compact" [heading]="t('welcome.heading')" [lead]="t('welcome.lead')">
+    <lyr-step-progress
+      progress
+      [current]="2"
+      [total]="2"
+      [label]="t('steps.label', { current: 2, total: 2 })"
+    />
+
+    <div class="photo">
+      <div class="uploader">
+        <button
+          type="button"
+          class="uploader-button"
+          [class.has-photo]="store.photo()"
+          [lyrFilePicker]="accept"
+          [attr.aria-label]="store.photo() ? t('welcome.photo.change') : t('welcome.photo.add')"
+          [disabled]="store.pending()"
+          (filesPicked)="store.choosePhoto($event)"
+        >
+          <lyr-avatar [src]="store.previewUrl()" [initials]="initials()" [size]="108" />
+        </button>
+        <span class="badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20">
+            <path
+              d="M9 4 7.2 6H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-2.2L15 4H9Zm3 13a4 4 0 1 1 0-8 4 4 0 0 1 0 8Z"
+              fill="currentColor"
+            />
+          </svg>
+        </span>
+      </div>
+      <div class="photo-actions">
+        <button
+          lyrButton
+          variant="secondary"
+          type="button"
+          [lyrFilePicker]="accept"
+          [disabled]="store.pending()"
+          (filesPicked)="store.choosePhoto($event)"
+        >
+          {{ store.photo() ? t('welcome.photo.change') : t('welcome.photo.add') }}
+        </button>
+        @if (store.photo()) {
+          <button
+            lyrButton
+            variant="ghost"
+            type="button"
+            [disabled]="store.pending()"
+            (click)="store.removePhoto()"
+          >
+            {{ t('welcome.photo.remove') }}
+          </button>
+        }
+      </div>
+      <p class="caption">{{ t('welcome.photo.caption') }}</p>
+      @if (store.photoProblem(); as problem) {
+        <p class="error" role="alert">{{ t('errors.photo.' + problem) }}</p>
+      }
+    </div>
+
+    <form
+      class="form"
+      [formGroup]="form"
+      (ngSubmit)="finish()"
+      novalidate
+      [attr.aria-busy]="store.pending()"
+    >
+      <lyr-text-field
+        formControlName="signature"
+        [label]="t('fields.signature.label')"
+        [helper]="t('fields.signature.helper')"
+      />
+
+      @if (store.failure(); as key) {
+        <p class="error" role="alert">{{ t(key) }}</p>
+      }
+
+      <div class="actions">
+        <button lyrButton type="submit" [disabled]="store.pending()">
+          {{ store.pending() ? t('welcome.submitting') : t('welcome.submit') }}
+        </button>
+        <button
+          lyrButton
+          variant="ghost"
+          type="button"
+          [disabled]="store.pending()"
+          (click)="skip()"
+        >
+          {{ t('welcome.skip') }}
+        </button>
+      </div>
+    </form>
+  </lyr-auth-card>
+</ng-container>

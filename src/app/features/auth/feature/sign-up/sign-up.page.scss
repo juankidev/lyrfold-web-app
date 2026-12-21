@@ -16,3 +16,18 @@
   color: var(--color-text-accent);
   font-weight: 500;
 }
+.names {
+  display: grid;
+  // `minmax(0, …)`: a plain `1fr` never shrinks below the input's natural width and overflows the card.
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-16);
+  align-items: start;
+}
+.names > * {
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .names {
+    grid-template-columns: 1fr;
+  }
+}

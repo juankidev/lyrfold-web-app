@@ -34,8 +34,10 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   );
 };
 
-/** Where to come back to after signing in. Nothing for the library, where everyone lands. */
+/** Where to come back to after signing in. Nothing for the library or the post-sign-up step. */
 export function returnTo(url: string): { returnUrl: string } | undefined {
   const path = url.split('?')[0];
-  return path === '/' || path.startsWith('/sign-') ? undefined : { returnUrl: url };
+  return path === '/' || path === '/welcome' || path.startsWith('/sign-')
+    ? undefined
+    : { returnUrl: url };
 }

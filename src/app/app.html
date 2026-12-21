@@ -28,9 +28,10 @@
       </a>
     }
     @if (user(); as account) {
-      <span class="account" [attr.title]="account.email">{{
-        t('account.signedInAs', { name: account.name || account.email })
-      }}</span>
+      <span class="account" [attr.title]="account.email">
+        <lyr-avatar [src]="avatarUrl()" [initials]="accountInitials()" [size]="32" />
+        <span class="account-name">{{ accountName() }}</span>
+      </span>
       <button lyrButton variant="ghost" type="button" class="sign-out" (click)="signOut()">
         {{ t('account.signOut') }}
       </button>

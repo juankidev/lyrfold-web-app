@@ -9,22 +9,56 @@
   },
   "signUp": {
     "heading": "Crea tu cuenta",
-    "lead": "Reúne tus poemas manuscritos y conviértelos en texto que puedas editar.",
-    "submit": "Crear cuenta",
+    "lead": "Unos datos para que Lyrfold pueda saludarte como es debido.",
+    "submit": "Continuar",
     "submitting": "Creando tu cuenta…",
     "haveAccount": "¿Ya tienes una cuenta?",
     "toSignIn": "Iniciar sesión"
   },
+  "steps": {
+    "label": "Paso {current} de {total}"
+  },
+  "welcome": {
+    "heading": "Hazlo tuyo",
+    "lead": "Añade una foto y elige cómo se firman tus poemas. Puedes cambiar ambas cosas más tarde.",
+    "photo": {
+      "add": "Añadir una foto",
+      "change": "Cambiar foto",
+      "remove": "Quitar",
+      "caption": "JPG o PNG. La recortaremos en forma de círculo."
+    },
+    "submit": "Terminar",
+    "submitting": "Guardando…",
+    "skip": "Omitir por ahora"
+  },
   "fields": {
-    "name": { "label": "Nombre" },
-    "email": { "label": "Correo electrónico" },
+    "firstName": {
+      "label": "Nombre"
+    },
+    "lastName": {
+      "label": "Apellidos"
+    },
+    "email": {
+      "label": "Correo electrónico"
+    },
     "password": {
       "label": "Contraseña",
       "helper": "Mínimo {min} caracteres."
+    },
+    "signature": {
+      "label": "Firmar mis poemas como",
+      "helper": "Este nombre cierra tus poemas cuando los exportes. Un seudónimo también sirve."
     }
   },
   "errors": {
-    "name": { "required": "Escribe tu nombre." },
+    "firstName": {
+      "required": "Escribe tu nombre.",
+      "maxlength": "Usa como máximo {max} caracteres."
+    },
+    "lastName": {
+      "required": "Escribe tus apellidos.",
+      "maxlength": "Usa como máximo {max} caracteres."
+    },
     "email": {
       "required": "Escribe tu correo electrónico.",
       "email": "Escribe un correo válido, como nombre@ejemplo.com."
@@ -41,6 +75,11 @@
     "passwordTooLong": "La contraseña es demasiado larga. Usa como máximo 128 caracteres.",
     "emailNotVerified": "Verifica tu correo electrónico antes de iniciar sesión.",
     "network": "No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
-    "generic": "Algo salió mal. Inténtalo de nuevo."
+    "generic": "Algo salió mal. Inténtalo de nuevo.",
+    "photo": {
+      "unsupportedType": "Ese archivo no es una imagen compatible. Usa una foto JPEG, PNG o WebP.",
+      "tooLarge": "Esa foto pesa más de 5 MB. Prueba con una más pequeña.",
+      "uploadFailed": "No pudimos subir tu foto. Inténtalo de nuevo u omite este paso; podrás añadirla más tarde."
+    }
   }
 }

@@ -1,0 +1,24 @@
+:host {
+  display: inline-flex;
+  flex: none;
+}
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--lyr-avatar-bg, var(--color-bg-accent-subtle));
+  color: var(--lyr-avatar-color, var(--color-text-accent));
+}
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.initials {
+  font: 500 1em/1 var(--lyr-avatar-font, var(--font-ui));
+  letter-spacing: 0.02em;
+  user-select: none;
+}

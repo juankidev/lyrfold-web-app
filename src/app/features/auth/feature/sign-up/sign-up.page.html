@@ -1,5 +1,11 @@
 <ng-container *transloco="let t; prefix: 'auth'">
-  <lyr-auth-card [heading]="t('signUp.heading')" [lead]="t('signUp.lead')">
+  <lyr-auth-card headingSize="compact" [heading]="t('signUp.heading')" [lead]="t('signUp.lead')">
+    <lyr-step-progress
+      progress
+      [current]="1"
+      [total]="2"
+      [label]="t('steps.label', { current: 1, total: 2 })"
+    />
     <form
       class="form"
       [formGroup]="form"
@@ -7,15 +13,24 @@
       novalidate
       [attr.aria-busy]="pending()"
     >
-      @let nameError = errorKey('name');
+      @let firstNameError = errorKey('firstName');
+      @let lastNameError = errorKey('lastName');
       @let emailError = errorKey('email');
       @let passwordError = errorKey('password');
-      <lyr-text-field
-        formControlName="name"
-        autocomplete="name"
-        [label]="t('fields.name.label')"
-        [error]="nameError ? t(nameError) : ''"
-      />
+      <div class="names">
+        <lyr-text-field
+          formControlName="firstName"
+          autocomplete="given-name"
+          [label]="t('fields.firstName.label')"
+          [error]="firstNameError ? t(firstNameError, { max: nameMax }) : ''"
+        />
+        <lyr-text-field
+          formControlName="lastName"
+          autocomplete="family-name"
+          [label]="t('fields.lastName.label')"
+          [error]="lastNameError ? t(lastNameError, { max: nameMax }) : ''"
+        />
+      </div>
       <lyr-text-field
         formControlName="email"
         type="email"

@@ -28,8 +28,9 @@ describe('safeReturnUrl', () => {
     expect(safeReturnUrl(['/poems/new'])).toBeNull();
   });
 
-  it('does not return to the library or to a sign-in page', () => {
+  it('does not return to the library, a sign-in page or the welcome step', () => {
     expect(safeReturnUrl('/')).toBeNull();
+    expect(safeReturnUrl('/welcome')).toBeNull();
     expect(safeReturnUrl('/sign-in')).toBeNull();
     expect(safeReturnUrl('/sign-up?x=1')).toBeNull();
   });

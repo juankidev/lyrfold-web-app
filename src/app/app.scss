@@ -34,11 +34,18 @@ main {
   }
 }
 
-// Who is signed in. The name is context, not an action, so it is the first thing to go on a phone.
+// Who is signed in: the photo and the first name. The name is context, not an action, so it is
+// the first thing to go on a phone; the photo stays.
 .account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
   color: var(--color-text-secondary);
   font: 400 14px/1.5 var(--font-ui);
-  max-width: 240px;
+}
+.account-name {
+  max-width: 160px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -58,7 +65,7 @@ main {
     nav {
       display: none;
     }
-    .account {
+    .account-name {
       display: none;
     }
     // On a phone the action is a "+" button; the text stays for screen readers.

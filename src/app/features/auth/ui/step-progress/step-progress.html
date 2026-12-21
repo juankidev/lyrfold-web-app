@@ -1,0 +1,6 @@
+<div class="bars" aria-hidden="true">
+  @for (bar of bars(); track bar.number) {
+    <span class="bar" [class.reached]="bar.reached"></span>
+  }
+</div>
+<p class="label">{{ label() }}</p>

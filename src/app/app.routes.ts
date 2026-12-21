@@ -16,6 +16,13 @@ export const routes: Routes = [
     loadChildren: () => import('./features/auth/feature/auth.routes').then((m) => m.SIGN_UP_ROUTES),
   },
   {
+    // Step 2 of sign-up. It needs the new session, so it is not for strangers (and not requireGuest:
+    // the person is already signed in by then).
+    path: 'welcome',
+    canActivate: [requireSignedIn],
+    loadChildren: () => import('./features/auth/feature/auth.routes').then((m) => m.WELCOME_ROUTES),
+  },
+  {
     // The transcription feature owns `poems/:id/review`, `processing` and `editor`. It has its own
     // prefix: a second parent with an empty path swallows `/` and renders nothing.
     path: 'poems',

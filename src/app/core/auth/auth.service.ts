@@ -1,7 +1,9 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 
 import { API_CONFIG } from '../api/api-config';
-import { AuthApi, AuthError, AuthUser } from './auth-api';
+import { AuthApi, AuthError, AuthUser, ProfilePatch, SignUpInput } from './auth-api';
+import { ProfileApi } from './profile-api';
 
 export type AuthStatus = 'loading' | 'signed-in' | 'signed-out';
 
@@ -35,12 +37,15 @@ function expiryOf(token: string): number {
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly api = inject(AuthApi);
+  private readonly profile = inject(ProfileApi);
 
   /** Whether sign-in applies at all. False with demo data. */
   readonly enabled = !inject(API_CONFIG).useMock;
 
   readonly status = signal<AuthStatus>(this.enabled ? 'loading' : 'signed-in');
   readonly user = signal<AuthUser | null>(null);
+  /** Link to the signed-in person's photo, or null (none, not loaded yet, or it failed to load). */
+  readonly avatarUrl = signal<string | null>(null);
   readonly signedIn = computed(() => this.status() === 'signed-in');
 
   private token: CachedToken | null = null;
@@ -51,6 +56,7 @@ export class AuthService {
     if (!this.enabled) return;
     try {
       this.setUser(await this.api.session());
+      void this.refreshProfile();
     } catch {
       // Cannot tell: ask the person to sign in rather than leave the app waiting.
       this.setUser(null);
@@ -59,10 +65,42 @@ export class AuthService {
 
   async signIn(email: string, password: string): Promise<void> {
     this.setUser(await this.api.signIn(email, password));
+    void this.refreshProfile();
   }
 
-  async signUp(name: string, email: string, password: string): Promise<void> {
-    this.setUser(await this.api.signUp(name, email, password));
+  async signUp(input: SignUpInput): Promise<void> {
+    this.setUser(await this.api.signUp(input));
+    void this.refreshProfile();
+  }
+
+  /** Changes the profile fields in the auth service, then shows the change in `user`. */
+  async updateProfile(patch: ProfilePatch): Promise<void> {
+    if (!this.enabled) return;
+    await this.api.updateUser(patch);
+    this.user.update((user) => (user ? { ...user, ...patch } : user));
+  }
+
+  /** The photo changed (uploaded or removed). */
+  setAvatarUrl(url: string | null): void {
+    this.avatarUrl.set(url);
+  }
+
+  /**
+   * Loads what the API knows about the person (the photo link). Best effort and never rejects: a
+   * failure leaves the initials in place, and it must not hold up signing in. An answer that
+   * arrives after the person changed or left is dropped.
+   */
+  async refreshProfile(): Promise<void> {
+    if (!this.enabled) return;
+    const id = this.user()?.id;
+    if (!id) return;
+    let url: string | null;
+    try {
+      url = await firstValueFrom(this.profile.avatarUrl());
+    } catch {
+      url = null;
+    }
+    if (this.user()?.id === id) this.avatarUrl.set(url);
   }
 
   async signOut(): Promise<void> {
@@ -105,6 +143,7 @@ export class AuthService {
 
   private setUser(user: AuthUser | null): void {
     this.token = null;
+    this.avatarUrl.set(null);
     this.user.set(user);
     this.status.set(user ? 'signed-in' : 'signed-out');
   }

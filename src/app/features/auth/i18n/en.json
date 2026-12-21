@@ -9,22 +9,56 @@
   },
   "signUp": {
     "heading": "Create your account",
-    "lead": "Keep your handwritten poems together and turn them into text you can edit.",
-    "submit": "Create account",
+    "lead": "A few details so Lyrfold can greet you properly.",
+    "submit": "Continue",
     "submitting": "Creating your account…",
     "haveAccount": "Already have an account?",
     "toSignIn": "Sign in"
   },
+  "steps": {
+    "label": "Step {current} of {total}"
+  },
+  "welcome": {
+    "heading": "Make it yours",
+    "lead": "Add a photo and choose how your poems are signed. You can change both later.",
+    "photo": {
+      "add": "Add a photo",
+      "change": "Change photo",
+      "remove": "Remove",
+      "caption": "JPG or PNG. We will crop it to a circle."
+    },
+    "submit": "Finish",
+    "submitting": "Saving…",
+    "skip": "Skip for now"
+  },
   "fields": {
-    "name": { "label": "Name" },
-    "email": { "label": "Email" },
+    "firstName": {
+      "label": "First name"
+    },
+    "lastName": {
+      "label": "Last name"
+    },
+    "email": {
+      "label": "Email"
+    },
     "password": {
       "label": "Password",
       "helper": "At least {min} characters."
+    },
+    "signature": {
+      "label": "Sign my poems as",
+      "helper": "This name closes your poems when you export them. A pen name works too."
     }
   },
   "errors": {
-    "name": { "required": "Enter your name." },
+    "firstName": {
+      "required": "Enter your first name.",
+      "maxlength": "Use no more than {max} characters."
+    },
+    "lastName": {
+      "required": "Enter your last name.",
+      "maxlength": "Use no more than {max} characters."
+    },
     "email": {
       "required": "Enter your email.",
       "email": "Enter a valid email, like name@example.com."
@@ -41,6 +75,11 @@
     "passwordTooLong": "That password is too long. Use no more than 128 characters.",
     "emailNotVerified": "Verify your email before signing in.",
     "network": "We couldn't reach the server. Check your connection and try again.",
-    "generic": "Something went wrong. Please try again."
+    "generic": "Something went wrong. Please try again.",
+    "photo": {
+      "unsupportedType": "That file is not a supported image. Use a JPEG, PNG or WebP photo.",
+      "tooLarge": "That photo is larger than 5 MB. Try a smaller one.",
+      "uploadFailed": "We couldn't upload your photo. Try again, or skip for now. You can add it later."
+    }
   }
 }

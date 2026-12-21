@@ -1,16 +1,42 @@
 import { TestBed } from '@angular/core/testing';
+import { Observable, of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { API_CONFIG } from '../api/api-config';
-import { AuthApi, AuthError, AuthUser } from './auth-api';
+import { AuthApi, AuthError, AuthUser, ProfilePatch } from './auth-api';
 import { AuthService } from './auth.service';
+import { ProfileApi } from './profile-api';
 
-const ADA: AuthUser = { id: 'u1', name: 'Ada', email: 'ada@example.com' };
+const ADA: AuthUser = {
+  id: 'u1',
+  name: 'Ada',
+  email: 'ada@example.com',
+  firstName: null,
+  lastName: null,
+  signature: null,
+};
+const SIGN_UP = {
+  name: 'Ada Lovelace',
+  email: 'ada@example.com',
+  password: 'secret-password',
+  firstName: 'Ada',
+  lastName: 'Lovelace',
+};
 
 /** A token whose `exp` claim is `secondsFromNow` away. Only the payload matters here. */
 function tokenExpiringIn(secondsFromNow: number): string {
   const exp = Math.floor(Date.now() / 1000) + secondsFromNow;
   return `header.${btoa(JSON.stringify({ exp })).replace(/=+$/, '')}.signature`;
+}
+
+class FakeProfileApi extends ProfileApi {
+  calls = 0;
+  result: Observable<string | null> = of('https://files.example/ada.png');
+
+  override avatarUrl(): Observable<string | null> {
+    this.calls++;
+    return this.result;
+  }
 }
 
 class FakeAuthApi extends AuthApi {
@@ -21,6 +47,8 @@ class FakeAuthApi extends AuthApi {
   tokenCalls = 0;
   signOutCalls = 0;
   signOutError: Error | null = null;
+  updates: ProfilePatch[] = [];
+  updateError: Error | null = null;
 
   override async session(): Promise<AuthUser | null> {
     if (this.session$ instanceof Error) throw this.session$;
@@ -33,6 +61,10 @@ class FakeAuthApi extends AuthApi {
   override async signUp(): Promise<AuthUser> {
     if (this.signUpResult instanceof Error) throw this.signUpResult;
     return this.signUpResult;
+  }
+  override async updateUser(patch: ProfilePatch): Promise<void> {
+    if (this.updateError) throw this.updateError;
+    this.updates.push(patch);
   }
   override async signOut(): Promise<void> {
     this.signOutCalls++;
@@ -51,10 +83,15 @@ function setup(useMock = false) {
     providers: [
       { provide: API_CONFIG, useValue: { baseUrl: '/api/v1', useMock } },
       { provide: AuthApi, useClass: FakeAuthApi },
+      { provide: ProfileApi, useClass: FakeProfileApi },
       AuthService,
     ],
   });
-  return { auth: TestBed.inject(AuthService), api: TestBed.inject(AuthApi) as FakeAuthApi };
+  return {
+    auth: TestBed.inject(AuthService),
+    api: TestBed.inject(AuthApi) as FakeAuthApi,
+    profile: TestBed.inject(ProfileApi) as FakeProfileApi,
+  };
 }
 
 describe('AuthService', () => {
@@ -130,7 +167,7 @@ describe('AuthService', () => {
     it('signs up and is signed in right away', async () => {
       const { auth } = setup();
 
-      await auth.signUp('Ada', 'ada@example.com', 'secret-password');
+      await auth.signUp(SIGN_UP);
 
       expect(auth.user()).toEqual(ADA);
       expect(auth.status()).toBe('signed-in');
@@ -155,6 +192,115 @@ describe('AuthService', () => {
       await auth.signOut();
 
       expect(auth.status()).toBe('signed-out');
+    });
+  });
+
+  describe('the profile', () => {
+    const AVATAR = 'https://files.example/ada.png';
+
+    it('loads the photo link after restoring a session', async () => {
+      const { auth, api } = setup();
+      api.session$ = ADA;
+
+      await auth.restore();
+
+      await vi.waitFor(() => expect(auth.avatarUrl()).toBe(AVATAR));
+    });
+
+    it('loads the photo link after signing in and after signing up', async () => {
+      const { auth, profile } = setup();
+
+      await auth.signIn('ada@example.com', 'secret-password');
+      await vi.waitFor(() => expect(auth.avatarUrl()).toBe(AVATAR));
+      await auth.signOut();
+      await auth.signUp(SIGN_UP);
+
+      await vi.waitFor(() => expect(auth.avatarUrl()).toBe(AVATAR));
+      expect(profile.calls).toBe(2);
+    });
+
+    it('is signed in even when the photo cannot be loaded', async () => {
+      const { auth, profile } = setup();
+      profile.result = throwError(() => new Error('API down'));
+
+      await auth.signIn('ada@example.com', 'secret-password');
+      await auth.refreshProfile();
+
+      expect(auth.status()).toBe('signed-in');
+      expect(auth.avatarUrl()).toBeNull();
+    });
+
+    it('does not wait for the photo before signing in', async () => {
+      const { auth, profile } = setup();
+      profile.result = new Subject<string | null>();
+
+      await auth.signIn('ada@example.com', 'secret-password');
+
+      expect(auth.status()).toBe('signed-in');
+    });
+
+    it('forgets the photo on sign out', async () => {
+      const { auth } = setup();
+      await auth.signIn('ada@example.com', 'secret-password');
+      await auth.refreshProfile();
+
+      await auth.signOut();
+
+      expect(auth.avatarUrl()).toBeNull();
+    });
+
+    it('drops a photo link that arrives after the person left', async () => {
+      const { auth, profile } = setup();
+      const late = new Subject<string | null>();
+      profile.result = late;
+      await auth.signIn('ada@example.com', 'secret-password');
+
+      await auth.signOut();
+      late.next(AVATAR);
+      late.complete();
+      await new Promise((resolve) => setTimeout(resolve));
+
+      expect(auth.avatarUrl()).toBeNull();
+    });
+
+    it('lets the screens set the photo link', () => {
+      const { auth } = setup();
+
+      auth.setAvatarUrl('https://files.example/new.png');
+
+      expect(auth.avatarUrl()).toBe('https://files.example/new.png');
+    });
+
+    it('sends profile changes to the auth service and shows them in the user', async () => {
+      const { auth, api } = setup();
+      await auth.signIn('ada@example.com', 'secret-password');
+
+      await auth.updateProfile({ signature: 'A. Lovelace' });
+
+      expect(api.updates).toEqual([{ signature: 'A. Lovelace' }]);
+      expect(auth.user()?.signature).toBe('A. Lovelace');
+      expect(auth.user()?.email).toBe('ada@example.com');
+    });
+
+    it('keeps the user as it was when the change is refused', async () => {
+      const { auth, api } = setup();
+      await auth.signIn('ada@example.com', 'secret-password');
+      api.updateError = new AuthError('UNAUTHORIZED');
+
+      await expect(auth.updateProfile({ signature: 'X' })).rejects.toBeInstanceOf(AuthError);
+
+      expect(auth.user()?.signature).toBeNull();
+    });
+
+    it('does nothing with demo data: no request at all', async () => {
+      const { auth, api, profile } = setup(true);
+
+      await auth.refreshProfile();
+      await auth.updateProfile({ signature: 'X' });
+
+      expect(profile.calls).toBe(0);
+      expect(api.updates).toEqual([]);
+      expect(auth.avatarUrl()).toBeNull();
     });
   });
 

@@ -1,0 +1,25 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.bars {
+  display: flex;
+  gap: var(--space-8);
+}
+.bar {
+  flex: 1;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--color-border-subtle);
+}
+.bar.reached {
+  background: var(--color-accent-default);
+}
+.label {
+  margin: 0;
+  color: var(--color-text-accent);
+  font: 500 12px/1.5 var(--font-ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}

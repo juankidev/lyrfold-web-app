@@ -20,16 +20,16 @@ const EN = {
     },
     signUp: {
       heading: 'Create your account',
-      lead: 'Keep your handwritten poems together and turn them into text you can edit.',
-      submit: 'Create account',
+      lead: 'A few details so Lyrfold can greet you properly.',
+      submit: 'Continue',
       submitting: 'Creating your account\u2026',
       haveAccount: 'Already have an account?',
       toSignIn: 'Sign in',
     },
+    steps: { label: 'Step {current} of {total}' },
     fields: {
-      name: {
-        label: 'Name',
-      },
+      firstName: { label: 'First name' },
+      lastName: { label: 'Last name' },
       email: {
         label: 'Email',
       },
@@ -39,8 +39,13 @@ const EN = {
       },
     },
     errors: {
-      name: {
-        required: 'Enter your name.',
+      firstName: {
+        required: 'Enter your first name.',
+        maxlength: 'Use no more than {max} characters.',
+      },
+      lastName: {
+        required: 'Enter your last name.',
+        maxlength: 'Use no more than {max} characters.',
       },
       email: {
         required: 'Enter your email.',
@@ -76,7 +81,7 @@ describe('SignUpPage', () => {
   let fixture: ComponentFixture<SignUpPage>;
   let el: HTMLElement;
   let auth: { signUp: ReturnType<typeof vi.fn> };
-  let navigateByUrl: ReturnType<typeof vi.fn>;
+  let navigate: ReturnType<typeof vi.fn>;
 
   async function setup(returnUrl?: string): Promise<void> {
     auth = { signUp: vi.fn().mockResolvedValue(undefined) };
@@ -95,7 +100,7 @@ describe('SignUpPage', () => {
       ],
     }).compileComponents();
 
-    navigateByUrl = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     fixture = TestBed.createComponent(SignUpPage);
     if (returnUrl !== undefined) fixture.componentRef.setInput('returnUrl', returnUrl);
     fixture.autoDetectChanges();
@@ -112,7 +117,8 @@ describe('SignUpPage', () => {
     );
 
   async function submit(password = 'correct horse'): Promise<void> {
-    type(el, 'Name', 'Ada');
+    type(el, 'First name', 'Ada');
+    type(el, 'Last name', 'Lovelace');
     type(el, 'Email', 'ada@example.com');
     type(el, 'Password', password);
     el.querySelector('form')!.dispatchEvent(new Event('submit'));
@@ -125,21 +131,93 @@ describe('SignUpPage', () => {
     expect(document.activeElement).toBe(el.querySelector('input'));
   });
 
-  it('submits what was typed to the auth service and opens the library', async () => {
+  it('says it is the first of two steps', async () => {
+    await setup();
+
+    expect(el.querySelector('lyr-step-progress')!.textContent).toContain('Step 1 of 2');
+    expect(el.querySelector('button[type="submit"]')!.textContent).toContain('Continue');
+  });
+
+  it('submits the names, composed into one, with the email and password', async () => {
     await setup();
 
     await submit();
 
-    expect(auth.signUp).toHaveBeenCalledWith(...['Ada', 'ada@example.com', 'correct horse']);
-    expect(navigateByUrl).toHaveBeenCalledWith('/');
+    expect(auth.signUp).toHaveBeenCalledWith({
+      name: 'Ada Lovelace',
+      firstName: 'Ada',
+      lastName: 'Lovelace',
+      email: 'ada@example.com',
+      password: 'correct horse',
+    });
   });
 
-  it('goes back to where the person was heading', async () => {
+  it('trims the names and joins them with a single space', async () => {
+    await setup();
+    type(el, 'Email', 'ada@example.com');
+    type(el, 'Password', 'correct horse');
+    type(el, 'First name', '  Ada ');
+    type(el, 'Last name', '   Lovelace  ');
+
+    el.querySelector('form')!.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    expect(auth.signUp).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'Ada Lovelace', firstName: 'Ada', lastName: 'Lovelace' }),
+    );
+  });
+
+  it('goes on to the profile step', async () => {
+    await setup();
+
+    await submit();
+
+    expect(navigate).toHaveBeenCalledWith(['/welcome'], { queryParams: {} });
+  });
+
+  it('keeps the return address for the last step', async () => {
     await setup('/poems/p1/editor');
 
     await submit();
 
-    expect(navigateByUrl).toHaveBeenCalledWith('/poems/p1/editor');
+    expect(navigate).toHaveBeenCalledWith(['/welcome'], {
+      queryParams: { returnUrl: '/poems/p1/editor' },
+    });
+  });
+
+  it.each([
+    ['First name', 'Enter your first name.'],
+    ['Last name', 'Enter your last name.'],
+  ])('does not accept a blank %s', async (label, message) => {
+    await setup();
+    type(el, 'First name', 'Ada');
+    type(el, 'Last name', 'Lovelace');
+    type(el, 'Email', 'ada@example.com');
+    type(el, 'Password', 'correct horse');
+    type(el, label, '   ');
+
+    el.querySelector('form')!.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    expect(fieldAlerts()).toEqual([message]);
+    expect(auth.signUp).not.toHaveBeenCalled();
+  });
+
+  it.each(['First name', 'Last name'])('accepts %s of 80 characters, not 81', async (label) => {
+    await setup();
+    await submit();
+    type(el, label, 'x'.repeat(81));
+    el.querySelector('form')!.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    expect(fieldAlerts()).toEqual(['Use no more than 80 characters.']);
+    expect(auth.signUp).toHaveBeenCalledTimes(1);
+
+    type(el, label, 'x'.repeat(80));
+    el.querySelector('form')!.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    expect(auth.signUp).toHaveBeenCalledTimes(2);
   });
 
   it.each(['https://evil.example/', '//evil.example', '/\\evil.example'])(
@@ -149,7 +227,7 @@ describe('SignUpPage', () => {
 
       await submit();
 
-      expect(navigateByUrl).toHaveBeenCalledWith('/');
+      expect(navigate).toHaveBeenCalledWith(['/welcome'], { queryParams: {} });
     },
   );
 
@@ -184,7 +262,7 @@ describe('SignUpPage', () => {
 
     expect(submitButton().disabled).toBe(true);
     expect(submitButton().textContent).toContain('…');
-    expect(navigateByUrl).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it('does not send the form twice while a request is pending', async () => {
@@ -213,7 +291,7 @@ describe('SignUpPage', () => {
 
       expect(alert()).toBe(message);
       expect(el.textContent).not.toContain('Server says');
-      expect(navigateByUrl).not.toHaveBeenCalled();
+      expect(navigate).not.toHaveBeenCalled();
       expect(submitButton().disabled).toBe(false);
     },
   );
@@ -227,7 +305,7 @@ describe('SignUpPage', () => {
     await submit();
 
     expect(alert()).toBeUndefined();
-    expect(navigateByUrl).toHaveBeenCalledWith('/');
+    expect(navigate).toHaveBeenCalledWith(['/welcome'], { queryParams: {} });
   });
 
   it('links to the other page and carries the return address along', async () => {
@@ -286,9 +364,10 @@ describe('SignUpPage', () => {
     await setup();
     const inputs = Array.from(el.querySelectorAll('input'));
 
-    expect(inputs.map((i) => i.type)).toEqual(['text', 'email', 'password']);
+    expect(inputs.map((i) => i.type)).toEqual(['text', 'text', 'email', 'password']);
     expect(inputs.map((i) => i.getAttribute('autocomplete'))).toEqual([
-      'name',
+      'given-name',
+      'family-name',
       'email',
       'new-password',
     ]);

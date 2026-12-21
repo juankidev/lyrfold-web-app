@@ -11,7 +11,6 @@
     "label": "Language"
   },
   "account": {
-    "signedInAs": "Signed in as {name}",
     "signOut": "Sign out"
   }
 }

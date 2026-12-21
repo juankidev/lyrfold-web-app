@@ -22,10 +22,16 @@ h1 {
   color: var(--color-text-secondary);
   font-size: 16px;
 }
+:host([data-heading='compact']) h1 {
+  font-size: 28px;
+}
 .footer {
   margin: 0;
   color: var(--color-text-secondary);
   font-size: 14px;
+}
+.footer:empty {
+  display: none;
 }
 @media (max-width: 640px) {
   :host {

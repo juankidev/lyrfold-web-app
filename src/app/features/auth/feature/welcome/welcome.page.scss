@@ -1,0 +1,86 @@
+.photo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-12);
+  text-align: center;
+}
+.uploader {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  // Shown while there is no photo, as the avatar's placeholder.
+  --lyr-avatar-bg: var(--color-bg-sunken);
+  --lyr-avatar-color: var(--color-text-secondary);
+  --lyr-avatar-font: var(--font-display);
+}
+.uploader-button {
+  display: block;
+  box-sizing: border-box;
+  width: 112px;
+  height: 112px;
+  padding: 0;
+  border: 2px dashed var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-sunken);
+  cursor: pointer;
+}
+.uploader-button.has-photo {
+  border-style: solid;
+  border-color: var(--color-border-subtle);
+}
+.uploader-button:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+.uploader-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+// The camera badge sits on the circle's bottom-right edge; the surface-colored ring separates it from the photo.
+.badge {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--color-bg-surface);
+  border-radius: var(--radius-full);
+  background: var(--color-accent-default);
+  color: var(--color-text-on-accent);
+  pointer-events: none;
+}
+.photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-8);
+}
+.caption {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.error {
+  margin: 0;
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--color-status-error);
+  border-radius: var(--radius-md);
+  background: var(--color-status-error-bg);
+  color: var(--color-text-primary);
+  font-size: 14px;
+}

@@ -81,6 +81,20 @@ describe('app routes', () => {
       },
     );
 
+    it('sends a stranger from the welcome step to sign-in, without a way back to it', async () => {
+      const result = await open('/welcome', signedOut);
+
+      expect(result.component).toMatch(/^_?SignInPage$/);
+      expect(result.url).toBe('/sign-in');
+    });
+
+    it('opens the welcome step for someone signed in, keeping the return address', async () => {
+      const result = await open('/welcome?returnUrl=%2Fpoems%2Fnew', signedIn);
+
+      expect(result.component).toMatch(/^_?WelcomePage$/);
+      expect(result.url).toBe('/welcome?returnUrl=%2Fpoems%2Fnew');
+    });
+
     it('lets someone signed in reach the editor', async () => {
       expect((await open('/poems/p1/editor', signedIn)).component).toMatch(/^_?EditorPage$/);
     });
