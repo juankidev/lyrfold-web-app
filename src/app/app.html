@@ -28,10 +28,15 @@
       </a>
     }
     @if (user(); as account) {
-      <span class="account" [attr.title]="account.email">
+      <a
+        class="account"
+        routerLink="/profile"
+        [attr.title]="account.email"
+        [attr.aria-label]="t('account.editProfile', { name: accountName() })"
+      >
         <lyr-avatar [src]="avatarUrl()" [initials]="accountInitials()" [size]="32" />
         <span class="account-name">{{ accountName() }}</span>
-      </span>
+      </a>
       <button lyrButton variant="ghost" type="button" class="sign-out" (click)="signOut()">
         {{ t('account.signOut') }}
       </button>

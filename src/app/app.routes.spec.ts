@@ -95,9 +95,27 @@ describe('app routes', () => {
       expect(result.url).toBe('/welcome?returnUrl=%2Fpoems%2Fnew');
     });
 
+    it('sends a stranger from the profile page to sign-in and remembers the way back', async () => {
+      const result = await open('/profile', signedOut);
+
+      expect(result.component).toMatch(/^_?SignInPage$/);
+      expect(result.url).toBe('/sign-in?returnUrl=%2Fprofile');
+    });
+
+    it('opens the profile page for someone signed in', async () => {
+      const result = await open('/profile', signedIn);
+
+      expect(result.component).toMatch(/^_?EditProfilePage$/);
+      expect(result.url).toBe('/profile');
+    });
+
     it('lets someone signed in reach the editor', async () => {
       expect((await open('/poems/p1/editor', signedIn)).component).toMatch(/^_?EditorPage$/);
     });
+  });
+
+  it('opens the profile page with demo data, which explains there is nothing to edit', async () => {
+    expect((await open('/profile')).component).toMatch(/^_?EditProfilePage$/);
   });
 
   it('has no sign-in pages with demo data', async () => {

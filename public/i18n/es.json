@@ -11,6 +11,7 @@
     "label": "Idioma"
   },
   "account": {
-    "signOut": "Cerrar sesión"
+    "signOut": "Cerrar sesión",
+    "editProfile": "Editar perfil: {name}"
   }
 }

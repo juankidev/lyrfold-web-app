@@ -1,0 +1,61 @@
+{
+  "back": "Volver a la biblioteca",
+  "heading": "Editar perfil",
+  "lead": "Cambia cómo te saluda Lyrfold y cómo se firman tus poemas.",
+  "unavailable": "No hay una cuenta que editar mientras Lyrfold funciona con datos de demostración.",
+  "photo": {
+    "heading": "Foto",
+    "add": "Agregar una foto",
+    "change": "Cambiar foto",
+    "remove": "Quitar foto",
+    "caption": "JPG, PNG o WebP, de hasta 5 MB. La recortaremos en un círculo.",
+    "updated": "Tu foto se actualizó.",
+    "removed": "Tu foto se quitó."
+  },
+  "details": {
+    "heading": "Tus datos"
+  },
+  "fields": {
+    "firstName": {
+      "label": "Nombre"
+    },
+    "lastName": {
+      "label": "Apellido"
+    },
+    "signature": {
+      "label": "Firmar mis poemas como",
+      "helper": "Este nombre cierra tus poemas cuando los exportas. Un seudónimo también sirve."
+    }
+  },
+  "submit": "Guardar cambios",
+  "submitting": "Guardando…",
+  "saved": "Tus cambios se guardaron.",
+  "errors": {
+    "firstName": {
+      "required": "Ingresa tu nombre.",
+      "maxlength": "Usa como máximo {max} caracteres."
+    },
+    "lastName": {
+      "required": "Ingresa tu apellido.",
+      "maxlength": "Usa como máximo {max} caracteres."
+    },
+    "signature": {
+      "maxlength": "Usa como máximo {max} caracteres."
+    },
+    "invalidName": "Tu nombre y apellido juntos deben tener entre 1 y 161 caracteres.",
+    "invalidCredentials": "Tu sesión ya no es válida. Inicia sesión de nuevo e inténtalo otra vez.",
+    "emailTaken": "Ese correo ya está en uso.",
+    "invalidEmail": "Ese correo no es válido.",
+    "passwordTooShort": "Esa contraseña es demasiado corta.",
+    "passwordTooLong": "Esa contraseña es demasiado larga.",
+    "emailNotVerified": "Primero verifica tu correo.",
+    "network": "No pudimos conectarnos con el servidor. Revisa tu conexión e inténtalo de nuevo.",
+    "generic": "No pudimos guardar tus cambios. Inténtalo de nuevo.",
+    "photo": {
+      "unsupportedType": "Ese archivo no es una imagen compatible. Usa una foto JPEG, PNG o WebP.",
+      "tooLarge": "Esa foto pesa más de 5 MB. Prueba con una más pequeña.",
+      "uploadFailed": "No pudimos subir tu foto. Inténtalo de nuevo.",
+      "removeFailed": "No pudimos quitar tu foto. Inténtalo de nuevo."
+    }
+  }
+}

@@ -32,6 +32,20 @@ function tokenExpiringIn(secondsFromNow: number): string {
 class FakeProfileApi extends ProfileApi {
   calls = 0;
   result: Observable<string | null> = of('https://files.example/ada.png');
+  uploads: File[] = [];
+  uploadResult: Observable<string> = of('https://files.example/uploaded.png');
+  removals = 0;
+  removeResult: Observable<void> = of(undefined);
+
+  override uploadAvatar(image: File): Observable<string> {
+    this.uploads.push(image);
+    return this.uploadResult;
+  }
+
+  override removeAvatar(): Observable<void> {
+    this.removals++;
+    return this.removeResult;
+  }
 
   override avatarUrl(): Observable<string | null> {
     this.calls++;
@@ -292,12 +306,60 @@ describe('AuthService', () => {
       expect(auth.user()?.signature).toBeNull();
     });
 
+    it('uploads a new photo and shows its link', async () => {
+      const { auth, profile } = setup();
+      await auth.signIn('ada@example.com', 'secret-password');
+      const file = new File(['x'], 'me.png', { type: 'image/png' });
+
+      await auth.uploadAvatar(file);
+
+      expect(profile.uploads).toEqual([file]);
+      expect(auth.avatarUrl()).toBe('https://files.example/uploaded.png');
+    });
+
+    it('keeps the current photo when the upload fails', async () => {
+      const { auth, profile } = setup();
+      await auth.signIn('ada@example.com', 'secret-password');
+      await vi.waitFor(() => expect(auth.avatarUrl()).toBe(AVATAR));
+      profile.uploadResult = throwError(() => new Error('too large'));
+
+      await expect(auth.uploadAvatar(new File(['x'], 'me.png'))).rejects.toThrow('too large');
+
+      expect(auth.avatarUrl()).toBe(AVATAR);
+    });
+
+    it('removes the photo and clears its link', async () => {
+      const { auth, profile } = setup();
+      await auth.signIn('ada@example.com', 'secret-password');
+      await vi.waitFor(() => expect(auth.avatarUrl()).toBe(AVATAR));
+
+      await auth.removeAvatar();
+
+      expect(profile.removals).toBe(1);
+      expect(auth.avatarUrl()).toBeNull();
+    });
+
+    it('keeps the photo when removing it fails', async () => {
+      const { auth, profile } = setup();
+      await auth.signIn('ada@example.com', 'secret-password');
+      await vi.waitFor(() => expect(auth.avatarUrl()).toBe(AVATAR));
+      profile.removeResult = throwError(() => new Error('boom'));
+
+      await expect(auth.removeAvatar()).rejects.toThrow('boom');
+
+      expect(auth.avatarUrl()).toBe(AVATAR);
+    });
+
     it('does nothing with demo data: no request at all', async () => {
       const { auth, api, profile } = setup(true);
 
       await auth.refreshProfile();
       await auth.updateProfile({ signature: 'X' });
+      await auth.uploadAvatar(new File(['x'], 'me.png'));
+      await auth.removeAvatar();
 
+      expect(profile.uploads).toEqual([]);
+      expect(profile.removals).toBe(0);
       expect(profile.calls).toBe(0);
       expect(api.updates).toEqual([]);
       expect(auth.avatarUrl()).toBeNull();

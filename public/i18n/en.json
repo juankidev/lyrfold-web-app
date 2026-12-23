@@ -11,6 +11,7 @@
     "label": "Language"
   },
   "account": {
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "editProfile": "Edit profile: {name}"
   }
 }
