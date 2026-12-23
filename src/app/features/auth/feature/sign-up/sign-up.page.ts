@@ -19,8 +19,8 @@ import { TextField } from '../../../../shared/ui/text-field/text-field';
 import { AuthCard } from '../../ui/auth-card/auth-card';
 import { StepProgress } from '../../ui/step-progress/step-progress';
 import { safeReturnUrl } from '../auth-redirect';
-import { authErrorKey, fieldErrorKey } from '../auth-errors';
-import { notBlank } from '../not-blank';
+import { authErrorKey, fieldErrorKey } from '../../../../core/auth/auth-errors';
+import { notBlank } from '../../../../shared/utils/not-blank';
 
 /** The auth service's password rules (`lyrfold-auth/src/auth.ts`). */
 export const PASSWORD_MIN_LENGTH = 8;

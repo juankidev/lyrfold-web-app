@@ -12,7 +12,7 @@ import { TextField } from '../../../../shared/ui/text-field/text-field';
 import { AuthCard } from '../../ui/auth-card/auth-card';
 import { StepProgress } from '../../ui/step-progress/step-progress';
 import { safeReturnUrl } from '../auth-redirect';
-import { AVATAR_TYPES } from './avatar-rules';
+import { AVATAR_TYPES } from '../../../../shared/utils/avatar-rules';
 import { WelcomeStore } from './welcome.store';
 
 /** Step 2 of sign-up: a photo and how the person signs their poems. Both can wait. */

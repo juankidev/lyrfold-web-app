@@ -17,7 +17,7 @@ import { Button } from '../../../../shared/ui/button/button';
 import { TextField } from '../../../../shared/ui/text-field/text-field';
 import { AuthCard } from '../../ui/auth-card/auth-card';
 import { safeReturnUrl } from '../auth-redirect';
-import { authErrorKey, fieldErrorKey } from '../auth-errors';
+import { authErrorKey, fieldErrorKey } from '../../../../core/auth/auth-errors';
 
 @Component({
   selector: 'lyr-sign-in-page',

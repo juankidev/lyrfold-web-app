@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthError } from '../../../../core/auth/auth-api';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { ProfileApi } from '../../../../core/auth/profile-api';
-import { AVATAR_MAX_BYTES } from './avatar-rules';
+import { AVATAR_MAX_BYTES } from '../../../../shared/utils/avatar-rules';
 import { WelcomeStore } from './welcome.store';
 
 const png = (size = 1000): File => {
