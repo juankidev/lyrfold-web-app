@@ -339,6 +339,13 @@ describe('RichTextEditor', () => {
       expect(button('Italic').disabled).toBe(false);
     });
 
+    it('keeps room below the cursor, so the page follows the verse being written', async () => {
+      await render('one');
+
+      expect(editor().view.someProp('scrollThreshold')).toMatchObject({ bottom: 160 });
+      expect(editor().view.someProp('scrollMargin')).toMatchObject({ bottom: 160 });
+    });
+
     it('destroys the editor with the component', async () => {
       await render('one');
       const destroy = vi.spyOn(editor(), 'destroy');

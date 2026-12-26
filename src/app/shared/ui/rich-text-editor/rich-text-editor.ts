@@ -50,6 +50,9 @@ const ShiftEnterNewLine = Extension.create({
   },
 });
 
+/** Space, in pixels, kept between the cursor and the edges of the window while writing. */
+const CURSOR_ROOM = { top: 80, right: 0, bottom: 160, left: 0 };
+
 /**
  * Plain text with italic, bold and underline, in an editor (TipTap/ProseMirror) that keeps the
  * text as it is: one paragraph per line, whitespace preserved. It knows nothing about the
@@ -158,6 +161,9 @@ export class RichTextEditor {
       content: textToDoc(this.value(), this.spans()),
       editable: !this.disabled(),
       editorProps: {
+        // The page scrolls on its own before the cursor reaches the bottom of the window.
+        scrollThreshold: CURSOR_ROOM,
+        scrollMargin: CURSOR_ROOM,
         attributes: () => ({
           class: 'lyr-rte__content',
           role: 'textbox',
