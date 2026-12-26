@@ -19,6 +19,7 @@ A short log of decisions that are easy to question later. Each entry says what w
 | 13  | Inline formatting: TipTap editor, plain text plus format spans           | Accepted          |
 | 14  | Sign-in state in `core`, one feature for the pages                       | Accepted          |
 | 15  | Two-step sign-up; profile in `core/auth`; avatar owned by the API        | Accepted          |
+| 16  | Own spell check: Hunspell in a worker, marks as editor decorations       | Accepted          |
 
 ## 1. Zoneless, signals-first Angular
 
@@ -127,6 +128,16 @@ Related: the library opens the review by navigating to `/poems/:id/review`. Only
 **Why:** The header and the guards need the profile, and `core` may not import a feature. Account details belong to the auth service, but files and their access belong to the API, which already stores images. Splitting the sign-up keeps each page short, and the account exists after step 1, so abandoning step 2 loses nothing.
 **Trade-offs:** The link expires, so a very long session may show initials until the next reload (the `Avatar` falls back when the image fails). The photo is checked in the browser (type, 5 MB) and again by the API. A failed upload after a saved signature leaves the page open to retry or skip. The photo and the names can be changed later in `/profile` (`features/profile`), which reuses the sign-up rules; they moved to `shared/utils` (`avatar-rules`, `not-blank`) and `core/auth` (`auth-errors`) so both features can import them.
 **Revisit if:** links must outlive a session (then the API serves the image through an authenticated URL instead).
+
+## 16. Own spell check: Hunspell in a worker, marks as editor decorations
+
+**Chosen:** The editor marks spelling itself instead of relying on the browser. `shared/spell-check` holds the contract (`SpellChecker`), tokenizer, language detector, ProseMirror plugin and a module worker running `@farscrl/hunspell-wasm`. The title became `lyr-single-line-editor` (TipTap, one line) so title and text share the plugin; a long title wraps instead of scrolling. In `transcription`, `SpellingStore` (per editor) decides which **words** are wrong, never where they are, so a late answer can not mark the wrong place. `IgnoredWordsStore` (one per feature) sends ignore and restore requests one at a time, so leaving the screen does not cancel them, and reads the list again for each poem.
+**Dictionaries:** RLA-ES 2.9 `es` in `dictionaries/es/` and `dictionary-en` from `node_modules`, both served unmodified with their licenses. `voseo-supplement.ts` and `tuteo-supplement.ts` add the missing forms in memory. The tuteo list writes each accented imperative stem out ("recuérda") instead of conjugating, so it can not invent wrong forms; verbs outside the lists are still marked. `node --test dictionaries/` checks the real dictionaries.
+**Behaviour:** Nothing is marked until the ignored words are known; if they can not be loaded, the text is checked without them and the page says so. A word is hidden as soon as it is ignored and marked again if the server does not confirm it (10 s timeout). The list shows only confirmed words. The undo notice stays until the next action and never expires by time. The word at the cursor is not marked while it is being written.
+**Why:** The browser's checker depends on each user's settings, has no voseo control and no ignore list that follows the author.
+**Trade-offs:** About 430 kB of worker (gzipped) plus 340 kB of Spanish or 225 kB of English dictionary, loaded on demand. Some errors are accepted: the dictionary and the voseo list accept a few unaccented forms ("hablala").
+**Not verified:** Load time, memory, IME composition and keyboard autocorrection on a real phone (the spec asks for it before adoption); screen reader and touch.
+**Revisit if:** the phone check exceeds 3 s or 100 MiB (`nspell` is the fallback behind the same interface), or a third language is added.
 
 ## Assumptions waiting for the backend
 

@@ -41,18 +41,46 @@
       </lyr-poem-bar>
 
       <div class="layout">
-        <section class="writing">
+        <section #writing class="writing">
           <p class="eyebrow">
             {{ t('editor.eyebrow', { number: store.current()?.versionNumber }) }}
           </p>
-          <input
+          <div class="spelling">
+            <label class="spelling-language">
+              {{ t('editor.spelling.language') }}
+              <select
+                class="select"
+                [attr.aria-label]="t('editor.spelling.language')"
+                (change)="onLanguage($event)"
+              >
+                @for (language of languages; track language.code) {
+                  <option
+                    [value]="language.code"
+                    [selected]="language.code === spelling.language()"
+                    [attr.lang]="language.code"
+                  >
+                    {{ language.name }}
+                  </option>
+                }
+              </select>
+            </label>
+            @if (spelling.misspelled().size > 0) {
+              <button lyrButton variant="ghost" type="button" (click)="nextWarning()">
+                {{ t('editor.spelling.next') }}
+              </button>
+            }
+          </div>
+          <lyr-single-line-editor
             class="poem-title"
-            type="text"
             [formControl]="title"
-            [attr.aria-label]="t('editor.titleLabel')"
+            [label]="t('editor.titleLabel')"
             [placeholder]="t('poem.untitled')"
-            (blur)="commitTitle()"
-            (keydown.enter)="commitTitle()"
+            [lang]="spelling.language()"
+            [misspelled]="spelling.misspelled()"
+            (blurred)="commitTitle()"
+            (submitted)="commitTitle()"
+            (spellingRequested)="openWarning('title', $event)"
+            (spellingDismissed)="warning.set(null)"
           />
           <lyr-rich-text-editor
             class="text"
@@ -65,7 +93,11 @@
             [underlineLabel]="t('editor.format.underline')"
             [undoLabel]="t('editor.format.undo')"
             [redoLabel]="t('editor.format.redo')"
+            [lang]="spelling.language()"
+            [misspelled]="spelling.misspelled()"
             (changed)="onText($event)"
+            (spellingRequested)="openWarning('text', $event)"
+            (spellingDismissed)="warning.set(null)"
           />
 
           <div class="feedback">
@@ -85,12 +117,53 @@
             @if (store.poemProblem()) {
               <p class="note" role="alert">{{ t('editor.poemFailed') }}</p>
             }
+            @if (spelling.unavailable()) {
+              <p class="note" role="status">{{ t('editor.spelling.unavailable') }}</p>
+            }
+            @if (ignored.problem(); as problem) {
+              <p class="note" role="status">{{ t('editor.spelling.problem.' + problem) }}</p>
+            }
             @if (store.saveState() === 'error' && store.dirty()) {
               <button lyrButton variant="ghost" type="button" (click)="store.saveNow()">
                 {{ t('review.retry') }}
               </button>
             }
           </div>
+
+          <!-- Always present, so screen readers hear what appears in it. -->
+          <div class="ignored-notice" role="status">
+            @if (titleUndo(); as word) {
+              <div class="undo title-undo">
+                <span>{{ t('editor.spelling.replacedInTitle', { word }) }}</span>
+                <button lyrButton variant="ghost" type="button" (click)="undoTitle()">
+                  {{ t('editor.spelling.undo') }}
+                </button>
+              </div>
+            }
+            @if (ignored.lastIgnored(); as word) {
+              <div class="undo">
+                <span>{{ t('editor.spelling.ignoredNotice', { word }) }}</span>
+                <button lyrButton variant="ghost" type="button" (click)="undoIgnore(word)">
+                  {{ t('editor.spelling.undo') }}
+                </button>
+              </div>
+            }
+          </div>
+
+          @if (warning(); as open) {
+            <lyr-spelling-popover
+              class="warning"
+              [style.top.px]="open.top"
+              [style.left.px]="open.left"
+              [word]="open.request.misspelling.word"
+              [suggestions]="open.suggestions"
+              [language]="spelling.language()"
+              [takesFocus]="open.request.viaKeyboard"
+              (chosen)="replaceWord($event)"
+              (ignored)="ignoreWord()"
+              (closed)="closeWarning($event)"
+            />
+          }
         </section>
 
         <aside class="side">
@@ -125,6 +198,10 @@
               {{ t('editor.addPages') }}
             </a>
             <p class="hint" id="add-pages-hint">{{ t('editor.addPagesHint') }}</p>
+          </section>
+          <section>
+            <h2>{{ t('editor.ignored.title') }}</h2>
+            <lyr-ignored-words-list [words]="ignored.words()" (removed)="ignored.restore($event)" />
           </section>
           <section>
             <h2>{{ t('editor.versions') }}</h2>

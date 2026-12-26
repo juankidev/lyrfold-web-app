@@ -34,6 +34,8 @@ import {
   sameSpans,
   textToDoc,
 } from '../../utils/rich-text';
+import { setMisspelled, SpellMarks } from '../../spell-check/spell-plugin';
+import { SpellingRequest, SpellRequests, spellSurface } from '../../spell-check/spell-surface';
 
 interface FormatTool {
   readonly type: FormatType;
@@ -83,8 +85,20 @@ export class RichTextEditor {
   readonly undoLabel = input.required<string>();
   readonly redoLabel = input.required<string>();
 
+  /** Language of the text. */
+  readonly lang = input('');
+  /** The words to mark as misspelled. */
+  readonly misspelled = input<ReadonlySet<string>>(new Set());
+
   /** The user changed the text or its formatting. */
   readonly changed = output<RichText>();
+  readonly spellingRequested = output<SpellingRequest>();
+  readonly spellingDismissed = output<void>();
+
+  readonly spelling = spellSurface(
+    () => this.editor,
+    (request) => this.spellingRequested.emit(request),
+  );
 
   private readonly surface = viewChild.required<ElementRef<HTMLElement>>('surface');
   private editor: Editor | null = null;
@@ -132,9 +146,17 @@ export class RichTextEditor {
       if (!this.ready()) return;
       const editable = !this.disabled();
       this.label(); // the accessible name is read from the editor attributes, so refresh them
+      this.lang();
       untracked(() => {
         this.editor?.setEditable(editable, false);
         this.editor?.view.dispatch(this.editor.state.tr);
+      });
+    });
+    effect(() => {
+      if (!this.ready()) return;
+      const words = this.misspelled();
+      untracked(() => {
+        if (this.editor) setMisspelled(this.editor.view, words);
       });
     });
   }
@@ -157,7 +179,21 @@ export class RichTextEditor {
   private createEditor(): Editor {
     return new Editor({
       element: this.surface().nativeElement,
-      extensions: [Document, Paragraph, Text, Bold, Italic, Underline, UndoRedo, ShiftEnterNewLine],
+      extensions: [
+        Document,
+        Paragraph,
+        Text,
+        Bold,
+        Italic,
+        Underline,
+        UndoRedo,
+        ShiftEnterNewLine,
+        SpellMarks,
+        SpellRequests.configure({
+          open: (request) => this.spellingRequested.emit(request),
+          dismiss: () => this.spellingDismissed.emit(),
+        }),
+      ],
       content: textToDoc(this.value(), this.spans()),
       editable: !this.disabled(),
       editorProps: {
@@ -170,7 +206,9 @@ export class RichTextEditor {
           'aria-multiline': 'true',
           'aria-label': this.label(),
           'aria-disabled': String(this.disabled()),
-          spellcheck: 'true',
+          'aria-keyshortcuts': 'Shift+F10',
+          spellcheck: 'false',
+          lang: this.lang(),
         }),
         // Pasting never brings formatting in: only the plain text, with its line breaks.
         handlePaste: (view, event) => {

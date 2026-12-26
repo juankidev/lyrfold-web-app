@@ -30,7 +30,7 @@ const TRANSCRIPTION: Transcription = {
   formatSpans: [{ start: 0, end: 2, type: 'italic' }],
   createdAt: '2026-12-03T09:02:00Z',
 };
-const POEM: ReviewPoem = { id: 'p1', title: 'Te busqué', status: 'in_review' };
+const POEM: ReviewPoem = { id: 'p1', title: 'Te busqué', status: 'in_review', language: null };
 const PAGES: ManuscriptPage[] = [
   { id: 'a', pageNumber: 1, imageUrl: null, rotation: 0, crop: null },
   { id: 'b', pageNumber: 2, imageUrl: null, rotation: 0, crop: null },

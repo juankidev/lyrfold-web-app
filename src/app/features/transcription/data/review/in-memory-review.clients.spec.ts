@@ -4,16 +4,15 @@ import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { API_CONFIG } from '../../../../core/api/api-config';
-import { InMemoryTranscriptionClient } from './in-memory-review.clients';
+import { InMemoryReviewPoemClient, InMemoryTranscriptionClient } from './in-memory-review.clients';
+
+const API = { provide: API_CONFIG, useValue: { baseUrl: '/api/v1', useMock: true } };
 
 describe('InMemoryTranscriptionClient.startManual', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     TestBed.configureTestingModule({
-      providers: [
-        provideHttpClient(),
-        { provide: API_CONFIG, useValue: { baseUrl: '/api/v1', useMock: true } },
-      ],
+      providers: [provideHttpClient(), API],
     });
   });
   afterEach(() => vi.useRealTimers());
@@ -137,5 +136,26 @@ describe('InMemoryTranscriptionClient.startManual', () => {
       source: 'mixed',
       formatSpans: [{ start: 0, end: 2, type: 'underline' }],
     });
+  });
+});
+
+describe('InMemoryReviewPoemClient', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), API] });
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it('has no spelling language until one is chosen, then remembers it', async () => {
+    const api = TestBed.runInInjectionContext(() => new InMemoryReviewPoemClient());
+    const resolve = async <T>(result: Promise<T>): Promise<T> => {
+      await vi.advanceTimersByTimeAsync(500);
+      return result;
+    };
+
+    expect((await resolve(firstValueFrom(api.get('p1')))).language).toBeNull();
+    await resolve(firstValueFrom(api.update('p1', { language: 'en' })));
+
+    expect((await resolve(firstValueFrom(api.get('p1')))).language).toBe('en');
   });
 });

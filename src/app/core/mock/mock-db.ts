@@ -18,6 +18,7 @@ export interface MockPageRecord {
 export interface MockPoemPatch {
   readonly title?: string;
   readonly status?: 'draft' | 'in_review' | 'completed' | 'archived';
+  readonly language?: 'es' | 'en';
 }
 
 /**

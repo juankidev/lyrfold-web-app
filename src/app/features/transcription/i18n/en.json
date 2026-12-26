@@ -127,7 +127,32 @@
     "titleLabel": "Poem title",
     "status": "Status",
     "statusLabel": "Poem status",
-    "poemFailed": "We couldn't save that change. Nothing was lost."
+    "poemFailed": "We couldn't save that change. Nothing was lost.",
+    "spelling": {
+      "language": "Spelling language",
+      "next": "Next spelling issue",
+      "unavailable": "Spell checking isn't available right now. You can keep writing.",
+      "dialog": "Spelling: {word}",
+      "suggestions": "Suggestions",
+      "loading": "Looking for suggestions…",
+      "none": "No suggestions for this word.",
+      "close": "Close",
+      "ignore": "Ignore word",
+      "ignoredNotice": "“{word}” won't be marked.",
+      "undo": "Undo",
+      "replacedInTitle": "“{word}” was replaced in the title.",
+      "problem": {
+        "load": "We couldn't load your ignored words, so they may be marked for now.",
+        "add": "We couldn't save that ignored word, so it is marked again.",
+        "remove": "We couldn't remove that word from the list. It is still ignored."
+      }
+    },
+    "ignored": {
+      "title": "Ignored words",
+      "empty": "Words you ignore appear here.",
+      "restore": "Remove",
+      "restoreLabel": "Stop ignoring “{word}”"
+    }
   },
   "export": {
     "eyebrow": "Export",

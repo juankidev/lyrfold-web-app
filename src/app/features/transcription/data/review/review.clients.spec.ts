@@ -257,7 +257,7 @@ describe('ReviewPoemClient', () => {
       .subscribe((p) => (result = p));
     http.expectOne('/api/v1/poems/p1').flush({ id: 'p1', title: 'Marea', status: 'in_review' });
 
-    expect(result).toEqual({ id: 'p1', title: 'Marea', status: 'in_review' });
+    expect(result).toEqual({ id: 'p1', title: 'Marea', status: 'in_review', language: null });
   });
 
   it('changes only what it is told to, with PATCH', () => {
@@ -268,10 +268,15 @@ describe('ReviewPoemClient', () => {
       .update('p1', { title: 'Mar adentro' })
       .subscribe((p) => (result = p));
     const req = http.expectOne('/api/v1/poems/p1');
-    req.flush({ id: 'p1', title: 'Mar adentro', status: 'in_review' });
+    req.flush({ id: 'p1', title: 'Mar adentro', status: 'in_review', language: 'es' });
 
     expect(req.request.method).toBe('PATCH');
     expect(req.request.body).toEqual({ title: 'Mar adentro' });
-    expect(result).toEqual({ id: 'p1', title: 'Mar adentro', status: 'in_review' });
+    expect(result).toEqual({
+      id: 'p1',
+      title: 'Mar adentro',
+      status: 'in_review',
+      language: 'es',
+    });
   });
 });

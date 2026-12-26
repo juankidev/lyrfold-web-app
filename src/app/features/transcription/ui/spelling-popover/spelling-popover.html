@@ -1,0 +1,46 @@
+<ng-container *transloco="let t; prefix: 'transcription'">
+  <div
+    #dialog
+    class="popover"
+    role="dialog"
+    tabindex="-1"
+    [attr.aria-label]="t('editor.spelling.dialog', { word: word() })"
+    (keydown.escape)="closed.emit(true)"
+    (mousedown)="$event.preventDefault()"
+  >
+    <div class="header">
+      <span class="word" [attr.lang]="language()">{{ word() }}</span>
+      <button
+        type="button"
+        class="close"
+        [attr.aria-label]="t('editor.spelling.close')"
+        (click)="closed.emit(true)"
+      >
+        <span aria-hidden="true">×</span>
+      </button>
+    </div>
+    <div aria-live="polite">
+      @if (suggestions() === null) {
+        <p class="note">{{ t('editor.spelling.loading') }}</p>
+      } @else if (suggestions()!.length === 0) {
+        <p class="note">{{ t('editor.spelling.none') }}</p>
+      } @else {
+        <div class="list" role="group" [attr.aria-label]="t('editor.spelling.suggestions')">
+          @for (suggestion of suggestions(); track suggestion) {
+            <button
+              type="button"
+              class="suggestion"
+              [attr.lang]="language()"
+              (click)="chosen.emit(suggestion)"
+            >
+              {{ suggestion }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+    <button type="button" class="ignore" (click)="ignored.emit()">
+      {{ t('editor.spelling.ignore') }}
+    </button>
+  </div>
+</ng-container>
