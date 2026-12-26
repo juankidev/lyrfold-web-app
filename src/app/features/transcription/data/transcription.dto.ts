@@ -1,3 +1,4 @@
+import { SpellLanguage } from '../../../shared/spell-check/spell-checker';
 import {
   ExportFormat,
   ExportStatus,
@@ -69,6 +70,8 @@ export interface ManuscriptPageDto {
 export interface PoemPatchDto {
   readonly title?: string;
   readonly status?: PoemStatus;
+  /** The API ignores null: a chosen language can be changed, not cleared. */
+  readonly language?: SpellLanguage;
 }
 
 /** Subset of `GET /api/v1/poems/{id}` used by the review header. */
@@ -76,6 +79,7 @@ export interface ReviewPoemDto {
   readonly id: string;
   readonly title: string;
   readonly status: PoemStatus;
+  readonly language?: SpellLanguage | null;
 }
 
 /**
@@ -137,4 +141,10 @@ export interface ExportDto {
   readonly download_url: string | null;
   readonly filename: string | null;
   readonly error: string | null;
+}
+
+/** An item of `GET /api/v1/me/ignored-words`, and the answer to adding one. */
+export interface IgnoredWordDto {
+  readonly id: string;
+  readonly word: string;
 }

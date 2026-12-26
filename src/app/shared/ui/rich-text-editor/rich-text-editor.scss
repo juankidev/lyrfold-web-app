@@ -42,7 +42,7 @@ lyr-rich-text-editor {
 }
 /* Pressed is shown by a filled, bordered button, and the letter keeps its own style. */
 .lyr-rte__tool[aria-pressed='true'] {
-  border-color: var(--color-accent-default);
+  border-color: var(--color-accent-line);
   background: var(--color-bg-accent-subtle);
   color: var(--color-text-accent);
 }
@@ -70,7 +70,7 @@ lyr-rich-text-editor {
   font-variant-ligatures: none;
 }
 .lyr-rte__content:focus-visible {
-  outline: 2px solid var(--color-accent-default);
+  outline: 2px solid var(--color-accent-line);
   outline-offset: 6px;
 }
 .lyr-rte__content p {

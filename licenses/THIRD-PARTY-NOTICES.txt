@@ -1,0 +1,24 @@
+Third-party software and data used by the Lyrfold spell checker.
+
+Hunspell 1.7.3 (compiled to WebAssembly, inside the spell-check worker script)
+  Copyright (C) 2002-2022 Nemeth Laszlo and contributors.
+  MPL 1.1 / GPL 2.0 / LGPL 2.1. Used under MPL 1.1.
+  Source: https://github.com/hunspell/hunspell/tree/v1.7.3
+  Texts: licenses/hunspell/
+
+@farscrl/hunspell-wasm 1.0.1 (WebAssembly bindings)
+  MIT. Source: https://github.com/farscrl/hunspell-wasm
+  Text: licenses/hunspell-wasm/LICENSE
+
+RLA-ES Spanish dictionary "es", version 2.9 (unmodified)
+  GPL 3.0+ / LGPL 3.0+ / MPL 1.1+. Used under MPL 1.1.
+  Source: https://github.com/sbosio/rla-es/releases/tag/v2.9
+  Texts: dictionaries/es/
+
+dictionary-en 4.0.0 (unmodified)
+  MIT AND BSD (SCOWL and its sources).
+  Source: https://github.com/wooorm/dictionaries
+  Text: dictionaries/en/license
+
+Lyrfold adds Spanish voseo and tuteo verb forms of its own to the checker, in memory at run time;
+no dictionary file is changed.

@@ -3,7 +3,11 @@ import { Routes } from '@angular/router';
 import { provideTranslocoScope } from '@jsverse/transloco';
 
 import { API_CONFIG } from '../../../core/api/api-config';
+import { createSpellChecker } from '../../../shared/spell-check/create-spell-checker';
+import { SPELL_CHECKER } from '../../../shared/spell-check/spell-checker.token';
 import { ExportClient } from '../data/export/export.client';
+import { IgnoredWordsClient } from '../data/ignored-words/ignored-words.client';
+import { InMemoryIgnoredWordsClient } from '../data/ignored-words/in-memory-ignored-words.client';
 import { InMemoryExportClient } from '../data/export/in-memory-export.client';
 import { InMemoryTranscriptionJobClient } from '../data/transcription-job/in-memory-transcription-job.client';
 import {
@@ -19,6 +23,8 @@ import {
 import { TranscriptionJobClient } from '../data/transcription-job/transcription-job.client';
 import { EditorPage } from './editor/editor.page';
 import { EditorStore } from './editor/editor.store';
+import { IgnoredWordsStore } from './editor/ignored-words.store';
+import { SpellingStore } from './editor/spelling.store';
 import { ExportPage } from './export/export.page';
 import { ExportStore } from './export/export.store';
 import { ProcessingPage } from './processing/processing.page';
@@ -44,6 +50,8 @@ export const TRANSCRIPTION_ROUTES: Routes = [
           es: () => import('../i18n/es.json'),
         },
       }),
+      // Spelling runs on the device, with or without the in-memory clients.
+      { provide: SPELL_CHECKER, useFactory: () => createSpellChecker() },
       {
         provide: TranscriptionClient,
         useFactory: () =>
@@ -59,6 +67,12 @@ export const TRANSCRIPTION_ROUTES: Routes = [
         useFactory: () => (useMock() ? new InMemoryReviewPoemClient() : new ReviewPoemClient()),
       },
       {
+        provide: IgnoredWordsClient,
+        useFactory: () => (useMock() ? new InMemoryIgnoredWordsClient() : new IgnoredWordsClient()),
+      },
+      // Once for the feature, so words on their way to the server outlive the editor screen.
+      IgnoredWordsStore,
+      {
         provide: ExportClient,
         useFactory: () => (useMock() ? new InMemoryExportClient() : new ExportClient()),
       },
@@ -71,7 +85,7 @@ export const TRANSCRIPTION_ROUTES: Routes = [
     children: [
       { path: ':id/review', component: ReviewPage, providers: [ReviewStore] },
       { path: ':id/processing', component: ProcessingPage, providers: [ProcessingStore] },
-      { path: ':id/editor', component: EditorPage, providers: [EditorStore] },
+      { path: ':id/editor', component: EditorPage, providers: [EditorStore, SpellingStore] },
       { path: ':id/export', component: ExportPage, providers: [ExportStore] },
     ],
   },

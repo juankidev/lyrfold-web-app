@@ -184,7 +184,9 @@ export class InMemoryReviewPoemClient extends ReviewPoemClient {
     if (!base) {
       return throwError(() => new HttpErrorResponse({ status: 404 }));
     }
-    return of({ id: poemId, ...base, ...this.db.poemPatch(poemId) }).pipe(delay(150));
+    return of({ id: poemId, language: null, ...base, ...this.db.poemPatch(poemId) }).pipe(
+      delay(150),
+    );
   }
 
   override update(poemId: string, patch: PoemPatchDto): Observable<ReviewPoem> {

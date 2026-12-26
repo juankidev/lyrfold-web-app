@@ -13,7 +13,7 @@
   cursor: pointer;
 }
 .chip[aria-pressed='true'] {
-  border-color: var(--color-accent-default);
+  border-color: var(--color-accent-line);
   background: var(--color-accent-default);
   color: var(--color-text-on-accent);
 }

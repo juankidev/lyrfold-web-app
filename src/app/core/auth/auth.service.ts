@@ -80,6 +80,19 @@ export class AuthService {
     this.user.update((user) => (user ? { ...user, ...patch } : user));
   }
 
+  /** Replaces the photo and shows the new one. On a failure the current photo stays. */
+  async uploadAvatar(image: File): Promise<void> {
+    if (!this.enabled) return;
+    this.avatarUrl.set(await firstValueFrom(this.profile.uploadAvatar(image)));
+  }
+
+  /** Deletes the photo; the initials show again. On a failure the current photo stays. */
+  async removeAvatar(): Promise<void> {
+    if (!this.enabled) return;
+    await firstValueFrom(this.profile.removeAvatar());
+    this.avatarUrl.set(null);
+  }
+
   /** The photo changed (uploaded or removed). */
   setAvatarUrl(url: string | null): void {
     this.avatarUrl.set(url);

@@ -1,0 +1,61 @@
+{
+  "back": "Back to library",
+  "heading": "Edit profile",
+  "lead": "Change how Lyrfold greets you and how your poems are signed.",
+  "unavailable": "There is no account to edit while Lyrfold runs with demo data.",
+  "photo": {
+    "heading": "Photo",
+    "add": "Add a photo",
+    "change": "Change photo",
+    "remove": "Remove photo",
+    "caption": "JPG, PNG or WebP, up to 5 MB. We will crop it to a circle.",
+    "updated": "Your photo was updated.",
+    "removed": "Your photo was removed."
+  },
+  "details": {
+    "heading": "Your details"
+  },
+  "fields": {
+    "firstName": {
+      "label": "First name"
+    },
+    "lastName": {
+      "label": "Last name"
+    },
+    "signature": {
+      "label": "Sign my poems as",
+      "helper": "This name closes your poems when you export them. A pen name works too."
+    }
+  },
+  "submit": "Save changes",
+  "submitting": "Saving…",
+  "saved": "Your changes were saved.",
+  "errors": {
+    "firstName": {
+      "required": "Enter your first name.",
+      "maxlength": "Use no more than {max} characters."
+    },
+    "lastName": {
+      "required": "Enter your last name.",
+      "maxlength": "Use no more than {max} characters."
+    },
+    "signature": {
+      "maxlength": "Use no more than {max} characters."
+    },
+    "invalidName": "Your first and last name together must be between 1 and 161 characters.",
+    "invalidCredentials": "Your session is no longer valid. Sign in again and try once more.",
+    "emailTaken": "That email is already in use.",
+    "invalidEmail": "That email is not valid.",
+    "passwordTooShort": "That password is too short.",
+    "passwordTooLong": "That password is too long.",
+    "emailNotVerified": "Verify your email first.",
+    "network": "We couldn't reach the server. Check your connection and try again.",
+    "generic": "We couldn't save your changes. Please try again.",
+    "photo": {
+      "unsupportedType": "That file is not a supported image. Use a JPEG, PNG or WebP photo.",
+      "tooLarge": "That photo is larger than 5 MB. Try a smaller one.",
+      "uploadFailed": "We couldn't upload your photo. Please try again.",
+      "removeFailed": "We couldn't remove your photo. Please try again."
+    }
+  }
+}

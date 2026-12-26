@@ -4,8 +4,12 @@ import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { ProfileApi } from '../../../../core/auth/profile-api';
 import { apiErrorCode } from '../../../../shared/utils/api-error';
-import { authErrorKey } from '../auth-errors';
-import { AvatarProblem, avatarProblemFromCode, checkAvatar } from './avatar-rules';
+import { authErrorKey } from '../../../../core/auth/auth-errors';
+import {
+  AvatarProblem,
+  avatarProblemFromCode,
+  checkAvatar,
+} from '../../../../shared/utils/avatar-rules';
 
 /**
  * State of step 2 of sign-up: the photo the person picked (kept in memory until they finish)

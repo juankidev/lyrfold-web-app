@@ -6,19 +6,30 @@ import { AuthService } from './core/auth/auth.service';
 import { displayName, initialsOf } from './core/auth/user-display';
 import { isAppLang } from './core/i18n/i18n.config';
 import { LanguageService } from './core/i18n/language.service';
+import { ThemeService } from './core/theme/theme.service';
 import { Avatar } from './shared/ui/avatar/avatar';
 import { Button } from './shared/ui/button/button';
 import { LanguageOption, LanguageSwitcher } from './shared/ui/language-switcher/language-switcher';
+import { ThemeToggle } from './shared/ui/theme-toggle/theme-toggle';
 
 @Component({
   selector: 'lyr-root',
-  imports: [RouterOutlet, RouterLink, TranslocoDirective, Avatar, Button, LanguageSwitcher],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    TranslocoDirective,
+    Avatar,
+    Button,
+    LanguageSwitcher,
+    ThemeToggle,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
 export class App {
   protected readonly language = inject(LanguageService);
+  protected readonly theme = inject(ThemeService);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 

@@ -23,6 +23,7 @@ import {
   ReviewPoemClient,
   TranscriptionClient,
 } from '../../data/review/review.clients';
+import { SpellLanguage } from '../../../../shared/spell-check/spell-checker';
 import { FormatSpan, normalizeSpans, sameSpans } from '../../../../shared/utils/rich-text';
 import { PoemPatchDto } from '../../data/transcription.dto';
 import {
@@ -151,6 +152,30 @@ export class EditorStore {
     this.updatePoem({ status });
   }
 
+  /**
+   * Chooses the language the poem's spelling is checked in. It applies at once, and only the
+   * language changes, so a late answer can not bring back an older title or status.
+   */
+  setLanguage(language: SpellLanguage): void {
+    const poem = this.poem();
+    if (!poem || language === poem.language) return;
+    this.poemProblem.set(false);
+    this.patchLanguage(language);
+    this.poems
+      .update(poem.id, { language })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        error: () => {
+          if (this.poem()?.language === language) this.patchLanguage(poem.language);
+          this.poemProblem.set(true);
+        },
+      });
+  }
+
+  private patchLanguage(language: SpellLanguage | null): void {
+    this.poem.update((poem) => (poem ? { ...poem, language } : poem));
+  }
+
   /** The text and its formatting changed. Without `spans`, the formatting stays as it is. */
   edit(content: string, spans: readonly FormatSpan[] = this.spans()): void {
     if (this.status() !== 'ready') return;
@@ -202,7 +227,12 @@ export class EditorStore {
       .update(poem.id, patch)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (updated) => this.poem.set(updated),
+        // The language is set on its own (`setLanguage`); this answer may predate it.
+        next: (updated) =>
+          this.poem.update((current) => ({
+            ...updated,
+            language: current?.language ?? updated.language,
+          })),
         error: () => this.poemProblem.set(true), // the screen keeps showing what is saved
       });
   }

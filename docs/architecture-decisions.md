@@ -2,23 +2,24 @@
 
 A short log of decisions that are easy to question later. Each entry says what was chosen, why, and what would make us revisit it. The product-level decisions are in [`LYRFOLD_PROJECT_SPEC.md`](../LYRFOLD_PROJECT_SPEC.md).
 
-| # | Decision | Status |
-|---|----------|--------|
-| 1 | Zoneless, signals-first Angular | Accepted |
-| 2 | Domain-first structure with feature / ui / data layers | Accepted |
-| 3 | Sheriff enforces boundaries through lint | Accepted |
-| 4 | Transloco (runtime) instead of `@angular/localize` | Accepted |
-| 5 | Reactive Forms, not Signal Forms | Accepted, revisit |
-| 6 | No global store library in the MVP | Accepted, revisit |
-| 7 | Domain-oriented backend | Accepted |
-| 8 | In-memory API client until the backend exists | Temporary |
-| 9 | Background job runner for transcription | Open |
-| 10 | Review screen lives in `transcription`, with domain-local read models | Accepted |
-| 11 | The auto-growing textarea measures without shrinking the page | Superseded by 13 |
-| 12 | A poem written from scratch uses the same screens, with no extra feature | Accepted |
-| 13 | Inline formatting: TipTap editor, plain text plus format spans | Accepted |
-| 14 | Sign-in state in `core`, one feature for the pages | Accepted |
-| 15 | Two-step sign-up; profile in `core/auth`; avatar owned by the API | Accepted |
+| #   | Decision                                                                 | Status            |
+| --- | ------------------------------------------------------------------------ | ----------------- |
+| 1   | Zoneless, signals-first Angular                                          | Accepted          |
+| 2   | Domain-first structure with feature / ui / data layers                   | Accepted          |
+| 3   | Sheriff enforces boundaries through lint                                 | Accepted          |
+| 4   | Transloco (runtime) instead of `@angular/localize`                       | Accepted          |
+| 5   | Reactive Forms, not Signal Forms                                         | Accepted, revisit |
+| 6   | No global store library in the MVP                                       | Accepted, revisit |
+| 7   | Domain-oriented backend                                                  | Accepted          |
+| 8   | In-memory API client until the backend exists                            | Temporary         |
+| 9   | Background job runner for transcription                                  | Open              |
+| 10  | Review screen lives in `transcription`, with domain-local read models    | Accepted          |
+| 11  | The auto-growing textarea measures without shrinking the page            | Superseded by 13  |
+| 12  | A poem written from scratch uses the same screens, with no extra feature | Accepted          |
+| 13  | Inline formatting: TipTap editor, plain text plus format spans           | Accepted          |
+| 14  | Sign-in state in `core`, one feature for the pages                       | Accepted          |
+| 15  | Two-step sign-up; profile in `core/auth`; avatar owned by the API        | Accepted          |
+| 16  | Own spell check: Hunspell in a worker, marks as editor decorations       | Accepted          |
 
 ## 1. Zoneless, signals-first Angular
 
@@ -125,32 +126,43 @@ Related: the library opens the review by navigating to `/poems/:id/review`. Only
 
 **Chosen:** Sign-up is two pages: `/sign-up` (names, email, password) and `/welcome` (photo and the name poems are signed with), the second guarded by `requireSignedIn` and skippable. The names and the signature are extra fields of the auth user (`firstName`, `lastName`, `signature`). The photo is stored by the API (`PUT/DELETE /me/avatar`, `GET /me` returns a signed, expiring `avatar_url`); the app only keeps the link in `AuthService.avatarUrl` and shows it with the shared `Avatar`. `ProfileApi` and the profile methods of `AuthService` live in `core/auth`.
 **Why:** The header and the guards need the profile, and `core` may not import a feature. Account details belong to the auth service, but files and their access belong to the API, which already stores images. Splitting the sign-up keeps each page short, and the account exists after step 1, so abandoning step 2 loses nothing.
-**Trade-offs:** The link expires, so a very long session may show initials until the next reload (the `Avatar` falls back when the image fails). The photo is checked in the browser (type, 5 MB) and again by the API. A failed upload after a saved signature leaves the page open to retry or skip. The photo cannot be changed from inside the app yet (only at sign-up).
-**Revisit if:** a settings page is added (it can reuse `WelcomeStore`'s rules), or links must outlive a session (then the API serves the image through an authenticated URL instead).
+**Trade-offs:** The link expires, so a very long session may show initials until the next reload (the `Avatar` falls back when the image fails). The photo is checked in the browser (type, 5 MB) and again by the API. A failed upload after a saved signature leaves the page open to retry or skip. The photo and the names can be changed later in `/profile` (`features/profile`), which reuses the sign-up rules; they moved to `shared/utils` (`avatar-rules`, `not-blank`) and `core/auth` (`auth-errors`) so both features can import them.
+**Revisit if:** links must outlive a session (then the API serves the image through an authenticated URL instead).
+
+## 16. Own spell check: Hunspell in a worker, marks as editor decorations
+
+**Chosen:** The editor marks spelling itself instead of relying on the browser. `shared/spell-check` holds the contract (`SpellChecker`), tokenizer, language detector, ProseMirror plugin and a module worker running `@farscrl/hunspell-wasm`. The title became `lyr-single-line-editor` (TipTap, one line) so title and text share the plugin; a long title wraps instead of scrolling. In `transcription`, `SpellingStore` (per editor) decides which **words** are wrong, never where they are, so a late answer can not mark the wrong place. `IgnoredWordsStore` (one per feature) sends ignore and restore requests one at a time, so leaving the screen does not cancel them, and reads the list again for each poem.
+**Dictionaries:** RLA-ES 2.9 `es` in `dictionaries/es/` and `dictionary-en` from `node_modules`, both served unmodified with their licenses. `voseo-supplement.ts` and `tuteo-supplement.ts` add the missing forms in memory. The tuteo list writes each accented imperative stem out ("recuérda") instead of conjugating, so it can not invent wrong forms; verbs outside the lists are still marked. `node --test dictionaries/` checks the real dictionaries.
+**Behaviour:** Nothing is marked until the ignored words are known; if they can not be loaded, the text is checked without them and the page says so. A word is hidden as soon as it is ignored and marked again if the server does not confirm it (10 s timeout). The list shows only confirmed words. The undo notice stays until the next action and never expires by time. The word at the cursor is not marked while it is being written.
+**Why:** The browser's checker depends on each user's settings, has no voseo control and no ignore list that follows the author.
+**Trade-offs:** About 430 kB of worker (gzipped) plus 340 kB of Spanish or 225 kB of English dictionary, loaded on demand. Some errors are accepted: the dictionary and the voseo list accept a few unaccented forms ("hablala").
+**Not verified:** Load time, memory, IME composition and keyboard autocorrection on a real phone (the spec asks for it before adoption); screen reader and touch.
+**Revisit if:** the phone check exceeds 3 s or 100 MiB (`nspell` is the fallback behind the same interface), or a third language is added.
 
 ## Assumptions waiting for the backend
 
-| Assumption | Where | Needed because |
-|------------|-------|----------------|
-| `GET /me` returns `{avatar_url}`; `PUT /me/avatar` (multipart `image`) returns it; `DELETE /me/avatar` returns 204 | `core/auth/profile-api.ts` | The photo of the signed-in person. |
-| The avatar upload fails with the manuscript codes (`IMAGE_TOO_LARGE`, `IMAGE_TYPE_NOT_SUPPORTED`, `IMAGE_EMPTY`) | `features/auth/feature/welcome/avatar-rules.ts` | Translated upload errors. |
-| The auth service accepts `firstName`, `lastName` and `signature` on sign-up and `update-user`, and returns them in the session user | `core/auth/auth-api.ts` | Greetings and the poem signature. |
-| `GET /poems` items include `page_count` and `cover_image_url` | `features/poems/data/poem.dto.ts` | The library card shows both. |
-| Transcriptions include `uncertain_spans` with `alternatives` | `features/transcription/data/transcription.dto.ts` | The review screen offers readings to accept. |
-| `PATCH /transcriptions/{id}` accepts `content` and `status: "reviewed"` and returns the transcription | same file | Saving and marking as reviewed. |
-| Transcriptions include `format_spans` (`[]` when plain), `PATCH` accepts optional `content` and `format_spans`; offsets are Unicode code points (see decision 13) | `features/transcription/data/transcription.dto.ts` | The editor's italic, bold and underline. |
-| `POST /poems` accepts `{ title }` where an empty title is valid, and returns the Poem. The empty title is stored as is; the UI shows a translated "Untitled" instead of storing a translated text | `features/poems/data/poem.dto.ts` | The create screen lets the user skip the title. |
+| Assumption                                                                                                                                                                                        | Where                                                         | Needed because                                  |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------- |
+| `GET /me` returns `{avatar_url}`; `PUT /me/avatar` (multipart `image`) returns it; `DELETE /me/avatar` returns 204                                                                                | `core/auth/profile-api.ts`                                    | The photo of the signed-in person.              |
+| The avatar upload fails with the manuscript codes (`IMAGE_TOO_LARGE`, `IMAGE_TYPE_NOT_SUPPORTED`, `IMAGE_EMPTY`)                                                                                  | `shared/utils/avatar-rules.ts`                                | Translated upload errors.                       |
+| `update-user` accepts an empty `signature` (clearing it) and a `name` of "First Last"                                                                                                             | `features/profile/feature/edit-profile/edit-profile.store.ts` | Editing the profile.                            |
+| The auth service accepts `firstName`, `lastName` and `signature` on sign-up and `update-user`, and returns them in the session user                                                               | `core/auth/auth-api.ts`                                       | Greetings and the poem signature.               |
+| `GET /poems` items include `page_count` and `cover_image_url`                                                                                                                                     | `features/poems/data/poem.dto.ts`                             | The library card shows both.                    |
+| Transcriptions include `uncertain_spans` with `alternatives`                                                                                                                                      | `features/transcription/data/transcription.dto.ts`            | The review screen offers readings to accept.    |
+| `PATCH /transcriptions/{id}` accepts `content` and `status: "reviewed"` and returns the transcription                                                                                             | same file                                                     | Saving and marking as reviewed.                 |
+| Transcriptions include `format_spans` (`[]` when plain), `PATCH` accepts optional `content` and `format_spans`; offsets are Unicode code points (see decision 13)                                 | `features/transcription/data/transcription.dto.ts`            | The editor's italic, bold and underline.        |
+| `POST /poems` accepts `{ title }` where an empty title is valid, and returns the Poem. The empty title is stored as is; the UI shows a translated "Untitled" instead of storing a translated text | `features/poems/data/poem.dto.ts`                             | The create screen lets the user skip the title. |
 
 ### Manuscript capture
 
-The capture screen (`/poems/:id/manuscript`) lives in `features/poems`, not in a new feature: the spec lists adding and deleting pages under *Poem management*. The review screen in `transcription` keeps its own read-only page client.
+The capture screen (`/poems/:id/manuscript`) lives in `features/poems`, not in a new feature: the spec lists adding and deleting pages under _Poem management_. The review screen in `transcription` keeps its own read-only page client.
 
-| Assumption | Where | Needed because |
-|------------|-------|----------------|
-| Pages come as `{ id, page_number, image_url, rotation }`, where `rotation` (0, 90, 180, 270) is the spec's "capture metadata" | `features/poems/data/poem.dto.ts` | Rotating a page must survive a reload, and the original photo is never modified. |
-| `POST /poems/{id}/pages` takes multipart `image`; `PATCH /pages/{id}` takes `{ rotation }` as JSON or a multipart `image` to replace the photo | same file | Upload, rotate and "retake photo". |
-| `POST /poems/{id}/pages` accepts an optional `replaces` field (a page id): the new page takes that page's position and the old one is removed in the same call | same file | "Retake photo". The spec says originals are immutable, so a retake creates a new original instead of overwriting. |
-| Photos: JPEG, PNG or WebP, up to 10 MB | `features/poems/data/image-upload-rules/image-upload-rules.ts` | The spec requires validating type and size but gives no limits. The backend must enforce its own. |
+| Assumption                                                                                                                                                     | Where                                                          | Needed because                                                                                                    |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Pages come as `{ id, page_number, image_url, rotation }`, where `rotation` (0, 90, 180, 270) is the spec's "capture metadata"                                  | `features/poems/data/poem.dto.ts`                              | Rotating a page must survive a reload, and the original photo is never modified.                                  |
+| `POST /poems/{id}/pages` takes multipart `image`; `PATCH /pages/{id}` takes `{ rotation }` as JSON or a multipart `image` to replace the photo                 | same file                                                      | Upload, rotate and "retake photo".                                                                                |
+| `POST /poems/{id}/pages` accepts an optional `replaces` field (a page id): the new page takes that page's position and the old one is removed in the same call | same file                                                      | "Retake photo". The spec says originals are immutable, so a retake creates a new original instead of overwriting. |
+| Photos: JPEG, PNG or WebP, up to 10 MB                                                                                                                         | `features/poems/data/image-upload-rules/image-upload-rules.ts` | The spec requires validating type and size but gives no limits. The backend must enforce its own.                 |
 
 Delete, reorder and crop (assumptions, waiting for the backend):
 
@@ -165,13 +177,13 @@ The "Transcribe manuscript" button navigates to `/poems/:id/processing`, owned b
 
 The processing screen (`/poems/:id/processing`) lives in `features/transcription`, next to the review it leads to. On entry it starts one job per page and polls every 2 seconds until all are done, then moves to the review.
 
-| Assumption | Where | Needed because |
-|------------|-------|----------------|
-| A job has `status` queued, processing, completed or failed, and a nullable `error` | `features/transcription/data/transcription.dto.ts` | The spec names the endpoints and a job's fields, not the values. |
-| `POST /pages/{id}/transcription-jobs` returns the page's existing queued or processing job instead of creating another | same file | Reloading the screen, or leaving and coming back, must not duplicate work or cost. |
-| A job reports no percentage | same file | Progress is derived: queued counts 10%, processing 50%, completed 100% of its page. |
-| `POST /pages/{id}/transcription-jobs` on a page that is already read returns that finished job, unless `?reread=true` | same file | Pages added later must not make the poem's earlier pages be read (and paid for) again. |
-| A job reports `attempts` | same file | While unfinished with more than one attempt, the screen says the service is busy instead of looking frozen. |
+| Assumption                                                                                                             | Where                                              | Needed because                                                                                              |
+| ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| A job has `status` queued, processing, completed or failed, and a nullable `error`                                     | `features/transcription/data/transcription.dto.ts` | The spec names the endpoints and a job's fields, not the values.                                            |
+| `POST /pages/{id}/transcription-jobs` returns the page's existing queued or processing job instead of creating another | same file                                          | Reloading the screen, or leaving and coming back, must not duplicate work or cost.                          |
+| A job reports no percentage                                                                                            | same file                                          | Progress is derived: queued counts 10%, processing 50%, completed 100% of its page.                         |
+| `POST /pages/{id}/transcription-jobs` on a page that is already read returns that finished job, unless `?reread=true`  | same file                                          | Pages added later must not make the poem's earlier pages be read (and paid for) again.                      |
+| A job reports `attempts`                                                                                               | same file                                          | While unfinished with more than one attempt, the screen says the service is busy instead of looking frozen. |
 
 Demo data: `core/mock/mock-db.ts` is a shared in-memory database for the demo clients (pages, poems created in the session, which poems were transcribed). It exists so create, capture, processing and review agree without importing each other. It is deleted together with the in-memory clients.
 
@@ -179,12 +191,12 @@ Demo data: `core/mock/mock-db.ts` is a shared in-memory database for the demo cl
 
 The editor (`/poems/:id/editor`) lives in `features/transcription`, next to the review: both edit the transcription versions of a poem. It reuses the review's read-only clients and the shared `lyr-poem-bar`.
 
-| Assumption | Where | Needed because |
-|------------|-------|----------------|
-| `PATCH /transcriptions/{id}` with a changed `content` on an AI version returns a new `mixed` version; later edits update that version in place | `features/transcription/data/review/in-memory-review.clients.ts` | The editor autosaves, so it must not create a version per save. The screen follows whatever id the server answers with. |
-| `POST /transcriptions/{id}/finalize` returns the version with `status: "final"`, and the poem becomes `completed` | `features/transcription/feature/editor/editor.store.ts` | "Mark as final". The poem status is set locally; reload it if the backend decides otherwise. |
-| Editing stays allowed on a final version | same file | The spec does not say whether final locks the text. |
-| `POST /poems/{id}/transcriptions` (no body) creates the first version (`manual`, `draft`, empty) with `201`, or returns the newest existing one with `200`; `404` for an unknown poem. Editing a `manual` version updates it in place | `features/transcription/data/review/review.clients.ts` (`startManual`) | Writing a poem from scratch (spec section 11). The in-memory client behaves the same way. |
+| Assumption                                                                                                                                                                                                                            | Where                                                                  | Needed because                                                                                                          |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `PATCH /transcriptions/{id}` with a changed `content` on an AI version returns a new `mixed` version; later edits update that version in place                                                                                        | `features/transcription/data/review/in-memory-review.clients.ts`       | The editor autosaves, so it must not create a version per save. The screen follows whatever id the server answers with. |
+| `POST /transcriptions/{id}/finalize` returns the version with `status: "final"`, and the poem becomes `completed`                                                                                                                     | `features/transcription/feature/editor/editor.store.ts`                | "Mark as final". The poem status is set locally; reload it if the backend decides otherwise.                            |
+| Editing stays allowed on a final version                                                                                                                                                                                              | same file                                                              | The spec does not say whether final locks the text.                                                                     |
+| `POST /poems/{id}/transcriptions` (no body) creates the first version (`manual`, `draft`, empty) with `201`, or returns the newest existing one with `200`; `404` for an unknown poem. Editing a `manual` version updates it in place | `features/transcription/data/review/review.clients.ts` (`startManual`) | Writing a poem from scratch (spec section 11). The in-memory client behaves the same way.                               |
 
 Behavior: the text is saved 1.2 seconds after the user stops typing, one request at a time. Leaving the screen sends pending text. "Mark as final" saves pending text first and does nothing if that fails.
 
@@ -196,17 +208,17 @@ Not built yet: opening or restoring an older version (version history is listed 
 
 The export screen (`/poems/:id/export`) also lives in `features/transcription`: a new top-level `exports` feature would need approval, and the screen only reads the poem and asks for a document. If export grows (history of exports, more formats, sharing), it should become its own feature.
 
-| Assumption | Where | Needed because |
-|------------|-------|----------------|
+| Assumption                                                                                                                                      | Where                                              | Needed because                                                                                                                           |
+| ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | `POST /poems/{id}/exports` takes `{ format: "docx" \| "pdf", include_original_pages, language }` and returns an export with `status: "pending"` | `features/transcription/data/transcription.dto.ts` | The spec names the endpoints and the formats, and says the document language is chosen at export time (default: the interface language). |
-| `GET /exports/{id}` returns `pending`, `ready` or `failed`; a ready export has `download_url` and `filename` | same file | Preparing a DOCX or PDF can take a while, so the screen polls once a second (the frontend never waits synchronously). |
+| `GET /exports/{id}` returns `pending`, `ready` or `failed`; a ready export has `download_url` and `filename`                                    | same file                                          | Preparing a DOCX or PDF can take a while, so the screen polls once a second (the frontend never waits synchronously).                    |
 
 Demo data: the in-memory client does not build a real DOCX or PDF. It serves the poem as a plain `.txt` file so it never looks like a broken Word or PDF document. Replace it with the backend's files; the DOCX/PDF libraries are still an open decision below.
 
 ## Still open
 
-| Topic | Notes |
-|-------|-------|
+| Topic                 | Notes                                              |
+| --------------------- | -------------------------------------------------- |
 | SQLAlchemy 2.0 vs 2.1 | Review the 2.1 migration notes before adopting it. |
-| Object storage client | Decide when manuscript upload is built. |
-| DOCX / PDF libraries | Decide when export is built. |
+| Object storage client | Decide when manuscript upload is built.            |
+| DOCX / PDF libraries  | Decide when export is built.                       |

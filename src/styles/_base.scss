@@ -42,3 +42,12 @@ h3 {
     transition-duration: 0.01ms !important;
   }
 }
+
+// Misspelled words in the editors. A wavy line, so it is told apart from the underline format
+// by its shape and not only by its color.
+.lyr-misspelled {
+  text-decoration: underline wavy var(--color-status-error);
+  text-decoration-thickness: 1px;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 5px;
+}

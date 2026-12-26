@@ -13,7 +13,7 @@ import {
 } from '../../data/transcription.model';
 import { ExportStore, POLL_MS } from './export.store';
 
-const POEM: ReviewPoem = { id: 'p1', title: 'Marea', status: 'completed' };
+const POEM: ReviewPoem = { id: 'p1', title: 'Marea', status: 'completed', language: null };
 const REQUEST: ExportRequest = { format: 'docx', includeOriginalPages: true, language: 'es' };
 const pending = (): PoemExport => ({
   id: 'e1',

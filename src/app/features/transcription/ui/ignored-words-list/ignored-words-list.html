@@ -1,0 +1,21 @@
+<div class="ignored" tabindex="-1" *transloco="let t; prefix: 'transcription'">
+  @if (words().length === 0) {
+    <p class="empty">{{ t('editor.ignored.empty') }}</p>
+  } @else {
+    <ul class="list">
+      @for (entry of words(); track entry.id; let index = $index) {
+        <li class="item">
+          <span class="word">{{ entry.word }}</span>
+          <button
+            type="button"
+            class="remove"
+            [attr.aria-label]="t('editor.ignored.restoreLabel', { word: entry.word })"
+            (click)="remove(entry.word, index)"
+          >
+            {{ t('editor.ignored.restore') }}
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</div>

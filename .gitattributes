@@ -1,0 +1,3 @@
+# Dictionaries and licence texts are shipped byte for byte.
+dictionaries/es/** -text
+licenses/hunspell/** -text

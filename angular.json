@@ -26,10 +26,31 @@
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
+            "webWorkerTsConfig": "tsconfig.worker.json",
             "assets": [
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "{es.aff,es.dic,LICENSE.md,README.txt,MPL-1.1.txt,LGPLv3.txt,GPLv3.txt}",
+                "input": "dictionaries/es",
+                "output": "dictionaries/es"
+              },
+              {
+                "glob": "{index.aff,index.dic,license}",
+                "input": "node_modules/dictionary-en",
+                "output": "dictionaries/en"
+              },
+              {
+                "glob": "{THIRD-PARTY-NOTICES.txt,hunspell/*}",
+                "input": "licenses",
+                "output": "licenses"
+              },
+              {
+                "glob": "LICENSE",
+                "input": "node_modules/@farscrl/hunspell-wasm",
+                "output": "licenses/hunspell-wasm"
               }
             ],
             "styles": [

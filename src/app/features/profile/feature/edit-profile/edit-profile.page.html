@@ -1,0 +1,77 @@
+<ng-container *transloco="let t; prefix: 'profile'">
+  <section class="page" aria-labelledby="profile-heading">
+    <a class="back" routerLink="/">{{ t('back') }}</a>
+    <h1 id="profile-heading">{{ t('heading') }}</h1>
+
+    @if (store.available()) {
+      <p class="lead">{{ t('lead') }}</p>
+
+      <section class="block" aria-labelledby="photo-heading">
+        <h2 id="photo-heading">{{ t('photo.heading') }}</h2>
+        @let photoError = store.photoError();
+        @let photoNotice = store.photoNotice();
+        <lyr-profile-photo
+          [src]="store.avatarUrl()"
+          [initials]="store.initials()"
+          [accept]="accept"
+          [changeLabel]="store.avatarUrl() ? t('photo.change') : t('photo.add')"
+          [removeLabel]="t('photo.remove')"
+          [busy]="store.photoBusy()"
+          [error]="photoError ? t(photoError) : ''"
+          [notice]="photoNotice ? t(photoNotice) : ''"
+          (picked)="store.choosePhoto($event)"
+          (removed)="store.removePhoto()"
+        />
+        <p class="caption">{{ t('photo.caption') }}</p>
+      </section>
+
+      <form
+        class="block form"
+        [formGroup]="form"
+        (ngSubmit)="submit()"
+        novalidate
+        [attr.aria-busy]="store.saving()"
+      >
+        <h2>{{ t('details.heading') }}</h2>
+        @let firstNameError = errorKey('firstName');
+        @let lastNameError = errorKey('lastName');
+        @let signatureError = errorKey('signature');
+        <div class="names">
+          <lyr-text-field
+            formControlName="firstName"
+            autocomplete="given-name"
+            [label]="t('fields.firstName.label')"
+            [error]="firstNameError ? t(firstNameError, { max: limits.firstName }) : ''"
+          />
+          <lyr-text-field
+            formControlName="lastName"
+            autocomplete="family-name"
+            [label]="t('fields.lastName.label')"
+            [error]="lastNameError ? t(lastNameError, { max: limits.lastName }) : ''"
+          />
+        </div>
+        <lyr-text-field
+          formControlName="signature"
+          [label]="t('fields.signature.label')"
+          [helper]="t('fields.signature.helper')"
+          [error]="signatureError ? t(signatureError, { max: limits.signature }) : ''"
+        />
+
+        @if (store.failure(); as key) {
+          <p class="message error" role="alert">{{ t(key) }}</p>
+        }
+        @if (store.saved()) {
+          <p class="message notice" role="status">{{ t('saved') }}</p>
+        }
+
+        <div class="actions">
+          <button lyrButton type="submit" [disabled]="store.saving()">
+            {{ store.saving() ? t('submitting') : t('submit') }}
+          </button>
+        </div>
+      </form>
+    } @else {
+      <p class="lead" role="status">{{ t('unavailable') }}</p>
+    }
+  </section>
+</ng-container>

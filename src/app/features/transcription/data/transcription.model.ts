@@ -1,3 +1,4 @@
+import { SpellLanguage } from '../../../shared/spell-check/spell-checker';
 import { PageCrop } from '../../../shared/ui/page-image/page-crop';
 import { FormatSpan } from '../../../shared/utils/rich-text';
 
@@ -58,6 +59,8 @@ export interface ReviewPoem {
   readonly id: string;
   readonly title: string;
   readonly status: PoemStatus;
+  /** The spelling language the author chose; null while it is detected. */
+  readonly language: SpellLanguage | null;
 }
 
 /** A piece of a line: plain text, or an uncertain word that can be selected. */
@@ -103,4 +106,11 @@ export interface PoemExport {
   readonly filename: string | null;
   /** Stable code when preparing it failed (e.g. `EXPORT_FAILED`), else null. */
   readonly error: string | null;
+}
+
+/** A word the author does not want the spelling check to mark. */
+export interface IgnoredWord {
+  readonly id: string;
+  /** As the server keeps it: normalized (NFC, lower case, straight apostrophe). */
+  readonly word: string;
 }

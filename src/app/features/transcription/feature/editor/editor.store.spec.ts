@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { NEVER, Observable, of, throwError } from 'rxjs';
+import { NEVER, Observable, of, Subject, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -31,14 +31,22 @@ function version(n: number, patch: Partial<Transcription> = {}): Transcription {
   };
 }
 
-const POEM: ReviewPoem = { id: 'p1', title: 'Te busqué', status: 'in_review' };
+const POEM: ReviewPoem = {
+  id: 'p1',
+  title: 'Te busqué',
+  status: 'in_review',
+  language: null,
+};
 const PAGES: ManuscriptPage[] = [
   { id: 'a', pageNumber: 1, imageUrl: null, rotation: 0, crop: null },
 ];
 
 interface Fakes {
   poem?: () => Observable<ReviewPoem>;
-  update?: (id: string, patch: { title?: string; status?: string }) => Observable<ReviewPoem>;
+  update?: (
+    id: string,
+    patch: { title?: string; status?: string; language?: string },
+  ) => Observable<ReviewPoem>;
   versions?: () => Observable<Transcription[]>;
   pages?: () => Observable<ManuscriptPage[]>;
   startManual?: (poemId: string) => Observable<Transcription>;
@@ -419,6 +427,45 @@ describe('EditorStore', () => {
     store.renameTitle('Nope');
 
     expect(store.poem()?.title).toBe('Te busqué');
+    expect(store.poemProblem()).toBe(true);
+  });
+
+  it('saves the spelling language the author chose, without touching the text', () => {
+    const { store, update, save } = setup();
+
+    store.setLanguage('es');
+    store.setLanguage('es');
+    vi.advanceTimersByTime(AUTOSAVE_MS);
+
+    expect(update).toHaveBeenCalledTimes(1);
+    expect(update).toHaveBeenCalledWith('p1', { language: 'es' });
+    expect(store.poem()?.language).toBe('es');
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it('changes only the language, so a late answer does not revert the title', () => {
+    const answers = new Subject<ReviewPoem>();
+    const { store } = setup({
+      update: (_id, patch) => (patch.language ? answers : of({ ...POEM, title: patch.title! })),
+    });
+
+    store.setLanguage('en');
+    expect(store.poem()?.language).toBe('en');
+    store.renameTitle('Mar adentro'); // the server has not stored the language yet
+    expect(store.poem()?.language).toBe('en');
+    answers.next({ ...POEM, language: 'en' }); // ...and this answer still has the old title
+
+    expect(store.poem()).toEqual({ ...POEM, title: 'Mar adentro', language: 'en' });
+  });
+
+  it('goes back to the previous language and says so when it could not be saved', () => {
+    const { store } = setup({
+      update: () => throwError(() => new HttpErrorResponse({ status: 500 })),
+    });
+
+    store.setLanguage('en');
+
+    expect(store.poem()?.language).toBeNull();
     expect(store.poemProblem()).toBe(true);
   });
 

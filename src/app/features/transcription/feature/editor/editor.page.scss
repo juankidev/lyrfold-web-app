@@ -16,6 +16,7 @@
   grid-template-columns: minmax(0, 1fr) 360px;
 }
 .writing {
+  position: relative; /* the spelling warning is placed inside it */
   display: flex;
   flex-direction: column;
   gap: var(--space-24);
@@ -23,6 +24,8 @@
   max-width: 696px; /* 600px of text plus the horizontal padding */
   margin: 0 auto;
   padding: var(--space-64) var(--space-48);
+  /* Empty space after the last verse, so there is somewhere for the page to scroll to. */
+  padding-bottom: 35vh;
   box-sizing: border-box;
 }
 .eyebrow {
@@ -32,25 +35,33 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+.spelling {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+.spelling-language {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--color-text-secondary);
+  font: 400 14px/1.4 var(--font-ui);
+}
+.warning {
+  position: absolute;
+  z-index: 1;
+}
 .poem-title {
   display: block;
   box-sizing: border-box;
   width: 100%;
   margin: 0;
   padding: var(--space-4) 0 var(--space-12);
-  border: 0;
   border-bottom: 1px solid var(--color-border-subtle);
-  background: transparent;
   font: 400 40px/1.2 var(--font-display);
   color: var(--color-text-primary);
-}
-.poem-title::placeholder {
-  color: var(--color-text-secondary);
-}
-.poem-title:focus-visible {
-  outline: 2px solid var(--color-accent-default);
-  outline-offset: 4px;
-  border-radius: var(--radius-sm);
 }
 .select {
   padding: var(--space-8) var(--space-12);
@@ -61,7 +72,7 @@
   font: 400 14px/1.4 var(--font-ui);
 }
 .select:focus-visible {
-  outline: 2px solid var(--color-accent-default);
+  outline: 2px solid var(--color-accent-line);
   outline-offset: 2px;
 }
 /* The rich text editor: it takes the poem font from here and grows with its text. */
@@ -78,6 +89,27 @@
   align-items: center;
   gap: var(--space-12);
   min-height: 24px;
+}
+/* Stays in view while there is something to undo; it never expires by itself. */
+.ignored-notice {
+  position: sticky;
+  bottom: var(--space-16);
+}
+.ignored-notice:empty {
+  margin-top: calc(-1 * var(--space-24)); /* takes no room in the column */
+}
+.undo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  font: 400 14px/1.4 var(--font-ui);
 }
 .note {
   margin: 0;
@@ -119,7 +151,7 @@ h2 {
 }
 @media (max-width: 640px) {
   .writing {
-    padding: var(--space-24) var(--space-16);
+    padding: var(--space-24) var(--space-16) 35vh;
   }
   .poem-title {
     font-size: 28px;

@@ -1,0 +1,26 @@
+<div class="photo">
+  <lyr-avatar class="avatar" [src]="src()" [initials]="initials()" [size]="96" />
+  <div class="actions">
+    <button
+      lyrButton
+      variant="secondary"
+      type="button"
+      [lyrFilePicker]="accept()"
+      [disabled]="busy()"
+      (filesPicked)="picked.emit($event)"
+    >
+      {{ changeLabel() }}
+    </button>
+    @if (hasPhoto()) {
+      <button lyrButton variant="ghost" type="button" [disabled]="busy()" (click)="removed.emit()">
+        {{ removeLabel() }}
+      </button>
+    }
+  </div>
+</div>
+@if (error()) {
+  <p class="message error" role="alert">{{ error() }}</p>
+}
+@if (notice()) {
+  <p class="message notice" role="status">{{ notice() }}</p>
+}

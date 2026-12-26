@@ -7,6 +7,11 @@
         <a class="nav-link" routerLink="/">{{ t('nav.library') }}</a>
       }
     </nav>
+    <lyr-theme-toggle
+      [dark]="theme.active() === 'dark'"
+      [label]="t(theme.active() === 'dark' ? 'theme.useLight' : 'theme.useDark')"
+      (toggled)="theme.toggle()"
+    />
     <lyr-language-switcher
       [options]="languages"
       [active]="language.active()"
@@ -28,10 +33,15 @@
       </a>
     }
     @if (user(); as account) {
-      <span class="account" [attr.title]="account.email">
+      <a
+        class="account"
+        routerLink="/profile"
+        [attr.title]="account.email"
+        [attr.aria-label]="t('account.editProfile', { name: accountName() })"
+      >
         <lyr-avatar [src]="avatarUrl()" [initials]="accountInitials()" [size]="32" />
         <span class="account-name">{{ accountName() }}</span>
-      </span>
+      </a>
       <button lyrButton variant="ghost" type="button" class="sign-out" (click)="signOut()">
         {{ t('account.signOut') }}
       </button>

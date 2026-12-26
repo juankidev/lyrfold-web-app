@@ -4,6 +4,7 @@ import { By } from '@angular/platform-browser';
 import type { Editor } from '@tiptap/core';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { SpellingRequest } from '../../spell-check/spell-surface';
 import { FormatSpan, RichText } from '../../utils/rich-text';
 import { RichTextEditor } from './rich-text-editor';
 
@@ -20,10 +21,16 @@ import { RichTextEditor } from './rich-text-editor';
     underlineLabel="Underline"
     undoLabel="Undo"
     redoLabel="Redo"
+    [misspelled]="wrong()"
+    [lang]="lang()"
     (changed)="changes.push($event)"
+    (spellingRequested)="requests.push($event)"
   />`,
 })
 class Host {
+  readonly wrong = signal<ReadonlySet<string>>(new Set());
+  readonly lang = signal('en');
+  readonly requests: SpellingRequest[] = [];
   readonly value = signal('');
   readonly spans = signal<readonly FormatSpan[]>([]);
   readonly disabled = signal(false);
@@ -318,6 +325,48 @@ describe('RichTextEditor', () => {
     });
   });
 
+  describe('spelling', () => {
+    const marked = (): string[] =>
+      Array.from(content().querySelectorAll('.lyr-misspelled'), (e) => e.textContent ?? '');
+    const component = (): RichTextEditor =>
+      fixture.debugElement.query(By.directive(RichTextEditor)).componentInstance;
+
+    it('turns the browser spell checker off and says the language of the text', async () => {
+      await render('one');
+      host.lang.set('es');
+      await fixture.whenStable();
+
+      expect(content().getAttribute('spellcheck')).toBe('false');
+      expect(content().getAttribute('lang')).toBe('es');
+    });
+
+    it('marks the wrong words without saying the text changed', async () => {
+      await render('kasa azul');
+
+      host.wrong.set(new Set(['kasa']));
+      await fixture.whenStable();
+
+      expect(marked()).toEqual(['kasa']);
+      expect(host.changes).toEqual([]);
+    });
+
+    it('asks for the warning with Shift+F10, and replaces the word keeping its format', async () => {
+      host.wrong.set(new Set(['kasa']));
+      await render('kasa azul', [{ start: 0, end: 4, type: 'italic' }]);
+      await select(3, 3);
+
+      shortcut('F10', { ctrlKey: false, shiftKey: true });
+      const [request] = host.requests;
+      expect(request.misspelling.word).toBe('kasa');
+
+      expect(component().spelling.replace(request.misspelling, 'casa')).toBe(true);
+      expect(host.changes.at(-1)).toEqual({
+        content: 'casa azul',
+        spans: [{ start: 0, end: 4, type: 'italic' }],
+      });
+    });
+  });
+
   describe('life cycle', () => {
     it('can not be edited while disabled', async () => {
       host.disabled.set(true);
@@ -337,6 +386,13 @@ describe('RichTextEditor', () => {
 
       expect(content().getAttribute('contenteditable')).toBe('true');
       expect(button('Italic').disabled).toBe(false);
+    });
+
+    it('keeps room below the cursor, so the page follows the verse being written', async () => {
+      await render('one');
+
+      expect(editor().view.someProp('scrollThreshold')).toMatchObject({ bottom: 160 });
+      expect(editor().view.someProp('scrollMargin')).toMatchObject({ bottom: 160 });
     });
 
     it('destroys the editor with the component', async () => {

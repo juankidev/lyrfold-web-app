@@ -57,5 +57,5 @@ export function toManuscriptPage(dto: ManuscriptPageDto): ManuscriptPage {
 }
 
 export function toReviewPoem(dto: ReviewPoemDto): ReviewPoem {
-  return { id: dto.id, title: dto.title, status: dto.status };
+  return { id: dto.id, title: dto.title, status: dto.status, language: dto.language ?? null };
 }

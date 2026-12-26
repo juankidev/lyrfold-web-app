@@ -9,6 +9,7 @@ The source of truth for scope and decisions is `../LYRFOLD_PROJECT_SPEC.md` (sec
 - `npx ng build` — production build
 - `npx ng lint` — ESLint, including Sheriff boundary rules
 - `npx ng test --watch=false` — unit tests (Vitest)
+- `node --test dictionaries/` — spelling acceptance with real Hunspell and the shipped dictionaries
 
 Requires Node `^22.22.3`, `^24.15.0` or `>=26`.
 

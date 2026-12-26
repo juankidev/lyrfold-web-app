@@ -23,6 +23,13 @@ export const routes: Routes = [
     loadChildren: () => import('./features/auth/feature/auth.routes').then((m) => m.WELCOME_ROUTES),
   },
   {
+    // The profile feature owns `profile`. Like the others it has its own prefix, ahead of the `''` catch-all.
+    path: 'profile',
+    canActivate: [requireSignedIn],
+    loadChildren: () =>
+      import('./features/profile/feature/profile.routes').then((m) => m.PROFILE_ROUTES),
+  },
+  {
     // The transcription feature owns `poems/:id/review`, `processing` and `editor`. It has its own
     // prefix: a second parent with an empty path swallows `/` and renders nothing.
     path: 'poems',

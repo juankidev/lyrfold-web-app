@@ -13,7 +13,8 @@ const EN = {
   app: { name: 'Lyrfold', skipToContent: 'Skip' },
   nav: { library: 'Library', newPoem: 'New poem' },
   language: { label: 'Language' },
-  account: { signOut: 'Sign out' },
+  theme: { useLight: 'Light', useDark: 'Dark' },
+  account: { signOut: 'Sign out', editProfile: 'Edit profile: {name}' },
 };
 
 const ADA: AuthUser = {
@@ -87,6 +88,16 @@ describe('App header', () => {
     expect(signOutButton()).toBeDefined();
     expect(el.querySelector('.nav-link')).not.toBeNull();
     expect(el.querySelector('.new-poem')).not.toBeNull();
+  });
+
+  it('links the account to the profile page, named for assistive technology', async () => {
+    await setup(true);
+
+    const link = el.querySelector('a.account')!;
+    expect(link.getAttribute('href')).toBe('/profile');
+    expect(link.getAttribute('aria-label')).toBe('Edit profile: Ada');
+    expect(link.querySelector('lyr-avatar')).not.toBeNull();
+    expect(signOutButton()).toBeDefined();
   });
 
   it('greets by first name, with the initials when there is no photo', async () => {

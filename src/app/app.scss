@@ -34,8 +34,8 @@ main {
   }
 }
 
-// Who is signed in: the photo and the first name. The name is context, not an action, so it is
-// the first thing to go on a phone; the photo stays.
+// Who is signed in: the photo and the first name, a link to the profile page. The name is the
+// first thing to go on a phone; the photo stays, and the link keeps its accessible name.
 .account {
   display: flex;
   align-items: center;
@@ -43,6 +43,16 @@ main {
   min-width: 0;
   color: var(--color-text-secondary);
   font: 400 14px/1.5 var(--font-ui);
+  text-decoration: none;
+  border-radius: var(--radius-md);
+}
+.account:hover .account-name {
+  color: var(--color-text-primary);
+  text-decoration: underline;
+}
+.account:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
 }
 .account-name {
   max-width: 160px;

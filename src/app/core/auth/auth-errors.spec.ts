@@ -1,7 +1,7 @@
 import { FormControl, Validators } from '@angular/forms';
 import { describe, expect, it } from 'vitest';
 
-import { AuthError } from '../../../core/auth/auth-api';
+import { AuthError } from './auth-api';
 import { authErrorKey, fieldErrorKey } from './auth-errors';
 
 describe('authErrorKey', () => {

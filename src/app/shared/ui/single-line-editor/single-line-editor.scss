@@ -1,0 +1,26 @@
+/* Not encapsulated: the editor builds its own DOM. Every class is prefixed, so nothing leaks. */
+lyr-single-line-editor {
+  display: block;
+}
+/* The text. It takes its font from the parent, and keeps every space as typed. */
+.lyr-sle__content {
+  margin: 0;
+  border-radius: var(--radius-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-variant-ligatures: none;
+}
+.lyr-sle__content:focus-visible {
+  outline: 2px solid var(--color-accent-line);
+  outline-offset: 4px;
+}
+.lyr-sle__content p {
+  margin: 0;
+}
+.lyr-sle__content[data-placeholder]::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--color-text-secondary);
+  pointer-events: none;
+}

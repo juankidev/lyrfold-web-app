@@ -1,6 +1,6 @@
 import { AbstractControl } from '@angular/forms';
 
-import { AuthError } from '../../../core/auth/auth-api';
+import { AuthError } from './auth-api';
 
 /** Server error codes (Better Auth) the pages have a message for. Anything else gets the generic one. */
 const SERVER_ERRORS: ReadonlyMap<string, string> = new Map([

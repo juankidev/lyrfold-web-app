@@ -127,7 +127,32 @@
     "titleLabel": "Título del poema",
     "status": "Estado",
     "statusLabel": "Estado del poema",
-    "poemFailed": "No pudimos guardar ese cambio. No se perdió nada."
+    "poemFailed": "No pudimos guardar ese cambio. No se perdió nada.",
+    "spelling": {
+      "language": "Idioma de la ortografía",
+      "next": "Siguiente aviso",
+      "unavailable": "El corrector ortográfico no está disponible ahora. Puedes seguir escribiendo.",
+      "dialog": "Ortografía: {word}",
+      "suggestions": "Sugerencias",
+      "loading": "Buscando sugerencias…",
+      "none": "No hay sugerencias para esta palabra.",
+      "close": "Cerrar",
+      "ignore": "Omitir palabra",
+      "ignoredNotice": "«{word}» ya no se señalará.",
+      "undo": "Deshacer",
+      "replacedInTitle": "Se reemplazó «{word}» en el título.",
+      "problem": {
+        "load": "No pudimos cargar tus palabras omitidas; por ahora pueden aparecer señaladas.",
+        "add": "No pudimos guardar la palabra omitida; vuelve a estar señalada.",
+        "remove": "No pudimos quitar esa palabra de la lista. Sigue omitida."
+      }
+    },
+    "ignored": {
+      "title": "Palabras omitidas",
+      "empty": "Las palabras que omitas aparecerán aquí.",
+      "restore": "Quitar",
+      "restoreLabel": "Dejar de omitir «{word}»"
+    }
   },
   "export": {
     "eyebrow": "Exportar",
