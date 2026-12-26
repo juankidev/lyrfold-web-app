@@ -72,7 +72,7 @@
   font: 400 14px/1.4 var(--font-ui);
 }
 .select:focus-visible {
-  outline: 2px solid var(--color-accent-default);
+  outline: 2px solid var(--color-accent-line);
   outline-offset: 2px;
 }
 /* The rich text editor: it takes the poem font from here and grows with its text. */

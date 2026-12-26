@@ -21,6 +21,26 @@
   --primitive-red-50: #f2dcda;
   --primitive-red-600: #a33b3b;
 
+  // Dark theme primitives
+  --primitive-night-900: #12110f;
+  --primitive-night-800: #1a1815;
+  --primitive-night-700: #23201c;
+  --primitive-night-500: #3a352e;
+  --primitive-night-300: #857a69;
+  --primitive-night-100: #b5ad9e;
+  --primitive-night-50: #ece6da;
+  --primitive-burgundy-400: #8a595f;
+  --primitive-burgundy-900: #35252a;
+  --primitive-green-300: #9dbb95;
+  --primitive-green-900: #222c1f;
+  --primitive-ochre-300: #dcb064;
+  --primitive-ochre-900: #332a18;
+  --primitive-red-300: #e58b84;
+  --primitive-red-900: #36211f;
+
+  // Native controls and scrollbars follow the same theme as the tokens.
+  color-scheme: light dark;
+
   // Semantic color (Light). A second theme overrides only this block.
   --color-bg-page: var(--primitive-ivory-100);
   --color-bg-surface: var(--primitive-ivory-50);
@@ -37,6 +57,8 @@
 
   --color-accent-default: var(--primitive-burgundy-500);
   --color-accent-hover: var(--primitive-burgundy-700);
+  // Borders, outlines and bars drawn in the accent. They need 3:1 against the page.
+  --color-accent-line: var(--primitive-burgundy-500);
   --color-focus-ring: var(--primitive-charcoal-900);
 
   --color-status-success: var(--primitive-green-600);
@@ -70,4 +92,48 @@
   --font-display: 'Fraunces Variable', Georgia, serif;
   --font-poem: 'Newsreader Variable', Georgia, serif;
   --font-ui: 'Inter Variable', system-ui, sans-serif;
+}
+
+@mixin dark-theme {
+  color-scheme: dark;
+
+  --color-bg-page: var(--primitive-night-800);
+  --color-bg-surface: var(--primitive-night-700);
+  --color-bg-sunken: var(--primitive-night-900);
+  --color-bg-accent-subtle: var(--primitive-burgundy-900);
+  --color-text-primary: var(--primitive-night-50);
+  --color-text-secondary: var(--primitive-night-100);
+  --color-text-on-accent: var(--primitive-ivory-100);
+  --color-text-accent: var(--primitive-parchment-200);
+  --color-border-subtle: var(--primitive-night-500);
+  --color-border-strong: var(--primitive-night-300);
+  --color-accent-default: var(--primitive-burgundy-500);
+  --color-accent-hover: var(--primitive-burgundy-400);
+  --color-accent-line: var(--primitive-parchment-400);
+  --color-focus-ring: var(--primitive-night-50);
+  --color-status-success: var(--primitive-green-300);
+  --color-status-success-bg: var(--primitive-green-900);
+  --color-status-warning: var(--primitive-ochre-300);
+  --color-status-warning-bg: var(--primitive-ochre-900);
+  --color-status-error: var(--primitive-red-300);
+  --color-status-error-bg: var(--primitive-red-900);
+  --color-uncertain-bg: var(--primitive-ochre-900);
+  --color-uncertain-underline: var(--primitive-ochre-300);
+}
+
+// Follows the system setting, unless the author picked a theme with the header button.
+@media screen {
+  :root[data-theme='dark'] {
+    @include dark-theme;
+  }
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    @include dark-theme;
+  }
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
 }

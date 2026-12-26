@@ -10,6 +10,10 @@
   "language": {
     "label": "Idioma"
   },
+  "theme": {
+    "useLight": "Cambiar a modo claro",
+    "useDark": "Cambiar a modo oscuro"
+  },
   "account": {
     "signOut": "Cerrar sesión",
     "editProfile": "Editar perfil: {name}"

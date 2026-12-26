@@ -7,6 +7,11 @@
         <a class="nav-link" routerLink="/">{{ t('nav.library') }}</a>
       }
     </nav>
+    <lyr-theme-toggle
+      [dark]="theme.active() === 'dark'"
+      [label]="t(theme.active() === 'dark' ? 'theme.useLight' : 'theme.useDark')"
+      (toggled)="theme.toggle()"
+    />
     <lyr-language-switcher
       [options]="languages"
       [active]="language.active()"

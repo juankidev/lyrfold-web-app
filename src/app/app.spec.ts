@@ -13,6 +13,7 @@ const EN = {
   app: { name: 'Lyrfold', skipToContent: 'Skip' },
   nav: { library: 'Library', newPoem: 'New poem' },
   language: { label: 'Language' },
+  theme: { useLight: 'Light', useDark: 'Dark' },
   account: { signOut: 'Sign out', editProfile: 'Edit profile: {name}' },
 };
 
